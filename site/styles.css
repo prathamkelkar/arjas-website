@@ -5,7 +5,7 @@
 /* Hallmark · hero-review: fix · 5 findings · 3 resolved 2 partial (headline kept as the client wrote it; scene 4 keeps the hero drawing and shows the review structure in the lane) */
 /* Hallmark · waive 65 · cream paper with black ink, no serif display and no clay accent · the client pinned black and cream as the brand colours, taken from the logo */
 /* Hallmark · waive 82 · 56 circles in g.crimp__strands, the conductor seen in section A-A · a cut through stranded wire shows its strands; the circles draw the crimp, they do not count a quantity */
-/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 86 on one screen, most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3) */
+/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 88 on one screen (the log and the close sharing a screen), most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3) */
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Archivo and Newsreader */
 
 /* ---------- The two tracks ---------- */
@@ -34,7 +34,7 @@
 }
 .nowrap { white-space: nowrap; }
 [tabindex="-1"]:focus { outline: none; }
-.pinline { position: absolute; z-index: 1; height: 2px; background: var(--color-ink); box-shadow: 0 0 0 1.5px var(--color-paper); pointer-events: none; }
+.pinline { position: absolute; z-index: 1; height: 2px; background: var(--color-ink); box-shadow: 0 1.5px 0 var(--color-paper), 0 -1.5px 0 var(--color-paper); pointer-events: none; }
 [data-pin-to] { transition: none !important; }
 .film-on .film .pinline { display: none; }
 
@@ -48,10 +48,10 @@
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg);
   border: 1px solid var(--btn-bg); border-radius: var(--radius-input); background: var(--btn-bg); color: var(--btn-fg);
   font: 600 var(--text-md)/1 var(--font-body); font-stretch: var(--stretch-display); white-space: nowrap; text-decoration: none; cursor: pointer;
-  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease, color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out);
 }
-.btn:hover { background: var(--btn-bg-hover); border-color: var(--btn-bg-hover); }
-.btn:active { transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--btn-bg-hover); border-color: var(--btn-bg-hover); } }
+.btn:active { transform: scale(0.97); }
 .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
 .lane .btn, .masthead__lane .btn { --btn-bg: var(--color-lane-ink); --btn-bg-hover: var(--color-lane-ink-2); --btn-fg: var(--color-lane); }
@@ -60,14 +60,16 @@
 .textlink {
   display: inline-flex; align-items: center; min-height: 48px; color: var(--color-ink); font-weight: 600; font-stretch: var(--stretch-display);
   text-decoration: underline; text-decoration-color: var(--color-rule); text-decoration-thickness: 2px; text-underline-offset: 0.3em;
-  transition: text-decoration-color var(--dur-short) var(--ease-out);
+  transition: text-decoration-color var(--dur-short) ease;
 }
-.textlink:hover { text-decoration-color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .textlink:hover { text-decoration-color: var(--color-ink); } }
 .textlink:active { color: var(--color-ink-2); }
 .textlink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .btn, .textlink { transition: background-color var(--dur-short) linear, color var(--dur-short) linear, text-decoration-color var(--dur-short) linear; }
-  .btn:active { transform: none; }
+  .btn { transition: background-color var(--dur-short) linear, border-color var(--dur-short) linear, color var(--dur-short) linear; }
+  .textlink { transition: text-decoration-color var(--dur-short) linear; }
+  .btn:active, .film__index button:active { transform: none; }
+  .btn:active { opacity: 0.85; }
 }
 
 /* ---------- Masthead: the one action at the head of the lane ---------- */
@@ -78,9 +80,9 @@
 .lockup__svg { width: auto; height: 26px; aspect-ratio: 4757 / 1221; }
 .lockup:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 .masthead__nav ul { display: flex; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
-.masthead__nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; transition: color var(--dur-short) var(--ease-out); }
-.masthead__nav a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-.masthead__nav a:active { color: var(--color-ink-2); }
+.masthead__nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--dur-short) ease, text-decoration-color var(--dur-short) ease; }
+@media (hover: hover) and (pointer: fine) { .masthead__nav a:hover { color: var(--color-ink); text-decoration-color: currentColor; } }
+.masthead__nav a:active { color: var(--color-ink-2); transition-duration: 0s; }
 .masthead__nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* ---------- The film. Base: the story as a sequence (reduced motion, phones, no script). ---------- */
@@ -143,10 +145,10 @@
 .crimp__leader--lane { stroke: var(--color-lane-ink); }
 .crimp__dot { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 3px; }
 .crimp__label { fill: var(--color-lane-ink); font-family: var(--font-outlier); font-style: italic; font-size: 23px; }
-.crimp__fields text, .crimp__reviewer text { fill: var(--color-lane-ink-2); font-family: var(--font-outlier); font-style: italic; font-size: 19px; }
+.crimp__fields text, .crimp__reviewer text { fill: var(--color-lane-ink); font-family: var(--font-outlier); font-style: italic; font-size: 22px; }
 .crimp__fields rect { fill: var(--color-lane-ink-2); }
 .crimp__tick { fill: none; stroke: var(--color-lane-ink); stroke-width: 2px; }
-.crimp__lane-title { fill: var(--color-lane-ink); font-family: var(--font-body); font-size: 20px; font-weight: 700; }
+.crimp__lane-title { fill: var(--color-lane-ink); font-family: var(--font-body); font-size: 22px; font-weight: 700; }
 .crimp--wide .crimp__note { font-size: 19px; }
 .crimp--wide .crimp__note--plan { font-size: 26px; }
 .crimp--wide .crimp__caption { font-size: 19px; }
@@ -159,42 +161,45 @@
 .crimp__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
 .crimp__list { margin: 0; padding-left: 1.5em; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.6; color: var(--color-lane-ink); }
 
-/* States, one per scene: 0 the hero; 1 today's labels; 2 an under-crimp in section; 3 insulation in the barrel; 4 the taxonomy. */
-.crimp__timeline, .crimp__pin--voice, .crimp__taxonomy-title, .crimp__box, .crimp__fields, .crimp__taxonomy, .crimp__lane-title, .crimp__variant, .crimp__label--under,
-.crimp__big .crimp__section:not([data-variant="good"]) { opacity: 0; visibility: hidden; }
-.crimp-fig:not([data-state]) .crimp__lane-title--checks, .crimp-fig[data-state="0"] .crimp__lane-title--checks { opacity: 1; visibility: visible; }
-/* 1: today's boxes on both views; the expert's checkpoints still pinned, their names quiet, under "What the box misses". */
-.crimp-fig[data-state="1"] .crimp__box, .crimp-fig[data-state="1"] .crimp__lane-title--misses { opacity: 1; visibility: visible; }
-.crimp-fig[data-state="1"] .crimp__label { fill: var(--color-lane-ink-2); }
-.crimp-fig[data-state="1"] .crimp__leader { stroke-dasharray: 5 5; }
-/* 2: an under-crimp in section, its checkpoint named for it, with what the expert checks. */
-.crimp-fig[data-state="2"] .crimp__big .crimp__section[data-variant="good"], .crimp-fig[data-state="3"] .crimp__big .crimp__section[data-variant="good"] { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="2"] .crimp__big .crimp__section[data-variant="under"], .crimp-fig[data-state="2"] .crimp__variant--under { opacity: 1; visibility: visible; }
-.crimp-fig[data-state="2"] .crimp__pin:not([data-pin="crimp"]):not([data-pin="voice"]), .crimp-fig[data-state="2"] .crimp__plan { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="2"] .crimp__timeline, .crimp-fig[data-state="2"] .crimp__pin--voice { opacity: 1; visibility: visible; }
-.crimp-fig[data-state="2"] .crimp__pin[data-pin="crimp"] .crimp__label:not(.crimp__label--under) { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="2"] .crimp__label--under, .crimp-fig[data-state="2"] .crimp__fields--check { opacity: 1; visibility: visible; }
-/* 3: insulation in the barrel, in both views, with the five fields the expert explains. */
-.crimp-fig[data-state="3"] .crimp__big .crimp__section[data-variant="insulation"], .crimp-fig[data-state="3"] .crimp__variant--insulation { opacity: 1; visibility: visible; }
-.crimp-fig[data-state="3"] .crimp__plan .crimp__insulation { transform: translateX(86px); }
+/* States, one per scene: 0 the hero; 1 today's labels; 2 think-aloud over an under-crimp; 3 insulation in the barrel;
+   4 the four-up. The wide drawing is a stack of SVG layers on one viewBox (tools/crimp.mjs): heavy parts show and hide as
+   whole layers, and only the light lane layer and the notes change inside. */
+.crimp--wide { position: relative; aspect-ratio: 1312 / 520; }
+.crimp__layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.crimp__layer:not(.crimp__layer--lane) { opacity: 0; visibility: hidden; }
+.crimp-fig:is([data-state="0"], [data-state="1"], [data-state="3"], [data-state="4"]) .crimp__layer--plan,
+.crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
+.crimp-fig[data-state="2"] .crimp__layer--under,
+.crimp-fig[data-state="3"] .crimp__layer--insulation,
+.crimp-fig:not([data-state="4"]) .crimp__layer--notes,
+.crimp-fig[data-state="2"] .crimp__layer--timeline, .crimp-fig[data-state="4"] .crimp__layer--tax, .crimp-fig[data-state="1"] .crimp__layer--boxes { opacity: 1; visibility: visible; }
+.crimp__name, .crimp__taxonomy-title, .crimp__lane-title, .crimp__fields, .crimp__variant, .crimp__pin--voice, .crimp__pin--four { opacity: 0; visibility: hidden; }
+.crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
+.crimp-fig[data-state="1"] .crimp__lane-title--misses,
+.crimp-fig[data-state="2"] :is(.crimp__variant--under, .crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check),
+.crimp-fig[data-state="3"] :is(.crimp__variant--insulation, .crimp__fields--fault),
+.crimp-fig[data-state="4"] :is(.crimp__taxonomy-title, .crimp__pin--four) { opacity: 1; visibility: visible; }
+/* The expert's checkpoints: all four in 0 and 1 (quiet in 1, leaders dashed, under "What the box misses"); insulation alone in 3. */
+.crimp-fig:is([data-state="2"], [data-state="4"]) .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four),
 .crimp-fig[data-state="3"] .crimp__pin:not([data-pin="insulation"]) { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="3"] .crimp__fields--fault { opacity: 1; visibility: visible; }
-/* 4: the taxonomy, four sections side by side; no pins. */
-.crimp-fig[data-state="4"] .crimp__big, .crimp-fig[data-state="4"] .crimp__pin { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="4"] .crimp__taxonomy, .crimp-fig[data-state="4"] .crimp__taxonomy-title { opacity: 1; visibility: visible; }
+.crimp-fig[data-state="1"] .crimp__label { fill: var(--color-lane-ink-2); }
+.crimp-fig[data-state="1"] .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four) .crimp__leader { stroke-dasharray: 5 5; }
+/* Insulation goes into the barrel in 3 and stays there through 4. */
+.crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transform: translateX(86px); }
 
 /* ---------- Film on: a pinned stage that changes scene as you scroll (set by main.js, motion allowed, wide screens) ---------- */
-.film-on .film { --step: 65svh; height: calc(4 * var(--step) + 100svh); }
-.film-on .film__steps { display: grid; grid-template-rows: repeat(4, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
+.film-on .film { --step: 65svh; height: calc(5 * var(--step) + 100svh - var(--nav-h)); }
+.film-on .film__steps { display: grid; grid-template-rows: repeat(5, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
 .film-on .film__stage {
   position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: hidden;
   grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end]; row-gap: var(--space-lg); padding-block: var(--space-lg);
 }
 .film-on .scene > .scene__main { grid-row: head-start / vis-start; align-self: start; padding-top: 0; min-height: 0; }
 .film-on .scene > .scene__lane { grid-row: head-start / vis-start; align-self: start; padding-top: var(--space-sm); }
-.film-on .scene > * { opacity: 0; pointer-events: none; }
-.film-on [data-scene="0"] .scene[data-n="0"] > *, .film-on [data-scene="1"] .scene[data-n="1"] > *, .film-on [data-scene="2"] .scene[data-n="2"] > *,
-.film-on [data-scene="3"] .scene[data-n="3"] > *, .film-on [data-scene="4"] .scene[data-n="4"] > * { opacity: 1; pointer-events: auto; }
+.film-on .scene > :is(.scene__main, .scene__lane) { opacity: 0; pointer-events: none; }
+/* Only the scene on stage shows. Rules name the two parts they style, so a scene change restyles a handful of elements,
+   not every node inside the scenes (traced: 1,189 elements, ~10ms, per change). */
+.film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { opacity: 1; pointer-events: auto; }
 .film-on .film__stage { padding-bottom: calc(44px + var(--space-sm) + var(--space-xs)); }
 .film-on .crimp-fig { grid-row: vis-start / vis-end; align-self: stretch; display: grid; align-content: center; min-height: 0; margin: 0; }
 .film-on .crimp-fig .crimp--wide { width: calc(100% * var(--k, 1)); margin-left: calc(100% * 2 / 3 * (1 - var(--k, 1))); }
@@ -204,12 +209,13 @@
 /* F5: the scene index, at the foot of the lane: where you are, and a way to jump or skip. */
 .film__index { display: none; }
 .film-on .film__index { display: flex; position: absolute; z-index: 2; grid-column: lane-start / lane-end; bottom: var(--space-sm); left: calc(var(--space-xl) - 10px); padding: 0; }
-.film__index button { display: grid; place-items: center; align-content: center; row-gap: var(--space-xs); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-lane-ink-2); cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
-.film__bar { position: relative; display: block; width: 24px; height: 3px; overflow: hidden; background: color-mix(in oklch, var(--color-lane-ink-2) 40%, transparent); transition: transform var(--dur-short) var(--ease-out); }
+.film__index button { display: grid; place-items: center; align-content: center; row-gap: var(--space-xs); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-lane-ink-2); cursor: pointer; transition: color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out); }
+.film__bar { position: relative; display: block; width: 24px; height: 3px; overflow: hidden; background: color-mix(in oklch, var(--color-lane-ink-2) 40%, transparent); transition: transform var(--dur-micro) var(--ease-out); }
 .film__bar i { position: absolute; inset: 0; background: var(--color-lane-ink); transform: scaleX(0); transform-origin: left center; }
 .film__num { font-family: var(--font-body); font-size: 12px; font-weight: 600; font-stretch: 125%; font-variant-numeric: tabular-nums; line-height: 1; }
-.film__index button:hover, .film__index button[aria-current="step"] { color: var(--color-lane-ink); }
-.film__index button:active .film__bar { transform: scaleX(0.8); }
+.film__index button[aria-current="step"] { color: var(--color-lane-ink); }
+@media (hover: hover) and (pointer: fine) { .film__index button:hover { color: var(--color-lane-ink); } }
+.film__index button:active { transform: scale(0.97); }
 .film__index button[aria-current="step"] .film__bar { transform: scaleY(1.67); }
 .film__index button:focus-visible { outline: 2px solid var(--color-focus-lane); outline-offset: -2px; }
 
@@ -256,7 +262,7 @@
 .session__row--voice .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
 
 /* The log: the months as a track; the present sits in the lane. */
-.log { padding-block: var(--section-gap-s) var(--section-gap-l); border-top: 1px solid var(--color-rule); }
+.log { padding-block: var(--section-gap-s); border-top: 1px solid var(--color-rule); }
 .band.log > .log__lane { grid-row: 2; align-self: start; }
 .log > .log__list { grid-row: 2; grid-column: main-start / lane-start; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .log__list li { padding: var(--space-md) var(--space-xl) var(--space-lg) 0; border-top: 2px solid var(--color-ink); }
@@ -272,7 +278,7 @@
 .contact__label { margin-bottom: var(--space-sm); font-size: var(--text-lg); font-weight: 700; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
 .contact__email .fill { padding: 0.5em 0.75em; border-color: var(--color-lane-ink); color: var(--color-lane-ink); }
 .contact__link { color: var(--color-lane-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-.contact__link:hover { text-decoration-thickness: 3px; }
+@media (hover: hover) and (pointer: fine) { .contact__link:hover { text-decoration-thickness: 3px; } }
 .contact__email { font-size: var(--text-xl); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
 .fill { display: inline-block; padding: 0.3em 0.5em; border: 1px dashed var(--color-lane-ink-2); border-radius: var(--radius-card); color: var(--color-lane-ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
@@ -317,7 +323,7 @@
   :root { --nav-h: 60px; }
   .masthead__nav { display: none; }
   .lockup__svg { height: 22px; }
-  .scene h1 { font-size: min(2.5rem, 10.5vw); font-stretch: 100%; }
+  .scene h1 { font-size: clamp(1.75rem, 12vw, 2.75rem); font-stretch: 100%; overflow-wrap: break-word; hyphens: auto; }
   .scene__means--lede { font-size: var(--text-xl); }
   .take { display: grid; grid-template-columns: 5.75rem 2.5rem minmax(0, 1fr); gap: var(--space-xs) var(--space-sm); align-items: center; }
   .take__cap { grid-column: 1 / -1; grid-row: 1; margin: 0; }
@@ -340,7 +346,7 @@
   .crimp.crimp--desk { display: none; }
   .crimp.crimp--phone { display: block; }
   .crimp--phone .crimp__note { font-size: 34px; }
-  .crimp--phone .crimp__note--plan { font-size: 38px; }
+  .crimp--phone .crimp__note--plan { font-size: 40px; }
   .crimp--phone .crimp__caption { font-size: 36px; }
   .crimp--phone .crimp__box text { font-size: 34px; }
   .session__block small { font-size: var(--text-xs); }
@@ -365,7 +371,7 @@ section[id] { scroll-margin-top: var(--space-lg); }
 /* A pinned list title's margin moves the title alone, never collapsing through its list (main.js measures it exactly). */
 .lane-list { display: flow-root; }
 /* Audit: at 150 to 200% text the session plan and the moments chart wrap rather than overlap. */
-.session__row > *, .take__mo, .take__name { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.session__row > *, .take__mo, .take__name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 @media (forced-colors: active) {
   .film__bar { forced-color-adjust: none; background: GrayText; }
   .film__bar i { forced-color-adjust: none; background: CanvasText; }
@@ -374,4 +380,147 @@ section[id] { scroll-margin-top: var(--space-lg); }
   .crimp__voice { fill: CanvasText; }
   .crimp-fig[data-state] .crimp__label { fill: CanvasText; }
   .take__stack[data-m="fault"] i:first-child::after, .session__row--voice .seg:last-child::after, .lane-list li::before { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* ---------- Round 3 ---------- */
+/* F1: a leader drawn into a two-track section is absolutely placed against the whole section, never a track. */
+.tracks > .pinline { grid-column: auto; padding: 0; }
+/* F6: the hero drawing names its part, as a title block would. */
+/* F8: the marked frame's connector down to the section. */
+.crimp__connector { fill: none; stroke: var(--color-ink); stroke-width: 1px; stroke-dasharray: 4 4; }
+/* F11: scene 5 keeps the pin convention: the four sections, bracketed, lead into the lane. */
+.crimp__bracket { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
+/* F4: the schematic caption reads as a caption, not fine print. */
+.take__cap { color: var(--color-ink-2); font-weight: 600; }
+/* F10: the masthead marks the section in view. */
+.masthead__nav a[aria-current] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+/* F15: the two audiences of the close carry handles. */
+.contact__who h3 { font-size: var(--text-lg); }
+/* F17: on one column no pin is drawn, so no pin dot either. B: the phone's narrow drawing keeps its cut labels legible. */
+@media (max-width: 68rem) {
+  .crimp [data-pin-dot] { display: none; }
+  .crimp--narrow .crimp__note--plan { font-size: 28px; }
+}
+/* B: the phone session plan keeps clear of its rules when labels wrap. */
+@media (max-width: 40rem) { .session__row { padding-block: var(--space-xs); } }
+@media (forced-colors: active) {
+  .crimp__num { fill: Canvas; }
+  .masthead, .masthead__lane { background: Canvas; }
+}
+
+/* ---------- Phase 4: the film's morphs ----------
+   Transitions only (they retarget when the visitor scrolls back mid-change); opacity and transforms only; existing tokens.
+   Scoped to html.film-ready, set two frames after the film's first paint, so nothing animates on load. The rule for every
+   part: it leaves fast on its base rule, and enters on its scene's rule once the outgoing part has cleared. The drawing
+   comes first; the reasoning (pins, lane titles, lists) follows it. */
+
+/* Scene heads: leave the way you scroll, fast; the next head arrives from the other side a beat later. */
+.film-on .scene[data-pos="past"] > :is(.scene__main, .scene__lane) { transform: translateY(calc(-1 * var(--space-md))); }
+.film-on .scene[data-pos="next"] > :is(.scene__main, .scene__lane) { transform: translateY(var(--space-md)); }
+.film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transform: none; }
+.film-ready .scene > :is(.scene__main, .scene__lane) { transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.film-ready .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transition: opacity var(--dur-long) var(--ease-out) 60ms, transform var(--dur-long) var(--ease-out) 60ms; }
+
+/* Exits. Layers in --dur-short; text and pins in --dur-micro. */
+.film-ready .crimp__layer { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.film-ready .crimp-fig :is(.crimp__pin, .crimp__name, .crimp__taxonomy-title, .crimp__lane-title, .crimp__fields, .crimp__variant) { transition: opacity var(--dur-micro) var(--ease-out), visibility 0s linear var(--dur-micro); }
+
+/* Entries: the drawing's layers, once the outgoing parts have cleared. */
+.film-ready .crimp-fig:is([data-state="0"], [data-state="1"], [data-state="3"], [data-state="4"]) .crimp__layer--plan,
+.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
+.film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
+.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation,
+.film-ready .crimp-fig:not([data-state="4"]) .crimp__layer--notes { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
+/* Section A-A changes variant through a 2px blur with a short overlap, so it reads as one section changing, not a blink. */
+.crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { filter: blur(2px); }
+.crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good, .crimp-fig[data-state="2"] .crimp__layer--under, .crimp-fig[data-state="3"] .crimp__layer--insulation { filter: none; }
+.film-ready .crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { transition: opacity var(--dur-short) var(--ease-out), filter var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
+.film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
+.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation { transition: opacity var(--dur-long) var(--ease-out) 40ms, filter var(--dur-short) var(--ease-out) 40ms, visibility 0s linear 40ms; }
+/* Then the reasoning attached to it. */
+.film-ready .crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
+.film-ready .crimp-fig[data-state="1"] .crimp__lane-title--misses,
+.film-ready .crimp-fig[data-state="2"] :is(.crimp__variant--under, .crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check),
+.film-ready .crimp-fig[data-state="3"] :is(.crimp__variant--insulation, .crimp__fields--fault),
+.film-ready .crimp-fig[data-state="4"] :is(.crimp__taxonomy-title, .crimp__pin--four),
+.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four),
+.film-ready .crimp-fig[data-state="3"] .crimp__pin[data-pin="insulation"] { transition: opacity var(--dur-short) var(--ease-out) calc(var(--dur-micro) + var(--dur-short)), visibility 0s linear calc(var(--dur-micro) + var(--dur-short)); }
+
+/* Pins restyle only while they stay on stage (0 and 1); a pin that is leaving keeps its look until it has gone. */
+.film-ready .crimp-fig .crimp__label { transition: fill 0s linear var(--dur-micro); }
+.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__label, .film-ready .crimp-fig[data-state="3"] .crimp__pin[data-pin="insulation"] .crimp__label { transition: fill var(--dur-short) var(--ease-out); }
+.film-ready .crimp-fig .crimp__leader { transition: stroke-dasharray 0s linear var(--dur-micro) allow-discrete; }
+
+/* Insulation slides into the barrel once the plan is back, and back out the same way: a physical move, eased in and out. */
+.film-ready .crimp-fig .crimp__plan .crimp__insulation { transition: transform var(--dur-long) var(--ease-in-out); }
+.film-ready .crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transition: transform var(--dur-long) var(--ease-in-out) var(--dur-short); }
+
+/* Scene 2: today's labels come on like a detector's boxes, one after another, after the scene's head. One entrance (the
+   layer appears at once, its boxes carry the motion) and one exit (the boxes hold until the layer has faded, then reset). */
+.film-ready .crimp-fig[data-state="1"] .crimp__layer--boxes { transition: opacity 0s linear var(--dur-micro), visibility 0s linear var(--dur-micro); }
+.film-on .crimp-fig .crimp__box { opacity: 0; }
+.film-on .crimp-fig[data-state="1"] .crimp__box { opacity: 1; }
+.film-ready .crimp-fig .crimp__box { transition: opacity 0s linear var(--dur-short); }
+.film-ready .crimp-fig[data-state="1"] .crimp__box { transition: opacity var(--dur-short) var(--ease-out) 220ms; }
+.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box { transition-delay: 270ms; }
+.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box + .crimp__box { transition-delay: 310ms; }
+.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box + .crimp__box + .crimp__box { transition-delay: 340ms; }
+
+/* Scene 3: the take records. One entrance: the layer appears at once; the camera's label, then its frames wipe in left to
+   right, then the voice's label and bar, then the marked frame; the pin and its list follow. One exit, with the layer. */
+.film-ready .crimp-fig[data-state="2"] .crimp__layer--timeline { transition: opacity 0s linear var(--dur-micro), visibility 0s linear var(--dur-micro); }
+.film-on .crimp-fig .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { opacity: 0; }
+.film-on .crimp-fig[data-state="2"] .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { opacity: 1; }
+.film-ready .crimp-fig .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { transition: opacity 0s linear var(--dur-short); }
+.film-ready .crimp-fig[data-state="2"] .crimp__timeline > text:first-of-type { transition: opacity var(--dur-short) var(--ease-out) var(--dur-micro); }
+.film-ready .crimp-fig[data-state="2"] .crimp__timeline > text:last-of-type { transition: opacity var(--dur-short) var(--ease-out) 240ms; }
+.film-ready .crimp-fig[data-state="2"] .crimp__timeline > .crimp__voice { transition: opacity var(--dur-short) var(--ease-out) 300ms; }
+.film-ready .crimp-fig[data-state="2"] .crimp__timeline > .crimp__mark { transition: opacity var(--dur-short) var(--ease-out) 420ms; }
+.film-on .crimp-fig .crimp__frames { clip-path: inset(0 100% 0 0); }
+.film-on .crimp-fig[data-state="2"] .crimp__frames { clip-path: inset(0); }
+.film-ready .crimp-fig .crimp__frames { transition: clip-path 0s linear var(--dur-short); }
+.film-ready .crimp-fig[data-state="2"] .crimp__frames { transition: clip-path var(--dur-long) var(--ease-out) var(--dur-micro); }
+.film-ready .crimp-fig[data-state="2"] :is(.crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check) { transition-delay: calc(var(--dur-long) + var(--dur-micro)); }
+
+/* Scene 5: the four sections set down one after another, each its own layer; then the bracket and its pin. */
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-1 { transition-delay: 180ms; }
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-2 { transition-delay: 230ms; }
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-3 { transition-delay: 270ms; }
+.film-ready .crimp-fig[data-state="4"] .crimp__taxonomy-title { transition-delay: var(--dur-micro); }
+.film-ready .crimp-fig[data-state="4"] .crimp__pin--four { transition-delay: var(--dur-long); }
+
+/* Carried from Phase 3 (audit P2): at 150 to 200% text on phones the two small diagrams restack instead of breaking
+   words into fragments. The query is in em, so it follows the visitor's default text size: it applies at 320px at
+   default size and on any phone once text is enlarged. Their marks are drawn in px: they are a picture, not text. */
+@media (max-width: 40rem) {
+  .take__stack i { width: 24px; height: 20px; }
+  .take__cell { height: 20px; }
+}
+@media (max-width: 20em) {
+  .session__row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-2xs); }
+  .session__row > .session__name { grid-column: 1 / -1; }
+  .session__corner { display: none; }
+  .seg--voice { grid-column: 1 / -1; }
+  .take { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .take__row--labels > .take__name { grid-row: 2; grid-column: 1; }
+  .take__row--arjas > .take__name { grid-row: 2; grid-column: 2; }
+  .take__row--names > :nth-child(2) { grid-row: 3; grid-column: 1 / -1; } .take__row--labels > :nth-child(2) { grid-row: 4; grid-column: 1; } .take__row--arjas > :nth-child(2) { grid-row: 4; grid-column: 2; }
+  .take__row--names > :nth-child(3) { grid-row: 5; grid-column: 1 / -1; } .take__row--labels > :nth-child(3) { grid-row: 6; grid-column: 1; } .take__row--arjas > :nth-child(3) { grid-row: 6; grid-column: 2; }
+  .take__row--names > :nth-child(4) { grid-row: 7; grid-column: 1 / -1; } .take__row--labels > :nth-child(4) { grid-row: 8; grid-column: 1; } .take__row--arjas > :nth-child(4) { grid-row: 8; grid-column: 2; }
+  .take__row--names > :nth-child(5) { grid-row: 9; grid-column: 1 / -1; } .take__row--labels > :nth-child(5) { grid-row: 10; grid-column: 1; } .take__row--arjas > :nth-child(5) { grid-row: 10; grid-column: 2; }
+  .take__row--names > :nth-child(6) { grid-row: 11; grid-column: 1 / -1; } .take__row--labels > :nth-child(6) { grid-row: 12; grid-column: 1; } .take__row--arjas > :nth-child(6) { grid-row: 12; grid-column: 2; }
+}
+
+/* ---------- Selected text: always the opposite of its surface ----------
+   On cream, a black highlight with cream text; on the black lane, a cream highlight with black text; the same inside
+   the drawing (its lane labels sit on black, its notes on cream). */
+::selection { background: var(--color-ink); color: var(--color-paper); }
+.crimp text::selection { background: var(--color-ink); fill: var(--color-paper); }
+:is(.lane, .masthead__lane) ::selection,
+:is(.crimp__label, .crimp__lane-title, .crimp__fields text)::selection { background: var(--color-lane-ink); color: var(--color-lane); fill: var(--color-lane); }
+@media (max-width: 68rem) {
+  /* On one column the masthead's action and the footer line sit on cream. */
+  :is(.masthead__lane, .footer > .lane) ::selection { background: var(--color-ink); color: var(--color-paper); }
 }

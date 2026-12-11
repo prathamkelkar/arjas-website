@@ -8,6 +8,7 @@ const figure = film && film.querySelector('.crimp-fig');
 const steps = film ? [...film.querySelectorAll('.film__steps > span')] : [];
 const index = film ? [...film.querySelectorAll('.film__index [data-goto]')] : [];
 const fills = index.map((b) => b.querySelector('.film__bar i'));
+const scenes = film ? [...film.querySelectorAll('.scene')] : [];
 const wants = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 68.0625rem) and (min-height: 40rem)');
 const filmOnNow = () => root.classList.contains('film-on');
 const sceneOf = (n) => film.querySelector(`.scene[data-n="${n}"]`);
@@ -16,28 +17,46 @@ const headingOf = (n) => { const s = sceneOf(n); return s && s.querySelector('h1
 // Each scene's heading is where focus lands when the film moves on without the visitor tabbing there.
 if (film) film.querySelectorAll('.scene h1, .scene h2').forEach((h) => h.setAttribute('tabindex', '-1'));
 
+// Some changes must not animate: arriving by a link, a jump from off screen, or a fling through several scenes. The
+// morphs are switched off for the change and back on two frames later (the same guard as the film's first paint);
+// switching them off also settles anything still in flight.
+function quietly(fn) {
+  root.classList.remove('film-ready');
+  fn();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow()) root.classList.add('film-ready'); }));
+}
+let lastChange = -Infinity;
+
 function setScene(n, quiet = false) {
   if (!film || film.dataset.scene === String(n)) return;
+  const now = performance.now();
+  if (now - lastChange < 250 && root.classList.contains('film-ready')) { lastChange = now; quietly(() => setScene(n, quiet)); return; }
+  lastChange = now;
   film.dataset.scene = String(n);
   figure.dataset.state = String(n);
   index.forEach((b) => (b.dataset.goto === String(n) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+  // Each scene knows which side of the stage it is on, so its head leaves and arrives the way the visitor scrolls.
+  scenes.forEach((s) => { const k = Number(s.dataset.n); s.dataset.pos = k < n ? 'past' : k > n ? 'next' : 'now'; });
   if (quiet) return;
   // Focus never stays behind in a scene that has left the stage.
   const held = document.activeElement && document.activeElement.closest && document.activeElement.closest('.scene');
   if (held && film.contains(held) && held.dataset.n !== String(n)) headingOf(n)?.focus({ preventScroll: true });
 }
 
-// The scene is worked out from where the steps sit, so it is right however the visitor arrived (scrolling, a jump, a link).
+// Where the film is: how far it has scrolled under its pinned stage, in steps. Every scene, the hero included, holds for one
+// step; the scene is worked out from this, so it is right however the visitor arrived (scrolling, a jump, a link, a key).
 // The index bars show the same thing: scenes passed are full, the current one fills as you scroll through it.
+function filmPos() {
+  const step = steps[0].offsetHeight || 1;
+  const s = parseFloat(getComputedStyle(stage).top) - film.getBoundingClientRect().top;
+  const n = Math.min(steps.length - 1, Math.max(0, Math.floor(s / step)));
+  return { s, step, n, p: Math.min(1, Math.max(0, s / step - n)) };
+}
 let raf = 0;
 function tick() {
   raf = 0;
   if (!filmOnNow()) return;
-  const mid = innerHeight / 2;
-  const rects = steps.map((s) => s.getBoundingClientRect());
-  let n = 0;
-  rects.forEach((r, i) => { if (r.top <= mid) n = i; });
-  const p = Math.min(1, Math.max(0, (mid - rects[n].top) / rects[n].height));
+  const { n, p } = filmPos();
   setScene(n);
   fills.forEach((el, i) => { if (el) el.style.transform = `scaleX(${i < n ? 1 : i === n ? p.toFixed(3) : 0})`; });
 }
@@ -45,7 +64,7 @@ const queueTick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
 // The drawing fits the stage's height. Its seam stays on the lane's edge and its lane labels keep the lane's inset;
 // below a scale where its smallest text would drop under 12px, the static sequence is the better page.
-const DRAW_W = 1312, FIT_H = 552, LABEL_UNITS = 40, LEAD_UNITS = 28, MIN_SCALE = 0.64;
+const DRAW_W = 1312, FIT_H = 560, LABEL_UNITS = 40, LEAD_UNITS = 28, MIN_SCALE = 0.64;
 function sizeFigure() {
   const box = figure.getBoundingClientRect();
   if (!box.width || !box.height) return false;
@@ -61,15 +80,19 @@ function sizeFigure() {
   return true;
 }
 
+// The morphs (styles.css, Phase 4) switch on only after the film's first frame, so nothing animates on load.
 function filmOn() {
   root.classList.add('film-on');
   if (!sizeFigure()) { filmOff(); return; }
   delete film.dataset.scene;
+  // A link to /#how opens on scene 1 before the morphs switch on, so arrival never plays one.
+  if (location.hash === '#how') { const { s, step } = filmPos(); window.scrollTo({ top: Math.max(0, window.scrollY - s + step + 2) }); }
   tick();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow()) root.classList.add('film-ready'); }));
 }
 
 function filmOff() {
-  root.classList.remove('film-on');
+  root.classList.remove('film-on', 'film-ready');
   if (!film) return;
   delete film.dataset.scene;
   figure.dataset.state = '0';
@@ -77,10 +100,18 @@ function filmOff() {
   index.forEach((b) => b.removeAttribute('aria-current'));
 }
 
+// When the film gives way mid-read (a resize, a setting), the reader keeps their place: the scene on stage becomes the
+// scene in view.
+function dropFilm() {
+  const n = filmOnNow() && film.dataset.scene ? Number(film.dataset.scene) : 0;
+  const inFilm = filmOnNow() && film.getBoundingClientRect().bottom > innerHeight / 2;
+  filmOff();
+  if (n > 0 && inFilm) sceneOf(n)?.querySelector('.scene__main')?.scrollIntoView({ block: 'start' });
+}
 // A resize keeps the film (and the scene, and focus) where it is; it only re-fits, or gives way when it no longer fits.
 const sync = () => {
-  if (!wants.matches) { filmOff(); return; }
-  if (filmOnNow()) { if (sizeFigure()) queueTick(); else filmOff(); return; }
+  if (!wants.matches) { dropFilm(); return; }
+  if (filmOnNow()) { if (sizeFigure()) queueTick(); else dropFilm(); return; }
   filmOn();
 };
 if (film && stage && figure && steps.length) {
@@ -92,20 +123,33 @@ if (film && stage && figure && steps.length) {
   // Larger text or wider spacing can grow the scene heads; the drawing re-fits, or the film gives way to the sequence.
   if ('ResizeObserver' in window) {
     let f = 0;
-    const recheck = () => { cancelAnimationFrame(f); f = requestAnimationFrame(() => { if (filmOnNow() && !sizeFigure()) filmOff(); }); };
+    const recheck = () => { cancelAnimationFrame(f); f = requestAnimationFrame(() => { if (filmOnNow() && !sizeFigure()) dropFilm(); }); };
     const heads = new ResizeObserver(recheck);
     film.querySelectorAll('.scene > *').forEach((el) => heads.observe(el));
   }
 }
 
-// In the film, scenes share one stage, so jump to a scene's scroll position instead of its element.
+// In the film, scenes share one stage, so jump to a scene's scroll position (just inside its step) instead of its element.
 function scrollToScene(n) {
-  const step = steps[n];
-  const y = step.getBoundingClientRect().top + window.scrollY + step.offsetHeight / 2 - window.innerHeight / 2;
-  window.scrollTo({ top: Math.max(0, y) });
-  setScene(n);
-  queueTick();
+  const { s, step } = filmPos();
+  const r = film.getBoundingClientRect();
+  const go = () => { window.scrollTo({ top: Math.max(0, window.scrollY - s + n * step + 2) }); setScene(n); queueTick(); };
+  // Arriving from off screen, the visitor never saw the scene that was on stage: land on the new one without a morph.
+  if (r.bottom <= 0 || r.top >= innerHeight) quietly(go); else go();
 }
+// Paging keys (Page Down, Page Up, Space) step through the film one scene at a time, so none is skipped;
+// past the last scene, or before the first, they page as usual.
+document.addEventListener('keydown', (e) => {
+  if (!filmOnNow() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  const fwd = e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+  const back = e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+  if (!fwd && !back) return;
+  if (e.target.closest && e.target.closest('a, button, input, textarea, select, summary, [contenteditable]')) return;
+  const { s, step, n } = filmPos();
+  if (s < 0 || s >= steps.length * step) return;
+  if (fwd && n < steps.length - 1) { e.preventDefault(); scrollToScene(n + 1); }
+  else if (back && n > 0) { e.preventDefault(); scrollToScene(n - 1); }
+});
 // A jump into the film puts the scene on stage and focus on its heading, so the next Tab continues from there.
 function jumpTo(n) { scrollToScene(n); headingOf(n)?.focus({ preventScroll: true }); }
 document.addEventListener('click', (e) => {
@@ -136,6 +180,20 @@ if (film) {
     const s = el && el.closest('.scene');
     if (s && film.contains(s) && s.dataset.n !== film.dataset.scene) scrollToScene(Number(s.dataset.n));
   });
+}
+
+// The masthead marks the section in view.
+const navLinks = [...document.querySelectorAll('.masthead__nav a')];
+const linkFor = { top: '#how', dataset: '#dataset', log: '#log' };
+if (navLinks.length && 'IntersectionObserver' in window) {
+  const nav = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const href = linkFor[e.target.id];
+      navLinks.forEach((a) => (a.getAttribute('href') === href ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    }
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => nav.observe(s));
 }
 
 // Pins: on two-track widths, move each pinned element so its pin sits level with the point it explains.
