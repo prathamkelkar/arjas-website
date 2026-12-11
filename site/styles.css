@@ -10,7 +10,9 @@
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Archivo and Newsreader */
 
 /* ---------- The two tracks ---------- */
-.page { position: relative; isolation: isolate; }
+.page { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; }
+/* The body takes the spare height, so on a short page the foot still meets the bottom of the screen. */
+.page__body { flex: 1 0 auto; }
 .page::before { content: ""; position: absolute; inset-block: 0; left: var(--lane-x); right: 0; z-index: -1; background: var(--color-lane); }
 .tracks {
   display: grid;
@@ -780,3 +782,7 @@ html.film-on:not(.film-ready) .crimp__layer { filter: none; }
   .reach__pair { grid-template-columns: minmax(0, 1fr); }
   .reach__title { font-size: clamp(2rem, 10vw, 2.75rem); }
 }
+/* The masthead action on its own page: shown and marked current, with no hover or press, since it goes nowhere. */
+.btn--current { cursor: default; }
+@media (hover: hover) and (pointer: fine) { .btn--current:hover { background: var(--btn-bg); border-color: var(--btn-bg); } }
+.btn--current:active { transform: none; }

@@ -9,7 +9,7 @@
   <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../favicon-192.png">
   <link rel="preload" href="../fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 68.0625rem)">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../base.css">
   <link rel="stylesheet" href="../styles.css">
@@ -32,7 +32,7 @@
         </nav>
       </div>
       <div class="masthead__lane">
-        <a class="btn" href="./" aria-current="page">Talk to us</a>
+        <span class="btn btn--current" aria-current="page">Talk to us</span>
       </div>
     </header>
 
@@ -40,23 +40,23 @@
       <section class="reach tracks" id="top" aria-labelledby="reach-title">
         <div class="reach__main">
           <h1 class="reach__title" id="reach-title" tabindex="-1">Talk to us.</h1>
-          <form class="reach__form" method="POST" data-endpoint="">
+          <form class="reach__form" action="https://formspree.io/f/mgayazpw" method="POST" data-endpoint="https://formspree.io/f/mgayazpw">
             <input type="hidden" name="_subject" value="New message from the Arjas website">
             <div class="reach__pair">
               <div class="field">
                 <label class="field__label" for="f-name">Name</label>
-                <input id="f-name" name="name" aria-describedby="f-name-help" required aria-required="true" type="text" autocomplete="name" maxlength="200">
+                <input id="f-name" name="name" aria-describedby="f-name-help" required aria-required="true" type="text" autocomplete="name" data-max="200">
                 <p class="field__help" id="f-name-help"></p>
               </div>
               <div class="field">
                 <label class="field__label" for="f-email">Email</label>
-                <input id="f-email" name="email" aria-describedby="f-email-help" required aria-required="true" type="email" autocomplete="email" maxlength="320" spellcheck="false">
+                <input id="f-email" name="email" aria-describedby="f-email-help" required aria-required="true" type="email" autocomplete="email" data-max="320" spellcheck="false">
                 <p class="field__help" id="f-email-help"></p>
               </div>
             </div>
             <div class="field">
                 <label class="field__label" for="f-message">Message</label>
-                <textarea id="f-message" name="message" aria-describedby="f-message-help" required aria-required="true" rows="7" maxlength="5000"></textarea>
+                <textarea id="f-message" name="message" aria-describedby="f-message-help" required aria-required="true" rows="7" data-max="5000"></textarea>
                 <p class="field__help" id="f-message-help"></p>
               </div>
             <p class="reach__trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
@@ -66,9 +66,9 @@
             </div>
             <p class="reach__status" role="status" aria-live="polite"></p>
           </form>
-          <div class="reach__done" hidden>
-            <h2 class="reach__done-title" tabindex="-1">Sent.</h2>
-            <p class="reach__done-text"></p>
+          <div class="reach__done" role="region" aria-labelledby="reach-done-title" aria-describedby="reach-done-text" tabindex="-1" hidden>
+            <h2 class="reach__done-title" id="reach-done-title">Sent.</h2>
+            <p class="reach__done-text" id="reach-done-text"></p>
           </div>
         </div>
         <div class="reach__lane lane">
