@@ -10,6 +10,9 @@ const index = film ? [...film.querySelectorAll('.film__index [data-goto]')] : []
 const fills = index.map((b) => b.querySelector('.film__bar i'));
 const scenes = film ? [...film.querySelectorAll('.scene')] : [];
 const wants = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 68.0625rem) and (min-height: 40rem)');
+// Phones and tablets: the stacked film (cream head and drawing above, the black lane as a band across the foot).
+const wantsStack = matchMedia('(prefers-reduced-motion: no-preference) and (max-width: 68rem) and (min-height: 30rem)');
+const stackNow = () => root.classList.contains('film--stack');
 const filmOnNow = () => root.classList.contains('film-on');
 const sceneOf = (n) => film.querySelector(`.scene[data-n="${n}"]`);
 const headingOf = (n) => { const s = sceneOf(n); return s && s.querySelector('h1, h2'); };
@@ -23,15 +26,21 @@ if (film) film.querySelectorAll('.scene h1, .scene h2').forEach((h) => h.setAttr
 function quietly(fn) {
   root.classList.remove('film-ready');
   fn();
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow()) root.classList.add('film-ready'); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow() && !scrub.length) root.classList.add('film-ready'); }));
 }
 let lastChange = -Infinity;
+let lastDir = 0;
 
 function setScene(n, quiet = false) {
   if (!film || film.dataset.scene === String(n)) return;
   const now = performance.now();
-  if (now - lastChange < 250 && root.classList.contains('film-ready')) { lastChange = now; quietly(() => setScene(n, quiet)); return; }
+  // Only a fling (quick changes the same way) goes quiet; a quick reversal retargets the morph it interrupts.
+  const dir = film.dataset.scene === undefined ? 0 : Math.sign(n - Number(film.dataset.scene));
+  if (!scrub.length && now - lastChange < 250 && dir === lastDir && root.classList.contains('film-ready')) { lastChange = now; quietly(() => setScene(n, quiet)); return; }
   lastChange = now;
+  lastDir = dir;
+  // The drawing knows the scene it came from, so the section that travels into the four-up can travel back.
+  figure.dataset.from = film.dataset.scene === undefined ? '' : film.dataset.scene;
   film.dataset.scene = String(n);
   figure.dataset.state = String(n);
   index.forEach((b) => (b.dataset.goto === String(n) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
@@ -52,13 +61,132 @@ function filmPos() {
   const n = Math.min(steps.length - 1, Math.max(0, Math.floor(s / step)));
   return { s, step, n, p: Math.min(1, Math.max(0, s / step - n)) };
 }
+// ---------- Scrubbed morphs ----------
+// The morphs are tied to the scroll, not to time: every part of the stage has a paused animation laid out across the
+// film (p runs from 0, the hero, to 4, the last scene), and the scroll position sets where all of them sit. Scroll a
+// little and the next scene starts to form; stop, and it holds mid-morph; scroll back, and it plays in reverse. Each
+// change keeps the choreography: what leaves goes first, the drawing changes next, the reasoning arrives last. A short
+// rest at each scene (the first and last 8% of each step) lets a scene be read when the visitor stops on it.
+const N = 4, D = 1000;
+const IO = 'cubic-bezier(0.65, 0, 0.35, 1)'; // --ease-in-out: a scrubbed morph is on-screen movement
+const LEAVE = [0.06, 0.32], ENTER = [0.22, 0.62], REASON = [0.48, 0.84], LATE = [0.6, 0.9];
+const canScrub = typeof Element.prototype.animate === 'function';
+let scrub = [];
+let pending = null; // the scene a smooth jump is heading to
+
+// One property's track over the film from its value at each scene; each change sits in a window of its step.
+function track(prop, vals, win) {
+  const kf = [{ offset: 0, [prop]: vals[0] }];
+  for (let k = 0; k < N; k++) {
+    const a = vals[k], b = vals[k + 1];
+    if (a === b) continue;
+    const [s, e] = win(k, a, b);
+    kf.push({ offset: (k + s) / N, [prop]: a, easing: IO }, { offset: (k + e) / N, [prop]: b });
+  }
+  kf.push({ offset: 1, [prop]: vals[N] });
+  return kf;
+}
+const on = (scenes, hi = 1) => [0, 1, 2, 3, 4].map((k) => (scenes.includes(k) ? hi : 0));
+const byDir = (enter, leave = LEAVE) => (k, a, b) => (b > a ? enter : leave);
+
+function cancelScrub() { scrub.forEach((a) => a.cancel()); scrub = []; }
+function buildScrub() {
+  cancelScrub();
+  const add = (el, prop, vals, win) => {
+    if (!el) return;
+    const a = el.animate(track(prop, vals, win), { duration: D, fill: 'both' });
+    a.pause();
+    scrub.push(a);
+  };
+  const visible = (el) => { if (!el) return; const a = el.animate([{ visibility: 'visible' }, { visibility: 'visible' }], { duration: D, fill: 'both' }); a.pause(); scrub.push(a); };
+  const fade = (el, vals, win) => { visible(el); add(el, 'opacity', vals, win); };
+
+  // Scene heads: leave the way you scroll, then the next head rises in.
+  scenes.forEach((sc) => {
+    const j = Number(sc.dataset.n);
+    const op = on([j]);
+    const tf = [0, 1, 2, 3, 4].map((k) => `translateY(${k < j ? 16 : k > j ? -16 : 0}px)`);
+    const win = (k) => (k === j ? [0.06, 0.3] : [0.32, 0.72]);
+    sc.querySelectorAll(':scope > .scene__main, :scope > .scene__lane').forEach((el) => { add(el, 'opacity', op, win); add(el, 'transform', tf, win); });
+  });
+
+  const ink = getComputedStyle(root).getPropertyValue('--color-lane-ink').trim();
+  const ink2 = getComputedStyle(root).getPropertyValue('--color-lane-ink-2').trim();
+  figure.querySelectorAll('.crimp--wide, .crimp--tall').forEach((W) => {
+    const tall = W.classList.contains('crimp--tall');
+    const q = (sel) => W.querySelector(sel);
+    const L = (name) => q(`.crimp__layer--${name}`);
+    // The drawing's layers.
+    fade(L('plan'), tall ? on([0, 1, 3]) : on([0, 1, 3, 4]), byDir(ENTER));
+    fade(L('notes'), on([0, 1, 2, 3]), byDir(ENTER));
+    ['good', 'under'].forEach((k, i) => { const vals = on(i ? [2] : [0, 1]); fade(L(k), vals, byDir(ENTER)); add(L(k), 'filter', vals.map((v) => `blur(${v ? 0 : 2}px)`), (n) => (vals[n + 1] > vals[n] ? ENTER : LEAVE)); });
+    // Insulation in the barrel: the plan's jacket slides in once the plan is back; on to the four-up, its section
+    // sheds its dimensions, travels into its slot, and hands over to the four-up's own copy as it lands.
+    add(q('.crimp__plan .crimp__insulation'), 'transform', ['translateX(0px)', 'translateX(0px)', 'translateX(0px)', 'translateX(86px)', 'translateX(86px)'], () => [0.45, 0.85]);
+    const ins = L('insulation');
+    if (ins) {
+      visible(ins);
+      add(ins, 'opacity', [0, 0, 0, 1, 0], (k) => (k === 2 ? ENTER : [0.7, 0.8]));
+      add(ins, 'filter', ['blur(2px)', 'blur(2px)', 'blur(2px)', 'blur(0px)', 'blur(0px)'], () => ENTER);
+      const to = tall ? 'translate(19.535%, 10.645%) scale(0.8108)' : 'translate(22.866%, -6.538%) scale(0.7027)';
+      add(ins, 'transform', ['none', 'none', 'none', 'none', to], () => [0.1, 0.7]);
+      add(q('.crimp__layer--insulation .crimp__dims'), 'opacity', [1, 1, 1, 1, 0], () => [0.06, 0.25]);
+    }
+    // The four-up: three sections set down one after another, the fourth is the one that travelled.
+    [0, 1, 2].forEach((i) => fade(L(`tax-${i}`), on([4]), () => [0.25 + i * 0.07, 0.55 + i * 0.07]));
+    fade(L('tax-3'), on([4]), () => [0.7, 0.8]);
+    // Today's labels: the layer is there; its boxes come on one after another, and reset once it has gone.
+    fade(L('boxes'), on([1]), byDir([0.22, 0.24]));
+    W.querySelectorAll('.crimp__box').forEach((b, i) => add(b, 'opacity', on([1]), byDir([0.25 + i * 0.06, 0.5 + i * 0.06], [0.33, 0.34])));
+    // The take: frames wipe in, then the voice under them, then the marked frame.
+    fade(L('timeline'), on([2]), byDir([0.22, 0.24]));
+    const tl = q('.crimp__timeline');
+    if (tl) {
+      const kids = tl.querySelectorAll(':scope > text');
+      add(kids[0], 'opacity', on([2]), byDir([0.24, 0.4], [0.33, 0.34]));
+      add(kids[1], 'opacity', on([2]), byDir([0.36, 0.52], [0.33, 0.34]));
+      add(tl.querySelector('.crimp__frames'), 'clipPath', ['inset(0 100% 0 0)', 'inset(0 100% 0 0)', 'inset(0 0% 0 0)', 'inset(0 100% 0 0)', 'inset(0 100% 0 0)'], (n) => (n === 1 ? [0.24, 0.6] : [0.33, 0.34]));
+      add(tl.querySelector('.crimp__voice'), 'opacity', on([2]), byDir([0.44, 0.6], [0.33, 0.34]));
+      add(tl.querySelector('.crimp__mark'), 'opacity', on([2]), byDir([0.54, 0.7], [0.33, 0.34]));
+    }
+    // The reasoning, after the drawing: pins, lane titles, lists, captions.
+    const pin = (id) => q(`.crimp__pin[data-pin="${id}"]`);
+    const quiet = tall ? 0.4 : 1;
+    fade(pin('insulation'), [1, quiet, 0, 1, 0], byDir(REASON, [0.06, 0.25]));
+    ['bellmouth', 'crimp', 'size'].forEach((id) => fade(pin(id), [1, quiet, 0, 0, 0], byDir(REASON, [0.06, 0.25])));
+    fade(pin('voice'), on([2]), byDir(LATE, [0.06, 0.25]));
+    fade(pin('four'), on([4]), byDir(LATE, [0.06, 0.25]));
+    if (!tall) W.querySelectorAll('.crimp__label').forEach((t) => add(t, 'fill', [ink, ink2, ink, ink, ink], () => [0.12, 0.45]));
+    fade(q('.crimp__name'), on([0]), byDir(REASON, [0.06, 0.25]));
+    fade(q('.crimp__taxonomy-title'), on([4]), byDir([0.25, 0.45], [0.06, 0.25]));
+    fade(q('.crimp__lane-title--checks'), on([0]), byDir(REASON, [0.06, 0.25]));
+    fade(q('.crimp__lane-title--misses'), on([1]), byDir(REASON, [0.06, 0.25]));
+    fade(q('.crimp__lane-title--voice'), on([2]), byDir(LATE, [0.06, 0.25]));
+    fade(q('.crimp__fields--check'), on([2]), byDir(LATE, [0.06, 0.25]));
+    fade(q('.crimp__fields--fault'), on([3]), byDir(REASON, [0.06, 0.25]));
+    fade(q('.crimp__variant--under'), on([2]), byDir(REASON, [0.06, 0.25]));
+    fade(q('.crimp__variant--insulation'), on([3]), byDir(REASON, [0.06, 0.25]));
+  });
+}
+const scrubTo = (p) => { const t = (Math.min(N, Math.max(0, p)) / N) * D; for (const a of scrub) a.currentTime = t; };
+
 let raf = 0;
 function tick() {
   raf = 0;
   if (!filmOnNow()) return;
-  const { n, p } = filmPos();
+  const { s, step } = filmPos();
+  const p = Math.min(N, Math.max(0, s / step));
+  if (scrub.length) {
+    if (pending !== null && Math.abs(p - pending) < 0.01) pending = null;
+    scrubTo(p);
+    setScene(Math.min(N, Math.round(p)));
+    // Index bars fill as the film plays: each scene's bar fills on the way to it.
+    fills.forEach((el, i) => { if (el) el.style.transform = `scaleX(${i === 0 ? 1 : Math.min(1, Math.max(0, p - (i - 1))).toFixed(3)})`; });
+    return;
+  }
+  const { n, p: frac } = filmPos();
   setScene(n);
-  fills.forEach((el, i) => { if (el) el.style.transform = `scaleX(${i < n ? 1 : i === n ? p.toFixed(3) : 0})`; });
+  fills.forEach((el, i) => { if (el) el.style.transform = `scaleX(${i < n ? 1 : i === n ? frac.toFixed(3) : 0})`; });
 }
 const queueTick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
@@ -80,19 +208,41 @@ function sizeFigure() {
   return true;
 }
 
-// The morphs (styles.css, Phase 4) switch on only after the film's first frame, so nothing animates on load.
+// Phones and tablets: the stacked drawing must keep its text at 12px or more. On short screens the band drops its lists
+// (film--compact) to give the drawing room; if it still cannot, the sequence is the better page.
+const TALL_W = 860;
+function sizeTall() {
+  const inner = film.querySelector('.crimp__tall-inner');
+  if (!inner) return false;
+  root.classList.remove('film--compact');
+  let w = inner.getBoundingClientRect().width;
+  if (w / TALL_W < 0.37) { root.classList.add('film--compact'); w = inner.getBoundingClientRect().width; }
+  inner.style.setProperty('--s', (w / TALL_W).toFixed(3));
+  return w / TALL_W >= 12 / 36;
+}
+const fitNow = () => (stackNow() ? sizeTall() : sizeFigure());
+
+// The film switches on scrubbed: its morphs follow the scroll from the first frame, so nothing plays by itself on load.
+// (Where the Web Animations API is missing, the timed morphs in styles.css take over after the first frame.)
 function filmOn() {
   root.classList.add('film-on');
-  if (!sizeFigure()) { filmOff(); return; }
+  if (!wants.matches) root.classList.add('film--stack');
+  if (!fitNow()) {
+    if (stackNow()) { filmOff(); return; }
+    root.classList.add('film--stack');
+    if (!fitNow()) { filmOff(); return; }
+  }
   delete film.dataset.scene;
-  // A link to /#how opens on scene 1 before the morphs switch on, so arrival never plays one.
-  if (location.hash === '#how') { const { s, step } = filmPos(); window.scrollTo({ top: Math.max(0, window.scrollY - s + step + 2) }); }
+  // A link to /#how opens on scene 1.
+  if (location.hash === '#how') { const { s, step } = filmPos(); window.scrollTo({ top: Math.max(0, window.scrollY - s + step) }); }
+  if (canScrub) buildScrub();
   tick();
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow()) root.classList.add('film-ready'); }));
+  if (!canScrub) requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow()) root.classList.add('film-ready'); }));
 }
 
 function filmOff() {
-  root.classList.remove('film-on', 'film-ready');
+  cancelScrub();
+  root.classList.remove('film-on', 'film-ready', 'film--stack', 'film--compact');
   if (!film) return;
   delete film.dataset.scene;
   figure.dataset.state = '0';
@@ -108,34 +258,45 @@ function dropFilm() {
   filmOff();
   if (n > 0 && inFilm) sceneOf(n)?.querySelector('.scene__main')?.scrollIntoView({ block: 'start' });
 }
-// A resize keeps the film (and the scene, and focus) where it is; it only re-fits, or gives way when it no longer fits.
+// A resize keeps the film (and the scene, and focus) where it is; it only re-fits, changes between the wide and the
+// stacked film when the screen crosses 68rem, or gives way when it no longer fits.
 const sync = () => {
-  if (!wants.matches) { dropFilm(); return; }
-  if (filmOnNow()) { if (sizeFigure()) queueTick(); else dropFilm(); return; }
+  const wantStack = !wants.matches && wantsStack.matches;
+  if (!wants.matches && !wantStack) { dropFilm(); return; }
+  if (filmOnNow() && stackNow() === wantStack) { if (fitNow()) queueTick(); else dropFilm(); return; }
+  if (filmOnNow()) dropFilm();
   filmOn();
 };
 if (film && stage && figure && steps.length) {
   sync();
   wants.addEventListener('change', sync);
+  wantsStack.addEventListener('change', sync);
   let t = 0;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(sync, 150); }, { passive: true });
   window.addEventListener('scroll', queueTick, { passive: true });
   // Larger text or wider spacing can grow the scene heads; the drawing re-fits, or the film gives way to the sequence.
   if ('ResizeObserver' in window) {
     let f = 0;
-    const recheck = () => { cancelAnimationFrame(f); f = requestAnimationFrame(() => { if (filmOnNow() && !sizeFigure()) dropFilm(); }); };
+    const recheck = () => { cancelAnimationFrame(f); f = requestAnimationFrame(() => { if (filmOnNow() && !fitNow()) dropFilm(); }); };
     const heads = new ResizeObserver(recheck);
     film.querySelectorAll('.scene > *').forEach((el) => heads.observe(el));
   }
 }
 
-// In the film, scenes share one stage, so jump to a scene's scroll position (just inside its step) instead of its element.
+// In the film, scenes share one stage, so jump to a scene's scroll position instead of its element. Scrubbed, a jump on
+// screen scrolls smoothly, so the morph plays on the way; from off screen it lands at once.
 function scrollToScene(n) {
   const { s, step } = filmPos();
   const r = film.getBoundingClientRect();
+  const offscreen = r.bottom <= 0 || r.top >= innerHeight;
+  if (scrub.length) {
+    pending = offscreen ? null : n;
+    window.scrollTo({ top: Math.max(0, window.scrollY - s + n * step), behavior: offscreen ? 'auto' : 'smooth' });
+    queueTick();
+    return;
+  }
   const go = () => { window.scrollTo({ top: Math.max(0, window.scrollY - s + n * step + 2) }); setScene(n); queueTick(); };
-  // Arriving from off screen, the visitor never saw the scene that was on stage: land on the new one without a morph.
-  if (r.bottom <= 0 || r.top >= innerHeight) quietly(go); else go();
+  if (offscreen) quietly(go); else go();
 }
 // Paging keys (Page Down, Page Up, Space) step through the film one scene at a time, so none is skipped;
 // past the last scene, or before the first, they page as usual.
@@ -147,8 +308,10 @@ document.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('a, button, input, textarea, select, summary, [contenteditable]')) return;
   const { s, step, n } = filmPos();
   if (s < 0 || s >= steps.length * step) return;
-  if (fwd && n < steps.length - 1) { e.preventDefault(); scrollToScene(n + 1); }
-  else if (back && n > 0) { e.preventDefault(); scrollToScene(n - 1); }
+  // Scrubbed, count from where a smooth jump is heading, so quick presses keep stepping on.
+  const cur = scrub.length ? (pending ?? Math.round(s / step)) : n;
+  if (fwd && cur < steps.length - 1) { e.preventDefault(); scrollToScene(cur + 1); }
+  else if (back && cur > 0) { e.preventDefault(); scrollToScene(cur - 1); }
 });
 // A jump into the film puts the scene on stage and focus on its heading, so the next Tab continues from there.
 function jumpTo(n) { scrollToScene(n); headingOf(n)?.focus({ preventScroll: true }); }

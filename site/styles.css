@@ -188,7 +188,7 @@
 .crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transform: translateX(86px); }
 
 /* ---------- Film on: a pinned stage that changes scene as you scroll (set by main.js, motion allowed, wide screens) ---------- */
-.film-on .film { --step: 65svh; height: calc(5 * var(--step) + 100svh - var(--nav-h)); }
+.film-on .film { --step: 80svh; height: calc(5 * var(--step) + 100svh - var(--nav-h)); }
 .film-on .film__steps { display: grid; grid-template-rows: repeat(5, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
 .film-on .film__stage {
   position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: hidden;
@@ -432,13 +432,14 @@ section[id] { scroll-margin-top: var(--space-lg); }
 .film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation,
 .film-ready .crimp-fig:not([data-state="4"]) .crimp__layer--notes { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
 .film-ready .crimp-fig[data-state="4"] .crimp__layer--tax { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
-/* Section A-A changes variant through a 2px blur with a short overlap, so it reads as one section changing, not a blink. */
+/* Section A-A changes variant as a true crossfade (the outgoing one eases out in place, the incoming one starts at once),
+   a 2px blur covering the overlap, so it reads as one section changing, never a blink. */
 .crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { filter: blur(2px); }
 .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good, .crimp-fig[data-state="2"] .crimp__layer--under, .crimp-fig[data-state="3"] .crimp__layer--insulation { filter: none; }
-.film-ready .crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { transition: opacity var(--dur-short) var(--ease-out), filter var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.film-ready .crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { transition: opacity var(--dur-short) var(--ease-in-out), filter var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
 .film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
 .film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
-.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation { transition: opacity var(--dur-long) var(--ease-out) 40ms, filter var(--dur-short) var(--ease-out) 40ms, visibility 0s linear 40ms; }
+.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation { transition: opacity var(--dur-short) var(--ease-out), filter var(--dur-short) var(--ease-out), visibility 0s; }
 /* Then the reasoning attached to it. */
 .film-ready .crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
 .film-ready .crimp-fig[data-state="1"] .crimp__lane-title--misses,
@@ -524,3 +525,107 @@ section[id] { scroll-margin-top: var(--space-lg); }
   /* On one column the masthead's action and the footer line sit on cream. */
   :is(.masthead__lane, .footer > .lane) ::selection { background: var(--color-ink); color: var(--color-paper); }
 }
+
+/* ---------- Motion review round 3 ---------- */
+/* Scene 4 to 5: the insulation section travels into its slot in the four-up (the same drawing, scaled and moved: exact,
+   since the layers share one viewBox), sheds its dimensions on the way, and hands over to the four-up's own copy as it
+   lands. Going back, it travels out again; data-from tells the drawing which way it is moving. */
+.crimp-fig .crimp__layer--insulation { transform-origin: 29.878% 64.231%; }
+.crimp-fig[data-state="4"] .crimp__layer--insulation { filter: none; transform: translate(22.866%, -6.538%) scale(0.7027); }
+.crimp-fig[data-state="4"] .crimp__layer--insulation .crimp__dims { opacity: 0; }
+.film-ready .crimp-fig .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-micro) var(--ease-out); }
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity var(--dur-micro) linear var(--dur-long), visibility 0s linear calc(var(--dur-long) + var(--dur-micro)); }
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-3 { transition: opacity var(--dur-micro) linear 400ms, visibility 0s linear 400ms; }
+.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-2 { transition-delay: 300ms; }
+.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity 0s, filter 0s, visibility 0s; }
+.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--tax-3 { transition: opacity 0s, visibility 0s; }
+.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-short) var(--ease-out) var(--dur-long); }
+/* Press cues: the current nav link dims on press like the others; the contact link (once the address is set) too. */
+.masthead__nav a[aria-current]:active { color: var(--color-ink-2); }
+.contact__link:active { color: var(--color-lane-ink-2); }
+
+/* ---------- Phones and tablets: the stacked film ----------
+   Under 68rem, with motion allowed, the film runs as a stacked stage: the scene's head on cream at the top, the drawing
+   under it, and the black lane as a band across the foot (the seam runs across instead of down). The drawing is the
+   same layered drawing at phone sizes (.crimp--tall), so the desktop's state and morph rules drive it unchanged; the
+   checkpoints are numbered pins matching the band's numbered list. main.js sets html.film--stack, and .film--compact
+   on short screens, which keeps each scene's note and drops its list. Without them, the sequence below is unchanged. */
+.crimp--tall, .scene__extra--stack { display: none; }
+.film--stack .crimp--wide, .film--stack .crimp--narrow, .film--stack .crimp-fig__list { display: none; }
+.film--stack .film__stage { grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end band-start] auto [band-end]; row-gap: var(--space-md); padding-block: var(--space-md) 0; }
+.film--stack .film__stage::before { content: ""; grid-column: full-start / full-end; grid-row: band-start / band-end; background: var(--color-lane); }
+.film--stack .crimp-fig { display: contents; }
+.film--stack .crimp--tall { display: grid; place-items: center; grid-column: main-start / main-end; grid-row: vis-start / vis-end; min-height: 0; container-type: size; }
+.crimp__tall-inner { position: relative; width: min(100cqw, 100cqh * 860 / 620, 560px); aspect-ratio: 860 / 620; }
+.film--stack .scene > .scene__main { grid-row: head-start / vis-start; padding-top: 0; min-height: 0; }
+.film--stack .scene > .scene__lane { grid-row: band-start / band-end; grid-column: full-start / full-end; align-self: start; margin: 0; padding: var(--space-md) var(--gutter) calc(44px + var(--space-sm) + var(--space-sm)); background: none; }
+.film--stack .scene__extra { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+.film--stack .scene__extra--stack { display: block; }
+.film--compact .scene__extra { display: none; }
+.film--stack .film__index { grid-column: full-start / full-end; left: calc(var(--gutter) - 10px); bottom: var(--space-xs); }
+
+/* Type on the stage: one heading, one line, one note; lists set as a compact wrapping line. */
+.film--stack .scene h1 { max-width: none; font-size: clamp(2rem, 10.5vw, 3.5rem); }
+.film--stack .scene h2 { max-width: 20ch; font-size: clamp(1.5rem, 6.4vw, 2.5rem); }
+.film--stack .scene__do { margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.4; }
+.film--stack .scene--hero .textlink { margin-top: var(--space-2xs); min-height: 44px; }
+.film--stack .scene__means, .film--stack .scene__means--lede { font-size: var(--text-lg); line-height: 1.35; }
+.film--stack .lane-list { margin-top: var(--space-sm); }
+.film--stack .lane-list__title { font-size: var(--text-sm); }
+.film--stack .lane-list ul, .film--stack .lane-list ol { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.film--stack .lane-list li { min-height: 0; font-size: var(--text-sm); line-height: 1.35; }
+.lane-list--numbered ol { counter-reset: pin; }
+.lane-list--numbered li { counter-increment: pin; }
+.film--stack .lane-list--numbered li::before { content: counter(pin); display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--color-lane-ink); color: var(--color-lane); font: 700 0.75em/1 var(--font-body); font-style: normal; }
+@media (min-width: 40rem) {
+  .film--stack .scene__do { font-size: var(--text-lead); }
+  .film--stack .scene__means, .film--stack .scene__means--lede { font-size: var(--text-xl); }
+  .film--stack .lane-list li, .film--stack .lane-list__title { font-size: var(--text-md); }
+}
+
+/* The drawing at phone sizes (it is never shown wider than 560px, so its text stays between 12 and 22px). */
+.crimp--tall .crimp__note { font-size: 34px; }
+.crimp--tall .crimp__note--plan { font-size: 40px; }
+.crimp--tall .crimp__caption { font-size: 36px; }
+.crimp--tall .crimp__box text { font-size: 34px; }
+.crimp--tall .crimp__num { font-size: 26px; }
+/* Scene 2: the checkpoints stay, quiet, under the boxes (the band says what the box misses). */
+.crimp-fig[data-state="1"] .crimp--tall .crimp__pin:not(.crimp__pin--voice) { opacity: 0.4; }
+/* Scene 5: the plan steps back so the four-up can sit large, 2x2; the insulation section travels into its slot. */
+.crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { opacity: 0; visibility: hidden; }
+.film-ready .crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.crimp--tall .crimp__layer--insulation { transform-origin: 54.884% 60.323%; }
+.crimp-fig[data-state="4"] .crimp--tall .crimp__layer--insulation { transform: translate(19.535%, 10.645%) scale(0.8108); }
+@media (forced-colors: active) { .crimp--tall .crimp__num { fill: Canvas; } }
+/* The stacked drawing sizes itself: --s (px per unit, set by main.js) gives --f, so its text sits near 14px at any
+   size and its tags and pins scale with it, each from the corner it hangs from. Tablets show it up to 760px wide. */
+.crimp__tall-inner { --f: clamp(0.55, calc(0.42 / var(--s, 0.42)), 1.06); width: min(100cqw, 100cqh * 860 / 620, 760px); }
+.crimp--tall .crimp__note { font-size: calc(34px * var(--f)); }
+.crimp--tall .crimp__note--plan { font-size: calc(40px * var(--f)); }
+.crimp--tall .crimp__caption { font-size: calc(36px * var(--f)); }
+.crimp--tall .crimp__tagg { transform-box: fill-box; transform-origin: 0 100%; scale: var(--f); }
+.crimp--tall .crimp__tagg--side { transform-origin: 100% 0; }
+.crimp--tall .crimp__pin:not(.crimp__pin--voice) { transform-box: fill-box; transform-origin: center; scale: var(--f); }
+/* Short phones: a tighter stage, so the drawing keeps its room. */
+.film--compact .film__stage { row-gap: var(--space-sm); padding-top: var(--space-sm); }
+.film--compact .scene h1 { font-size: clamp(1.75rem, 9vw, 2.5rem); }
+.film--compact .scene h2 { font-size: clamp(1.25rem, 5.6vw, 1.75rem); }
+.film--compact .scene__do { font-size: var(--text-sm); }
+.film--compact .scene__means, .film--compact .scene__means--lede { font-size: var(--text-md); }
+.film--compact .scene > .scene__lane { padding-top: var(--space-sm); padding-bottom: calc(44px + var(--space-xs)); }
+.film--compact .film__index { bottom: 0; }
+/* Landscape tablets, and desktop windows too short for the wide film: the stage splits like the desktop page, the head
+   and drawing on cream at the left and the black lane down the right. */
+@media (orientation: landscape) and (min-width: 56rem) {
+  .film--stack .film__stage { grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end band-start] 0 [band-end]; }
+  .film--stack .scene > .scene__main, .film--stack .crimp--tall { grid-column: main-start / main-end; }
+  .film--stack .scene > .scene__lane { grid-row: head-start / vis-end; grid-column: lane-start / lane-end; padding: var(--space-xs) 0 0 var(--space-xl); }
+  .film--stack .film__index { grid-column: lane-start / lane-end; left: calc(var(--space-xl) - 10px); }
+  .film--stack .lane-list ul, .film--stack .lane-list ol { display: block; }
+  .film--stack .lane-list li { margin-top: var(--space-2xs); }
+}
+@media (orientation: landscape) and (min-width: 56rem) and (max-width: 68rem) {
+  .film--stack .film__stage { grid-template-columns: [full-start] var(--gutter) [main-start] minmax(0, 2fr) [main-end lane-start] minmax(0, 1fr) [lane-end] var(--gutter) [full-end]; }
+  .film--stack .film__stage::before { grid-row: 1 / -1; grid-column: lane-start / full-end; margin-top: calc(-1 * var(--space-md)); }
+}
+@media (min-width: 68.0625rem) { .film--stack .film__stage::before { display: none; } }
