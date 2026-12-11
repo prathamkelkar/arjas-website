@@ -5,7 +5,7 @@
 /* Hallmark · hero-review: fix · 5 findings · 3 resolved 2 partial (headline kept as the client wrote it; scene 4 keeps the hero drawing and shows the review structure in the lane) */
 /* Hallmark · waive 65 · cream paper with black ink, no serif display and no clay accent · the client pinned black and cream as the brand colours, taken from the logo */
 /* Hallmark · waive 82 · 56 circles in g.crimp__strands, the conductor seen in section A-A · a cut through stranded wire shows its strands; the circles draw the crimp, they do not count a quantity */
-/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 84 per 900px screen, most of them diagram labels */
+/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 86 on one screen, most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3) */
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Archivo and Newsreader */
 
 /* ---------- The two tracks ---------- */
@@ -34,8 +34,9 @@
 }
 .nowrap { white-space: nowrap; }
 [tabindex="-1"]:focus { outline: none; }
-.pinline { position: absolute; z-index: 1; height: 2px; background: var(--color-ink); pointer-events: none; }
-.film-on .pinline { display: none; }
+.pinline { position: absolute; z-index: 1; height: 2px; background: var(--color-ink); box-shadow: 0 0 0 1.5px var(--color-paper); pointer-events: none; }
+[data-pin-to] { transition: none !important; }
+.film-on .film .pinline { display: none; }
 
 /* ---------- Skip link ---------- */
 .skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
@@ -100,7 +101,7 @@
 .scene__means { font-size: var(--text-xl); }
 .scene__fig { margin: var(--space-xl) 0 0; }
 .crimp.crimp--phone { display: none; }
-.scene__fig--under .crimp--desk { max-width: 30rem; }
+.scene__fig--under .crimp--desk { max-width: 46rem; }
 .scene__fig--labels .crimp, .scene__fig--insulation .crimp { max-width: 46rem; }
 .lane-list { margin-top: var(--space-xl); }
 .lane-list__title { font-size: var(--text-lg); font-weight: 700; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
@@ -137,7 +138,7 @@
 .crimp__caption { fill: var(--color-ink); font-family: var(--font-body); font-size: 15px; font-weight: 700; text-anchor: middle; }
 .crimp__box > rect:first-child { fill: none; stroke: var(--color-ink-2); stroke-width: 1.5px; }
 .crimp__tag { fill: var(--color-ink-2); }
-.crimp__box text { fill: var(--color-paper); font-family: var(--font-body); font-size: 16px; }
+.crimp__box text { fill: var(--color-paper); font-family: var(--font-body); font-size: 18px; }
 .crimp__leader { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
 .crimp__leader--lane { stroke: var(--color-lane-ink); }
 .crimp__dot { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 3px; }
@@ -145,23 +146,32 @@
 .crimp__fields text, .crimp__reviewer text { fill: var(--color-lane-ink-2); font-family: var(--font-outlier); font-style: italic; font-size: 19px; }
 .crimp__fields rect { fill: var(--color-lane-ink-2); }
 .crimp__tick { fill: none; stroke: var(--color-lane-ink); stroke-width: 2px; }
-.crimp__lane-title { fill: var(--color-lane-ink); font-family: var(--font-body); font-size: 17px; font-weight: 700; }
-.crimp .crimp__box--on, .crimp .crimp__taxonomy--on { opacity: 1; visibility: visible; }
-.crimp__num { fill: var(--color-paper); font-family: var(--font-body); font-weight: 700; font-size: 18px; text-anchor: middle; }
+.crimp__lane-title { fill: var(--color-lane-ink); font-family: var(--font-body); font-size: 20px; font-weight: 700; }
+.crimp--wide .crimp__note { font-size: 19px; }
+.crimp--wide .crimp__note--plan { font-size: 26px; }
+.crimp--wide .crimp__caption { font-size: 19px; }
+.crimp .crimp__box--on, .crimp .crimp__taxonomy--on, .crimp .crimp__timeline--on { opacity: 1; visibility: visible; }
+.crimp__num { fill: var(--color-paper); font-family: var(--font-body); font-weight: 700; font-size: 22px; text-anchor: middle; }
+/* F5: think-aloud, drawn: the side-on camera's frames, the expert's voice under them, one frame marked where a reason is pinned. */
+.crimp__frame { fill: var(--color-paper-3); stroke: var(--color-ink-2); stroke-width: 1px; }
+.crimp__frame--mark { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 2.5px; }
+.crimp__voice { fill: var(--color-ink); }
+.crimp__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
 .crimp__list { margin: 0; padding-left: 1.5em; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.6; color: var(--color-lane-ink); }
 
 /* States, one per scene: 0 the hero; 1 today's labels; 2 an under-crimp in section; 3 insulation in the barrel; 4 the taxonomy. */
-.crimp__box, .crimp__fields, .crimp__taxonomy, .crimp__lane-title, .crimp__variant, .crimp__label--under,
+.crimp__timeline, .crimp__pin--voice, .crimp__taxonomy-title, .crimp__box, .crimp__fields, .crimp__taxonomy, .crimp__lane-title, .crimp__variant, .crimp__label--under,
 .crimp__big .crimp__section:not([data-variant="good"]) { opacity: 0; visibility: hidden; }
 .crimp-fig:not([data-state]) .crimp__lane-title--checks, .crimp-fig[data-state="0"] .crimp__lane-title--checks { opacity: 1; visibility: visible; }
 /* 1: today's boxes on both views; the expert's checkpoints still pinned, their names quiet, under "What the box misses". */
 .crimp-fig[data-state="1"] .crimp__box, .crimp-fig[data-state="1"] .crimp__lane-title--misses { opacity: 1; visibility: visible; }
 .crimp-fig[data-state="1"] .crimp__label { fill: var(--color-lane-ink-2); }
-.crimp-fig[data-state="1"] .crimp__leader { opacity: 0; visibility: hidden; }
+.crimp-fig[data-state="1"] .crimp__leader { stroke-dasharray: 5 5; }
 /* 2: an under-crimp in section, its checkpoint named for it, with what the expert checks. */
 .crimp-fig[data-state="2"] .crimp__big .crimp__section[data-variant="good"], .crimp-fig[data-state="3"] .crimp__big .crimp__section[data-variant="good"] { opacity: 0; visibility: hidden; }
 .crimp-fig[data-state="2"] .crimp__big .crimp__section[data-variant="under"], .crimp-fig[data-state="2"] .crimp__variant--under { opacity: 1; visibility: visible; }
-.crimp-fig[data-state="2"] .crimp__pin:not([data-pin="crimp"]) { opacity: 0; visibility: hidden; }
+.crimp-fig[data-state="2"] .crimp__pin:not([data-pin="crimp"]):not([data-pin="voice"]), .crimp-fig[data-state="2"] .crimp__plan { opacity: 0; visibility: hidden; }
+.crimp-fig[data-state="2"] .crimp__timeline, .crimp-fig[data-state="2"] .crimp__pin--voice { opacity: 1; visibility: visible; }
 .crimp-fig[data-state="2"] .crimp__pin[data-pin="crimp"] .crimp__label:not(.crimp__label--under) { opacity: 0; visibility: hidden; }
 .crimp-fig[data-state="2"] .crimp__label--under, .crimp-fig[data-state="2"] .crimp__fields--check { opacity: 1; visibility: visible; }
 /* 3: insulation in the barrel, in both views, with the five fields the expert explains. */
@@ -171,10 +181,10 @@
 .crimp-fig[data-state="3"] .crimp__fields--fault { opacity: 1; visibility: visible; }
 /* 4: the taxonomy, four sections side by side; no pins. */
 .crimp-fig[data-state="4"] .crimp__big, .crimp-fig[data-state="4"] .crimp__pin { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="4"] .crimp__taxonomy { opacity: 1; visibility: visible; }
+.crimp-fig[data-state="4"] .crimp__taxonomy, .crimp-fig[data-state="4"] .crimp__taxonomy-title { opacity: 1; visibility: visible; }
 
 /* ---------- Film on: a pinned stage that changes scene as you scroll (set by main.js, motion allowed, wide screens) ---------- */
-.film-on .film { --step: 90svh; height: calc(4 * var(--step) + 100svh); }
+.film-on .film { --step: 65svh; height: calc(4 * var(--step) + 100svh); }
 .film-on .film__steps { display: grid; grid-template-rows: repeat(4, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
 .film-on .film__stage {
   position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: hidden;
@@ -185,18 +195,23 @@
 .film-on .scene > * { opacity: 0; pointer-events: none; }
 .film-on [data-scene="0"] .scene[data-n="0"] > *, .film-on [data-scene="1"] .scene[data-n="1"] > *, .film-on [data-scene="2"] .scene[data-n="2"] > *,
 .film-on [data-scene="3"] .scene[data-n="3"] > *, .film-on [data-scene="4"] .scene[data-n="4"] > * { opacity: 1; pointer-events: auto; }
-.film-on .crimp-fig { grid-row: vis-start / vis-end; align-self: center; margin: 0; }
+.film-on .film__stage { padding-bottom: calc(44px + var(--space-sm) + var(--space-xs)); }
+.film-on .crimp-fig { grid-row: vis-start / vis-end; align-self: stretch; display: grid; align-content: center; min-height: 0; margin: 0; }
+.film-on .crimp-fig .crimp--wide { width: calc(100% * var(--k, 1)); margin-left: calc(100% * 2 / 3 * (1 - var(--k, 1))); }
+.film-on .crimp--wide .crimp__label, .film-on .crimp--wide .crimp__lane-title, .film-on .crimp--wide .crimp__fields { translate: var(--dx, 0px) 0; }
+.film-on .crimp--wide .crimp__leader--lane { transform-origin: 874.667px 0; scale: var(--ls, 1) 1; }
 .film-on .scene h1 { font-size: min(var(--text-display), 9.5svh); }
 /* F5: the scene index, at the foot of the lane: where you are, and a way to jump or skip. */
 .film__index { display: none; }
 .film-on .film__index { display: flex; position: absolute; z-index: 2; grid-column: lane-start / lane-end; bottom: var(--space-sm); left: calc(var(--space-xl) - 10px); padding: 0; }
-.film__index button { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.film__index span { display: block; width: 24px; height: 3px; background: var(--color-lane-ink-2); transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.film__index button:hover span { background: var(--color-lane-ink); }
-.film__index button:active span { transform: scaleX(0.8); }
-.film__index button[aria-current="step"] span { background: var(--color-lane-ink); transform: scaleY(1.67); }
-.film__index button:focus-visible { outline: 2px solid var(--color-focus-lane); outline-offset: -6px; }
-@media (prefers-reduced-motion: reduce) { .film__index span { transition: none; } }
+.film__index button { display: grid; place-items: center; align-content: center; row-gap: var(--space-xs); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-lane-ink-2); cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
+.film__bar { position: relative; display: block; width: 24px; height: 3px; overflow: hidden; background: color-mix(in oklch, var(--color-lane-ink-2) 40%, transparent); transition: transform var(--dur-short) var(--ease-out); }
+.film__bar i { position: absolute; inset: 0; background: var(--color-lane-ink); transform: scaleX(0); transform-origin: left center; }
+.film__num { font-family: var(--font-body); font-size: 12px; font-weight: 600; font-stretch: 125%; font-variant-numeric: tabular-nums; line-height: 1; }
+.film__index button:hover, .film__index button[aria-current="step"] { color: var(--color-lane-ink); }
+.film__index button:active .film__bar { transform: scaleX(0.8); }
+.film__index button[aria-current="step"] .film__bar { transform: scaleY(1.67); }
+.film__index button:focus-visible { outline: 2px solid var(--color-focus-lane); outline-offset: -2px; }
 
 /* ---------- The take, moment by moment: equal columns, no durations, the note pinned to the fault ---------- */
 .density > .take { grid-row: 2; }
@@ -234,7 +249,7 @@
 .session__block b { font-weight: 700; font-stretch: var(--stretch-display); }
 .session__block small { display: block; font-size: var(--text-sm); color: var(--color-ink-2); }
 .seg { height: 1.75rem; }
-.seg--video { border: 1px solid var(--color-ink-2); }
+.seg--video { border: 1px solid var(--color-ink-2); background: repeating-linear-gradient(90deg, transparent 0 13px, color-mix(in oklch, var(--color-ink-2) 30%, transparent) 13px 14px) var(--color-paper-3); }
 .seg--voice { grid-column: 2 / 5; background: var(--color-ink); }
 .session__row--voice .session__name { font-weight: 700; color: var(--color-ink); }
 .session__row--voice .seg:last-child { position: relative; }
@@ -249,12 +264,15 @@
 .log__list p { font-size: var(--text-md); line-height: 1.5; color: var(--color-ink-2); }
 
 /* Contact: two audiences, one address. */
-.contact { min-height: 100svh; align-content: center; padding-block: var(--section-gap-l); border-top: 1px solid var(--color-rule); }
+.contact { padding-block: var(--section-gap-l); border-top: 1px solid var(--color-rule); }
 .contact__who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); margin-top: var(--space-xl); }
 .contact__who h3 { margin-bottom: var(--space-xs); font-size: var(--text-title); font-weight: 700; font-stretch: var(--stretch-display); line-height: 1.2; color: var(--color-ink); }
 .contact__who p { max-width: 45ch; color: var(--color-ink-2); }
 .contact > .lane { align-self: end; }
-.contact__label { margin-bottom: var(--space-xs); font-size: var(--text-sm); color: var(--color-lane-ink-2); }
+.contact__label { margin-bottom: var(--space-sm); font-size: var(--text-lg); font-weight: 700; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
+.contact__email .fill { padding: 0.5em 0.75em; border-color: var(--color-lane-ink); color: var(--color-lane-ink); }
+.contact__link { color: var(--color-lane-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.contact__link:hover { text-decoration-thickness: 3px; }
 .contact__email { font-size: var(--text-xl); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
 .fill { display: inline-block; padding: 0.3em 0.5em; border: 1px dashed var(--color-lane-ink-2); border-radius: var(--radius-card); color: var(--color-lane-ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
@@ -289,7 +307,10 @@
   .log > .log__list { grid-column: main-start / main-end; grid-template-columns: minmax(0, 1fr); }
   .log__list li { padding: var(--space-md) 0 var(--space-lg); }
   .band.log > .log__lane { grid-row: auto; margin-top: var(--space-lg); }
-  .footer > .lane { padding-block: var(--space-md); }
+  .contact { padding-bottom: var(--space-xl); }
+  .footer__main { min-height: 0; padding-top: var(--space-xl); }
+  .footer > .lane { margin-inline: 0; padding: var(--space-sm) 0 var(--space-xl); background: none; }
+  .footer__lane p { color: var(--color-muted); }
   .footer__main { border-top: 0; }
 }
 @media (max-width: 40rem) {
@@ -318,21 +339,39 @@
   .session__block b { display: block; }
   .crimp.crimp--desk { display: none; }
   .crimp.crimp--phone { display: block; }
-  .crimp--phone .crimp__note { font-size: 32px; }
+  .crimp--phone .crimp__note { font-size: 34px; }
   .crimp--phone .crimp__note--plan { font-size: 38px; }
-  .crimp--phone .crimp__caption { font-size: 34px; }
-  .crimp--phone .crimp__box text { font-size: 30px; }
+  .crimp--phone .crimp__caption { font-size: 36px; }
+  .crimp--phone .crimp__box text { font-size: 34px; }
   .session__block small { font-size: var(--text-xs); }
   .contact__who { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- Forced colours (Windows Contrast): system colours only; the brand palette is untouched elsewhere ---------- */
 @media (forced-colors: active) {
-  .take__stack i, .seg--voice, .film__index span { forced-color-adjust: none; background: CanvasText; }
-  .film__index button[aria-current="step"] span { background: Highlight; }
+  .take__stack i, .seg--voice { forced-color-adjust: none; background: CanvasText; }
   .crimp text, .crimp__label, .crimp__lane-title, .crimp__fields text { fill: CanvasText; }
   .crimp path, .crimp rect, .crimp circle, .crimp ellipse, .crimp__leader, .crimp__leader--lane { stroke: CanvasText; }
   .crimp__jacket, .crimp__insul, .crimp__dot, .crimp__arrowhead, .crimp__tag, .crimp__fields rect { fill: CanvasText; }
   .crimp__tag + text, .crimp__box text { fill: Canvas; }
   .note--pinned::before, .pin-title::before, .pinline { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* ---------- Round 2: anchors, larger text, pins, forced colours ---------- */
+/* F24: sections carry their own top padding, so a jump only needs to clear the masthead. */
+section[id] { scroll-margin-top: var(--space-lg); }
+/* Audit: a lane margin can never stretch the figure a pin is measured against. */
+.take, .session { align-self: start; }
+/* A pinned list title's margin moves the title alone, never collapsing through its list (main.js measures it exactly). */
+.lane-list { display: flow-root; }
+/* Audit: at 150 to 200% text the session plan and the moments chart wrap rather than overlap. */
+.session__row > *, .take__mo, .take__name { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+@media (forced-colors: active) {
+  .film__bar { forced-color-adjust: none; background: GrayText; }
+  .film__bar i { forced-color-adjust: none; background: CanvasText; }
+  .film__index button[aria-current="step"] .film__bar i { background: Highlight; }
+  .crimp__conductor, .crimp__tongue, .crimp__barrel, .crimp__wall, .crimp__indent, .crimp__strands ellipse, .crimp__frame { fill: Canvas; }
+  .crimp__voice { fill: CanvasText; }
+  .crimp-fig[data-state] .crimp__label { fill: CanvasText; }
+  .take__stack[data-m="fault"] i:first-child::after, .session__row--voice .seg:last-child::after, .lane-list li::before { forced-color-adjust: none; background: CanvasText; }
 }
