@@ -1,5 +1,5 @@
 /* Hallmark · shape: two tracks, the method told as a pinned film · genre: modern-minimal · theme: custom · job: hire · idea: "the page is annotated like a take: what we do runs on the cream track, what it means sits beside it in the black lane" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every fact"
- * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Archivo at 112% width · body: Archivo · outlier: Newsreader italic, the reasoning voice in the lane only · hero: the statement over a crimped ring terminal drawn as an engineering schematic, the expert's checkpoints pinned to it with leaders that cross into the black lane · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: one line across both tracks · imagery: none; diagrams of the real method · signature: the crimp, judged: today's bounding boxes against the expert's checkpoints, pinned to the exact points where a crimp fails
+ * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Archivo at 112% width · body: Archivo · outlier: Newsreader italic, the reasoning voice in the lane only · hero: the statement over a crimped ring terminal drawn as an engineering schematic, the expert's checkpoints pinned to it with leaders that cross into the black lane · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: none; diagrams of the real method · signature: the crimp, judged: today's bounding boxes against the expert's checkpoints, pinned to the exact points where a crimp fails
  * axes: light/grotesk-heavy/neutral · posture: committed (the black lane carries about a third of every screen and all the notes) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V5 · weakest: H, the opening frame holds the statement and the whole take; the take shrinks to its labels and blocks, and the story's words wait for their scenes */
 /* Hallmark · hero-review: fix · 5 findings · 3 resolved 2 partial (headline kept as the client wrote it; scene 4 keeps the hero drawing and shows the review structure in the lane) */
@@ -270,25 +270,9 @@
 .log__list time { display: block; margin-bottom: var(--space-xs); font-size: var(--text-md); font-weight: 700; font-stretch: var(--stretch-display); color: var(--color-ink); }
 .log__list p { font-size: var(--text-md); line-height: 1.5; color: var(--color-ink-2); }
 
-/* Contact: two audiences, one address. */
-.contact { padding-block: var(--section-gap-l); border-top: 1px solid var(--color-rule); }
-.contact__who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); margin-top: var(--space-xl); }
-.contact__who h3 { margin-bottom: var(--space-xs); font-size: var(--text-title); font-weight: 700; font-stretch: var(--stretch-display); line-height: 1.2; color: var(--color-ink); }
-.contact__who p { max-width: 45ch; color: var(--color-ink-2); }
-.contact > .lane { align-self: end; }
-.contact__label { margin-bottom: var(--space-sm); font-size: var(--text-lg); font-weight: 700; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
-.contact__email .fill { padding: 0.5em 0.75em; border-color: var(--color-lane-ink); color: var(--color-lane-ink); }
-.contact__link { color: var(--color-lane-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-@media (hover: hover) and (pointer: fine) { .contact__link:hover { text-decoration-thickness: 3px; } }
-.contact__email { font-size: var(--text-xl); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
+/* Placeholder fill: a dashed slot for what is still to be decided. */
 .fill { display: inline-block; padding: 0.3em 0.5em; border: 1px dashed var(--color-lane-ink-2); border-radius: var(--radius-card); color: var(--color-lane-ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-/* Footer: one line across both tracks. */
-.footer { align-items: center; }
-.footer__main { display: flex; align-items: center; min-height: var(--space-3xl); border-top: 1px solid var(--color-rule); }
-.footer__mark { width: auto; height: 20px; aspect-ratio: 4757 / 1221; color: var(--color-ink); }
-.footer > .lane { display: flex; align-items: center; align-self: stretch; }
-.footer__lane p { font-size: var(--text-sm); color: var(--color-lane-ink-2); }
 
 /* ---------- One column under 68rem: the lane becomes wells under what they annotate ---------- */
 @media (max-width: 68rem) {
@@ -314,11 +298,6 @@
   .log > .log__list { grid-column: main-start / main-end; grid-template-columns: minmax(0, 1fr); }
   .log__list li { padding: var(--space-md) 0 var(--space-lg); }
   .band.log > .log__lane { grid-row: auto; margin-top: var(--space-lg); }
-  .contact { padding-bottom: var(--space-xl); }
-  .footer__main { min-height: 0; padding-top: var(--space-xl); }
-  .footer > .lane { margin-inline: 0; padding: var(--space-sm) 0 var(--space-xl); background: none; }
-  .footer__lane p { color: var(--color-muted); }
-  .footer__main { border-top: 0; }
 }
 @media (max-width: 40rem) {
   :root { --nav-h: 60px; }
@@ -351,7 +330,6 @@
   .crimp--phone .crimp__caption { font-size: 36px; }
   .crimp--phone .crimp__box text { font-size: 34px; }
   .session__block small { font-size: var(--text-xs); }
-  .contact__who { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- Forced colours (Windows Contrast): system colours only; the brand palette is untouched elsewhere ---------- */
@@ -395,8 +373,6 @@ section[id] { scroll-margin-top: var(--space-lg); }
 .take__cap { color: var(--color-ink-2); font-weight: 600; }
 /* F10: the masthead marks the section in view. */
 .masthead__nav a[aria-current] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-/* F15: the two audiences of the close carry handles. */
-.contact__who h3 { font-size: var(--text-lg); }
 /* F17: on one column no pin is drawn, so no pin dot either. B: the phone's narrow drawing keeps its cut labels legible. */
 @media (max-width: 68rem) {
   .crimp [data-pin-dot] { display: none; }
@@ -523,8 +499,8 @@ section[id] { scroll-margin-top: var(--space-lg); }
 :is(.lane, .masthead__lane) ::selection,
 :is(.crimp__label, .crimp__lane-title, .crimp__fields text)::selection { background: var(--color-lane-ink); color: var(--color-lane); fill: var(--color-lane); }
 @media (max-width: 68rem) {
-  /* On one column the masthead's action and the footer line sit on cream. */
-  :is(.masthead__lane, .footer > .lane) ::selection { background: var(--color-ink); color: var(--color-paper); }
+  /* On one column the masthead's action sits on cream. */
+  .masthead__lane ::selection { background: var(--color-ink); color: var(--color-paper); }
 }
 
 /* ---------- Motion review round 3 ---------- */
@@ -541,9 +517,8 @@ section[id] { scroll-margin-top: var(--space-lg); }
 .film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity 0s, filter 0s, visibility 0s; }
 .film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--tax-3 { transition: opacity 0s, visibility 0s; }
 .film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-short) var(--ease-out) var(--dur-long); }
-/* Press cues: the current nav link dims on press like the others; the contact link (once the address is set) too. */
+/* Press cues: the current nav link dims on press like the others. */
 .masthead__nav a[aria-current]:active { color: var(--color-ink-2); }
-.contact__link:active { color: var(--color-lane-ink-2); }
 
 /* ---------- Phones and tablets: the stacked film ----------
    Under 68rem, with motion allowed, the film runs as a stacked stage: the scene's head on cream at the top, the drawing
@@ -590,8 +565,8 @@ section[id] { scroll-margin-top: var(--space-lg); }
 .crimp--tall .crimp__caption { font-size: 36px; }
 .crimp--tall .crimp__box text { font-size: 34px; }
 .crimp--tall .crimp__num { font-size: 26px; }
-/* Scene 2: the checkpoints stay, quiet, under the boxes (the band says what the box misses). */
-.crimp-fig[data-state="1"] .crimp--tall .crimp__pin:not(.crimp__pin--voice) { opacity: 0.4; }
+/* After the hero, the stacked drawing drops its numbered pins: they belong to the hero's numbered list. */
+.crimp-fig:not([data-state="0"]) .crimp--tall .crimp__pin:not(.crimp__pin--voice) { opacity: 0; visibility: hidden; }
 /* Scene 5: the plan steps back so the four-up can sit large, 2x2; the insulation section travels into its slot. */
 .crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { opacity: 0; visibility: hidden; }
 .film-ready .crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
@@ -672,3 +647,100 @@ section[id] { scroll-margin-top: var(--space-lg); }
   .tchip { forced-color-adjust: none; background: CanvasText; color: Canvas; }
   .session__row--transcript .seg:last-child::after { forced-color-adjust: none; background: CanvasText; }
 }
+
+/* ---------- Spacing: each head sits on its drawing; head and drawing centred as one block ----------
+   main.js drops each scene's head (--drop) so its last line sits the same distance above the drawing whatever its
+   length, and sets the drawing's row to the drawing's own height plus that gap (--vis-h); the space left over is shared
+   above the head and below the drawing. While it measures, the spaces are held at their minimum (--fill-a, --fill-b). */
+.film-on .film__stage { --gap-v: var(--space-lg); row-gap: 0; grid-template-rows: [fill-a] var(--fill-a, minmax(0, 1fr)) [head-start] auto [vis-start] var(--vis-h, minmax(0, 1fr)) [vis-end] var(--fill-b, minmax(var(--gap-v), 1fr)) [band-start] auto [band-end]; }
+.film-on .scene > :is(.scene__main, .scene__lane) { margin-top: var(--drop, 0px); }
+.film-on .crimp-fig { align-content: end; }
+.film--stack .film__stage { --gap-v: var(--space-md); }
+.film--compact .film__stage { --gap-v: var(--space-sm); }
+.film--stack .scene > .scene__lane { margin-top: 0; }
+.film--stack .crimp--tall { place-items: end center; }
+@media (orientation: landscape) and (min-width: 56rem) {
+  .film--stack .film__stage { grid-template-rows: [fill-a] var(--fill-a, minmax(0, 1fr)) [head-start] auto [vis-start] var(--vis-h, minmax(0, 1fr)) [vis-end] var(--fill-b, minmax(var(--gap-v), 1fr)) [band-start] 0 [band-end]; }
+  .film--stack .scene > .scene__lane { margin-top: var(--drop, 0px); }
+}
+
+/* ---------- Short review fixes ---------- */
+/* Scrubbed, the sections crossfade by opacity alone; the timed fallback keeps its blur. */
+html.film-on:not(.film-ready) .crimp__layer { filter: none; }
+/* Phone and tablet drawing: pin numbers and cut letters at 12px or more; the waveform's bars bold enough to read. */
+.crimp--tall .crimp__num { font-size: 30px; }
+.crimp--tall .crimp__note--plan { font-size: calc(44px * var(--f)); }
+.crimp--tall .crimp__wpath { stroke-width: 7px; }
+/* The strips start and end softly, so a chip entering or leaving the frame is never sliced mid-word. */
+.crimp__wave--done, .seg__half--done { mask-image: linear-gradient(to right, transparent, var(--color-ink) 24px); }
+.crimp__wave--raw, .seg__half--raw { mask-image: linear-gradient(to left, transparent, var(--color-ink) 24px); }
+/* The session plan: audio and transcript run on one strip width and one clock, past a playhead at 72%; behind it the
+   audio is inked and the transcript written, ahead of it pale and dashed, exactly as in the film. */
+.seg--voice, .seg--transcript { --ph: 72%; position: relative; }
+.seg__clip { position: relative; }
+.seg__half { position: absolute; inset: 0; overflow: hidden; }
+.seg__half--done { clip-path: inset(0 calc(100% - var(--ph)) 0 0); }
+.seg__half--raw { clip-path: inset(0 0 0 var(--ph)); }
+.wave-run, .wave-run--chips { position: absolute; top: 0; left: 0; display: block; width: max(200%, 1040px); height: 100%; animation: wave-run 18s linear infinite; }
+.tchip { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; margin: 0; padding: 0 var(--space-xs); overflow: hidden; white-space: nowrap; }
+.seg__half--raw .wave-path { stroke: color-mix(in oklch, var(--color-ink) 26%, transparent); }
+.seg__half--raw .tchip { background: none; color: transparent; outline: 1px dashed var(--color-ink-2); outline-offset: -1px; }
+.seg__playhead { position: absolute; z-index: 1; left: var(--ph); top: calc(-1 * var(--space-xs)); bottom: calc(-1 * var(--space-xs)); width: 2px; margin-left: -1px; background: var(--color-ink); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .wave-run, .wave-run--chips { animation: none; } .seg__half--raw .tchip { display: none; } }
+@media (forced-colors: active) { .seg__playhead { forced-color-adjust: none; background: CanvasText; } }
+/* Each head sits one gap above its own scene's drawing (main.js measures --ink); on the wide film its lane note moves with it. */
+.film-on .scene > :is(.scene__main, .scene__lane) { translate: 0 var(--ink, 0px); }
+.film--stack .scene > .scene__lane { translate: none; }
+@media (orientation: landscape) and (min-width: 56rem) { .film--stack .scene > .scene__lane { translate: 0 var(--ink, 0px); } }
+
+/* ---------- The end: the close and the foot as one black field (client direction) ----------
+   The lane runs into it. A large cream statement with the action on the left; labelled columns on the right; a hairline,
+   the legal line, the lockup set large; registration marks at the corners, the drawing's own language. */
+.end { position: relative; z-index: 1; background: var(--color-lane); color: var(--color-lane-ink); padding: var(--space-3xl) var(--gutter) var(--space-2xl); }
+.end :focus-visible { outline-color: var(--color-focus-lane); }
+.end ::selection { background: var(--color-lane-ink); color: var(--color-lane); }
+.end__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); column-gap: var(--space-xl); row-gap: var(--space-2xl); max-width: var(--cap); margin: 0 auto; }
+.end__title { max-width: 12ch; margin: 0; font-size: clamp(2.5rem, 4.4vw, 4.5rem); font-weight: 600; font-stretch: var(--stretch-display); line-height: 1.02; letter-spacing: var(--tracking-display); color: var(--color-lane-ink); }
+.end__cta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); min-height: 44px; margin: var(--space-sm) 0 0; font-size: var(--text-lg); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.end__cta svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; }
+p.end__cta { text-decoration: none; }
+.end__cta .fill { font-size: var(--text-md); font-weight: 400; }
+.end__reach { margin-top: var(--space-xl); }
+a.end__cta { transition: text-decoration-color var(--dur-short) ease; }
+@media (hover: hover) and (pointer: fine) { a.end__cta:hover { text-decoration-color: var(--color-lane-ink-2); } }
+.end__label { margin: 0; font-size: var(--text-sm); color: var(--color-lane-ink-2); }
+.end__col ul { display: grid; gap: var(--space-2xs); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
+.end__col li { display: flex; align-items: center; min-height: 32px; font-size: var(--text-md); line-height: 1.4; color: var(--color-lane-ink); }
+.end__col a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-lane-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) ease; }
+@media (hover: hover) and (pointer: fine) { .end__col a:hover { text-decoration-color: currentColor; } }
+.end__col a:active, a.end__cta:active { color: var(--color-lane-ink-2); transition-duration: 0s; }
+.end--foot { padding: 0 var(--gutter) var(--space-xl); }
+.end__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2xs) var(--space-xl); max-width: var(--cap); margin: 0 auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-lane-rule); }
+.end__legal { margin: 0; font-size: var(--text-xs); color: var(--color-lane-ink-2); }
+.end__top { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: var(--text-sm); font-weight: 600; color: var(--color-lane-ink); text-decoration: none; transition: color var(--dur-short) ease; }
+.end__top svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+@media (hover: hover) and (pointer: fine) { .end__top:hover { color: var(--color-lane-ink-2); } }
+.end__top:active { color: var(--color-lane-ink-2); transition-duration: 0s; }
+.end__lockup { display: block; width: min(52%, 860px); height: auto; margin: var(--space-2xl) auto 0; color: var(--color-lane-ink); }
+/* Registration marks: a small cross at each corner of the field, as on a drawing sheet. */
+.end__reg { position: absolute; width: 15px; height: 15px; pointer-events: none; }
+.end__reg::before, .end__reg::after { content: ""; position: absolute; background: var(--color-lane-ink-2); }
+.end__reg::before { left: 7px; top: 0; width: 1.5px; height: 15px; }
+.end__reg::after { top: 7px; left: 0; width: 15px; height: 1.5px; }
+.end__reg--tl { top: var(--space-md); left: var(--space-md); }
+.end__reg--tr { top: var(--space-md); right: var(--space-md); }
+.end__reg--bl { bottom: var(--space-md); left: var(--space-md); }
+.end__reg--br { bottom: var(--space-md); right: var(--space-md); }
+@media (max-width: 68rem) {
+  .end__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .end__lead { grid-column: 1 / -1; }
+  .end__title { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem); }
+  .end__lockup { width: min(72%, 640px); }
+}
+@media (max-width: 40rem) {
+  .end { padding-block: var(--section-gap-s) var(--space-2xl); }
+  .end--foot { padding-bottom: var(--space-2xl); }
+  .end__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-lg); }
+  .end__lockup { width: 100%; }
+}
+@media (forced-colors: active) { .end__reg::before, .end__reg::after { forced-color-adjust: none; background: CanvasText; } }
