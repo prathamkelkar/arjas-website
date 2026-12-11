@@ -5,6 +5,7 @@
 /* Hallmark · hero-review: fix · 5 findings · 3 resolved 2 partial (headline kept as the client wrote it; scene 4 keeps the hero drawing and shows the review structure in the lane) */
 /* Hallmark · waive 65 · cream paper with black ink, no serif display and no clay accent · the client pinned black and cream as the brand colours, taken from the logo */
 /* Hallmark · waive 82 · 56 circles in g.crimp__strands, the conductor seen in section A-A · a cut through stranded wire shows its strands; the circles draw the crimp, they do not count a quantity */
+/* Hallmark · waive 77 · the log (three dated entries) and the close (two audiences and the action) are text sections whose mass is the black lane beside them, a third of the screen with a pinned note or the action · adding a visual there would invent content the content bank does not have */
 /* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 88 on one screen (the log and the close sharing a screen), most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3) */
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Archivo and Newsreader */
 
@@ -629,3 +630,45 @@ section[id] { scroll-margin-top: var(--space-lg); }
   .film--stack .film__stage::before { grid-row: 1 / -1; grid-column: lane-start / full-end; margin-top: calc(-1 * var(--space-md)); }
 }
 @media (min-width: 68.0625rem) { .film--stack .film__stage::before { display: none; } }
+
+/* ---------- Think-aloud, made visible: live audio and its transcript being written ----------
+   The expert's voice flows right to left past a playhead at the marked frame. Ahead of it the audio is pale and its
+   transcript unwritten (dashed); behind it the audio is inked and the transcript written, so each chip's words appear
+   left to right as it crosses, like typing. The strip slides by transform alone; under reduced motion it holds still. */
+.crimp-fig[data-state="2"] .crimp__layer--wave { opacity: 1; visibility: visible; }
+.crimp__wave { position: absolute; overflow: hidden; pointer-events: none; }
+.crimp__wave-move { height: 100%; animation: wave-run 18s linear infinite; }
+.crimp__wave-move svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes wave-run { to { transform: translateX(-50%); } }
+.crimp .crimp__wpath { fill: none; stroke: var(--color-ink); stroke-width: 3.5px; stroke-linecap: round; vector-effect: none; }
+.crimp__chip rect { fill: var(--color-ink); }
+.crimp__chip text { fill: var(--color-paper); font-family: var(--font-body); font-weight: 600; font-size: 15px; }
+.crimp--tall .crimp__chip text, .crimp--phone .crimp__chip text { font-size: 30px; }
+.crimp--tall .crimp__chip text { font-size: calc(30px * var(--f)); }
+:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__wpath { stroke: color-mix(in oklch, var(--color-ink) 26%, transparent); }
+:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__chip rect { fill: none; stroke: var(--color-ink-2); stroke-width: 1px; stroke-dasharray: 4 4; }
+:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__chip text { opacity: 0; }
+
+/* The session plan: the voice row is the same live waveform, and its transcript runs under it. */
+.seg--voice { background: none; }
+.seg__clip { display: block; height: 100%; overflow: hidden; }
+.seg--transcript { grid-column: 2 / 5; height: 1.75rem; }
+.wave-run { display: block; width: 200%; height: 100%; animation: wave-run 18s linear infinite; }
+.wave-run svg { display: block; width: 100%; height: 100%; }
+.wave-path { fill: none; stroke: var(--color-ink); stroke-width: 3.5; stroke-linecap: butt; }
+.wave-run--chips { display: flex; width: max-content; animation-duration: 26s; }
+.tchip { flex: none; display: inline-flex; align-items: center; height: 100%; margin-right: var(--space-sm); padding: 0 var(--space-sm); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.session__row--transcript .session__name { font-weight: 700; color: var(--color-ink); }
+.session__row--transcript .seg:last-child { position: relative; }
+@media (min-width: 68.0625rem) {
+  .session__row--transcript .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
+}
+@media (max-width: 20em) { .seg--transcript { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .crimp__wave-move, .wave-run { animation: none; } .wave-run--chips .tchip:nth-child(n + 4) { display: none; } }
+@media (forced-colors: active) {
+  .crimp .crimp__wpath, .wave-path { stroke: CanvasText; }
+  .crimp__chip rect { fill: CanvasText; }
+  .crimp__chip text { fill: Canvas; }
+  .tchip { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+  .session__row--transcript .seg:last-child::after { forced-color-adjust: none; background: CanvasText; }
+}

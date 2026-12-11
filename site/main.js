@@ -146,7 +146,8 @@ function buildScrub() {
       add(kids[0], 'opacity', on([2]), byDir([0.24, 0.4], [0.33, 0.34]));
       add(kids[1], 'opacity', on([2]), byDir([0.36, 0.52], [0.33, 0.34]));
       add(tl.querySelector('.crimp__frames'), 'clipPath', ['inset(0 100% 0 0)', 'inset(0 100% 0 0)', 'inset(0 0% 0 0)', 'inset(0 100% 0 0)', 'inset(0 100% 0 0)'], (n) => (n === 1 ? [0.24, 0.6] : [0.33, 0.34]));
-      add(tl.querySelector('.crimp__voice'), 'opacity', on([2]), byDir([0.44, 0.6], [0.33, 0.34]));
+      // The live audio and its transcript: one layer, arriving once the frames are in.
+      fade(L('wave'), on([2]), byDir([0.4, 0.58], [0.06, 0.32]));
       add(tl.querySelector('.crimp__mark'), 'opacity', on([2]), byDir([0.54, 0.7], [0.33, 0.34]));
     }
     // The reasoning, after the drawing: pins, lane titles, lists, captions.
