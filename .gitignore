@@ -1,0 +1,16 @@
+# This repository holds only what the website upload needs: the site/ folder.
+# Everything else in this project folder (build tools, design skills, research, screenshots,
+# the brief, the content bank, logs, node_modules) stays on disk and out of git.
+
+# Ignore everything at the root...
+/*
+# ...except the deployable site and this file.
+!/site/
+!/.gitignore
+!/.gitattributes
+
+# Build and review leftovers that can appear inside site/
+site/.hallmark/
+site/_preview/
+site/**/.DS_Store
+site/**/Thumbs.db

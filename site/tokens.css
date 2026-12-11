@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 300 700;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url("./fonts/archivo-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/newsreader-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.875rem; --text-3xl: 2.375rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display: clamp(2.75rem, 4.6vw + 1rem, 5.75rem);
+  --text-section: clamp(2.25rem, 2vw + 1.25rem, 3.25rem);
+  --text-title: clamp(1.25rem, 0.6vw + 0.95rem, 1.5rem);
+  --text-lead: clamp(1.1875rem, 0.4vw + 1rem, 1.4375rem);
+  --text-statement: clamp(1.625rem, 1.2vw + 1rem, 2.375rem);
+  --text-figure: clamp(2.75rem, 3vw + 1rem, 4.25rem);
+  --text-note: clamp(1.125rem, 0.3vw + 1rem, 1.3125rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Black and cream, from the logo: the cream is the logo file's own ground, the black its mark. */
+  --color-paper: oklch(91.2% 0.026 95); --color-paper-2: oklch(88.5% 0.026 95); --color-paper-3: oklch(84% 0.027 94);
+  --color-ink: oklch(17% 0.006 95); --color-ink-2: oklch(33% 0.012 95); --color-muted: oklch(45% 0.014 95);
+  --color-rule: oklch(76% 0.022 95); --color-band: oklch(70% 0.02 95);
+  /* The reasoning lane: the logo's black as a field, cream type on it. */
+  --color-lane: oklch(16% 0.006 95); --color-lane-ink: oklch(91.2% 0.026 95); --color-lane-ink-2: oklch(76% 0.02 95); --color-lane-rule: oklch(32% 0.01 95);
+  --color-accent: oklch(17% 0.006 95); --color-accent-ink: oklch(91.2% 0.026 95);
+  --color-focus: oklch(17% 0.006 95); --color-focus-lane: oklch(91.2% 0.026 95);
+
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Newsreader", ui-serif, Georgia, serif;
+  --stretch-display: 112%; --stretch-figure: 125%;
+
+  --radius-card: 2px; --radius-pill: 999px; --radius-input: 2px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.025em;
+
+  /* The two tracks. The lane takes the right third of the capped container and runs to the viewport edge. */
+  --cap: calc(var(--container) - 2 * var(--gutter));
+  --inner: min(100% - 2 * var(--gutter), var(--cap));
+  --lane-x: calc(50% + var(--inner) / 6);
+  --nav-h: 72px;
+}
