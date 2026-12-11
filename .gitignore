@@ -1,16 +1,18 @@
-# This repository holds only what the website upload needs: the site/ folder.
+# This repository holds only what the website upload needs: the site/ folder, plus the one
+# GitHub Pages workflow that publishes it (.github/workflows/pages.yml, manual runs only).
 # Everything else in this project folder (build tools, design skills, research, screenshots,
 # the brief, the content bank, logs, node_modules) stays on disk and out of git.
 
 # Ignore everything at the root...
 /*
-# ...except the deployable site and this file.
+# ...except the deployable site, the Pages workflow and these files.
 !/site/
+!/.github/
 !/.gitignore
 !/.gitattributes
 
 # Build and review leftovers that can appear inside site/
-site/.hallmark/
+site/**/.hallmark/
 site/_preview/
 site/**/.DS_Store
 site/**/Thumbs.db

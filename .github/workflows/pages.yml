@@ -1,0 +1,37 @@
+# Publishes the site/ folder to GitHub Pages, exactly as it is (no Jekyll, no build step).
+# Manual only for now: nothing deploys on push. To publish, open the repository's Actions tab,
+# choose "Deploy site to GitHub Pages" and press "Run workflow". To deploy on every push to main
+# later, add a `push: branches: [main]` trigger beside workflow_dispatch below.
+name: Deploy site to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one is allowed to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the site folder
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

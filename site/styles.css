@@ -701,19 +701,14 @@ html.film-on:not(.film-ready) .crimp__layer { filter: none; }
 .end ::selection { background: var(--color-lane-ink); color: var(--color-lane); }
 .end__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); column-gap: var(--space-xl); row-gap: var(--space-2xl); max-width: var(--cap); margin: 0 auto; }
 .end__title { max-width: 12ch; margin: 0; font-size: clamp(2.5rem, 4.4vw, 4.5rem); font-weight: 600; font-stretch: var(--stretch-display); line-height: 1.02; letter-spacing: var(--tracking-display); color: var(--color-lane-ink); }
-.end__cta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); min-height: 44px; margin: var(--space-sm) 0 0; font-size: var(--text-lg); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-.end__cta svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; }
-p.end__cta { text-decoration: none; }
-.end__cta .fill { font-size: var(--text-md); font-weight: 400; }
-.end__reach { margin-top: var(--space-xl); }
-a.end__cta { transition: text-decoration-color var(--dur-short) ease; }
-@media (hover: hover) and (pointer: fine) { a.end__cta:hover { text-decoration-color: var(--color-lane-ink-2); } }
+.end__btn { margin-top: var(--space-xl); --btn-bg: var(--color-lane-ink); --btn-bg-hover: var(--color-lane-ink-2); --btn-fg: var(--color-lane); }
+.end .btn:focus-visible { outline-color: var(--color-focus-lane); }
 .end__label { margin: 0; font-size: var(--text-sm); color: var(--color-lane-ink-2); }
 .end__col ul { display: grid; gap: var(--space-2xs); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
 .end__col li { display: flex; align-items: center; min-height: 32px; font-size: var(--text-md); line-height: 1.4; color: var(--color-lane-ink); }
 .end__col a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-lane-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) ease; }
 @media (hover: hover) and (pointer: fine) { .end__col a:hover { text-decoration-color: currentColor; } }
-.end__col a:active, a.end__cta:active { color: var(--color-lane-ink-2); transition-duration: 0s; }
+.end__col a:active { color: var(--color-lane-ink-2); transition-duration: 0s; }
 .end--foot { padding: 0 var(--gutter) var(--space-xl); }
 .end__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2xs) var(--space-xl); max-width: var(--cap); margin: 0 auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-lane-rule); }
 .end__legal { margin: 0; font-size: var(--text-xs); color: var(--color-lane-ink-2); }
@@ -744,3 +739,44 @@ a.end__cta { transition: text-decoration-color var(--dur-short) ease; }
   .end__lockup { width: 100%; }
 }
 @media (forced-colors: active) { .end__reg::before, .end__reg::after { forced-color-adjust: none; background: CanvasText; } }
+
+/* ---------- Contact page: the form, alone (client direction). The site's own type and field states; Formspree only
+   receives the post. The lane carries one line in the reasoning voice (bank §13). ---------- */
+.reach { min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-3xl) var(--section-gap); align-content: start; }
+.reach > .reach__main, .reach > .reach__lane { grid-row: 1; }
+.reach > .reach__lane { align-self: start; padding-block: 0.6rem 0; background: none; }
+.reach__title { max-width: 18ch; font-size: var(--text-section); font-weight: 700; font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink); }
+.reach__form { display: grid; gap: var(--space-md); max-width: 44rem; margin-top: var(--space-xl); }
+.reach__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-md) var(--space-lg); }
+.field { display: grid; align-content: start; gap: var(--space-xs); min-width: 0; }
+.field__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+.field :is(input, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/1.4 var(--font-body); outline: 2px solid transparent; outline-offset: -3px; transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease; }
+.field textarea { min-height: 11rem; resize: vertical; }
+@media (hover: hover) and (pointer: fine) { .field :is(input, textarea):hover { background: var(--color-paper-2); } }
+.field :is(input, textarea):focus-visible { border-color: var(--color-ink-2); outline-color: var(--color-focus); }
+.field :is(input, textarea)[aria-invalid="true"] { border-color: var(--color-error); }
+.field__help { min-height: 1lh; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-error); }
+.reach__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.reach__send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
+.reach__btn { min-width: 8.5rem; }
+.reach__btn[aria-busy] { opacity: 0.8; cursor: progress; }
+.reach__note { max-width: 40ch; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
+.reach__status { min-height: 1lh; margin: 0; font-size: var(--text-md); color: var(--color-ink); }
+.reach__status[data-tone="error"] { color: var(--color-error); }
+.reach__done { max-width: 44rem; margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 2px solid var(--color-ink); }
+/* The confirmation arrives rather than cuts in: once a visit, so a short rise is earned (opacity and transform only). */
+.reach__done:not([hidden]) { animation: reach-in var(--dur-short) var(--ease-out); }
+@keyframes reach-in { from { opacity: 0; transform: translateY(var(--space-2xs)); } }
+@media (prefers-reduced-motion: reduce) { .reach__done:not([hidden]) { animation-name: reach-fade; } }
+@keyframes reach-fade { from { opacity: 0; } }
+.reach__done-title { font-size: var(--text-2xl); font-weight: 700; font-stretch: var(--stretch-display); line-height: 1.1; color: var(--color-ink); }
+.reach__done-text { margin-top: var(--space-sm); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); }
+.end--foot.end--alone { padding-top: var(--space-2xl); }
+@media (max-width: 68rem) {
+  .reach { min-height: 0; padding-block: var(--section-gap-s); }
+  .reach > .reach__lane { display: none; }
+}
+@media (max-width: 40rem) {
+  .reach__pair { grid-template-columns: minmax(0, 1fr); }
+  .reach__title { font-size: clamp(2rem, 10vw, 2.75rem); }
+}

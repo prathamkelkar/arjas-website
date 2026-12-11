@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arjas: talk to us</title>
+  <meta name="description" content="Send Arjas a message. We are building the data that teaches judgement.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../favicon-192.png">
+  <link rel="preload" href="../fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <div class="page__body">
+    <header class="masthead tracks">
+      <div class="masthead__main">
+        <a class="lockup" href="../" aria-label="Arjas, home">
+          <svg class="lockup__svg" viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+        </a>
+        <nav class="masthead__nav" aria-label="Sections">
+          <ul>
+            <li><a href="../#how">How it works</a></li>
+            <li><a href="../#dataset">Case study</a></li>
+            <li><a href="../#log">Log</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="masthead__lane">
+        <a class="btn" href="./" aria-current="page">Talk to us</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="reach tracks" id="top" aria-labelledby="reach-title">
+        <div class="reach__main">
+          <h1 class="reach__title" id="reach-title" tabindex="-1">Talk to us.</h1>
+          <form class="reach__form" method="POST" data-endpoint="">
+            <input type="hidden" name="_subject" value="New message from the Arjas website">
+            <div class="reach__pair">
+              <div class="field">
+                <label class="field__label" for="f-name">Name</label>
+                <input id="f-name" name="name" aria-describedby="f-name-help" required aria-required="true" type="text" autocomplete="name" maxlength="200">
+                <p class="field__help" id="f-name-help"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-email">Email</label>
+                <input id="f-email" name="email" aria-describedby="f-email-help" required aria-required="true" type="email" autocomplete="email" maxlength="320" spellcheck="false">
+                <p class="field__help" id="f-email-help"></p>
+              </div>
+            </div>
+            <div class="field">
+                <label class="field__label" for="f-message">Message</label>
+                <textarea id="f-message" name="message" aria-describedby="f-message-help" required aria-required="true" rows="7" maxlength="5000"></textarea>
+                <p class="field__help" id="f-message-help"></p>
+              </div>
+            <p class="reach__trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+            <div class="reach__send">
+              <button class="btn reach__btn" type="submit">Send</button>
+              <p class="reach__note">All three fields are needed. We use what you send only to reply.</p>
+            </div>
+            <p class="reach__status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="reach__done" hidden>
+            <h2 class="reach__done-title" tabindex="-1">Sent.</h2>
+            <p class="reach__done-text"></p>
+          </div>
+        </div>
+        <div class="reach__lane lane">
+          <p class="note">We are building the data that teaches judgement.</p>
+        </div>
+      </section>
+    </main>
+    </div>
+
+    <footer class="end-field">
+      <div class="end end--foot end--alone">
+      <span class="end__reg end__reg--tl" aria-hidden="true"></span><span class="end__reg end__reg--tr" aria-hidden="true"></span>
+      <div class="end__bar">
+        <p class="end__legal">&copy; 2026 Arjas. Expert reasoning data for physical AI.</p>
+        <a class="end__top" href="#top">Back to top <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V6M6 11l6-6 6 6"/></svg></a>
+      </div>
+      <svg class="end__lockup" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+      <span class="end__reg end__reg--bl" aria-hidden="true"></span><span class="end__reg end__reg--br" aria-hidden="true"></span>
+      </div>
+    </footer>
+  </div>
+  <script src="../top.js" defer></script>
+  <script src="../contact.js" defer></script>
+</body>
+</html>
