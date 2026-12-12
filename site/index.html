@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arjas: expert reasoning data for physical AI</title>
   <meta name="description" content="Arjas builds video datasets of skilled hands-on work with the expert&#8217;s reasoning attached, for training and testing vision-language and vision-language-action models.">
+  <meta name="arjas-build" content="2026-12-12">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="favicon-192.png">
@@ -724,13 +725,33 @@
 
       <section class="log tracks band" id="log" aria-labelledby="log-title">
         <h2 id="log-title">What we have been up to.</h2>
+        <!-- A chronology on one line: solid through what is done, open at December, dashed and pale beyond it,
+             the site's "written behind, pale ahead". Copy: the client's facts (12 Dec 2026), tightened so the whole
+             chronology reads in one screen; no outside organisation named (client, 12 Dec); bank §9, §5, §8. -->
         <ol class="log__list">
-          <li><time datetime="2026-09">September 2026</time><p>Built our curation method for pinpointing and correcting where models fail.</p></li>
-          <li><time datetime="2026-10">October 2026</time><p>First niches: wire crimping, welding, high-voltage line work.</p></li>
-          <li><time datetime="2026-12">December 2026</time><p>Crimping protocol, first version, settled. First dataset in progress.</p></li>
+          <li class="log__entry">
+            <p class="log__date"><time datetime="2026-09">September 2026</time></p>
+            <h3 class="log__title">Curation method built.</h3>
+            <p class="log__text">Finding where models fail. Input from 48&nbsp;professors and researchers and 9&nbsp;research organisations.</p>
+          </li>
+          <li class="log__entry">
+            <p class="log__date"><time datetime="2026-10">October 2026</time></p>
+            <h3 class="log__title">Niches chosen, test footage shot.</h3>
+            <p class="log__text">Crimping, welding and high-voltage line work. About 2&nbsp;hours of test footage.</p>
+          </li>
+          <li class="log__entry">
+            <p class="log__date"><time datetime="2026-10">October</time> to <time datetime="2026-11">November 2026</time></p>
+            <h3 class="log__title">First model tests run.</h3>
+            <p class="log__text">A model trained on expert-annotated video did far better on new questions.</p>
+          </li>
+          <li class="log__entry log__entry--now">
+            <p class="log__date"><time datetime="2026-12">December 2026</time></p>
+            <h3 class="log__title"><span>First dataset in progress, deals in motion.</span></h3>
+            <p class="log__text">Experts only, three cameras, routine to edge-case work.</p>
+          </li>
         </ol>
         <div class="log__lane lane">
-          <p class="note note--pinned" data-pin-to=".log__list li:last-child time" data-pin-line data-pin-from="right">Same bench, same setup, every session.</p>
+          <p class="note note--pinned" data-pin-to=".log__entry--now .log__title span" data-pin-line data-pin-from="right">Four months, start to now.</p>
         </div>
       </section>
     </main>
@@ -768,6 +789,7 @@
       </div>
     </footer>
   </div>
+  <script src="analytics.js" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="top.js" defer></script>
   <script src="main.js" defer></script>
 </body>

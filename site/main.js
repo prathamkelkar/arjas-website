@@ -40,6 +40,7 @@ function setScene(n, quiet = false) {
   if (!scrub.length && now - lastChange < 250 && dir === lastDir && root.classList.contains('film-ready')) { lastChange = now; quietly(() => setScene(n, quiet)); return; }
   lastChange = now;
   lastDir = dir;
+  const prev = film.dataset.scene === undefined ? null : Number(film.dataset.scene);
   // The drawing knows the scene it came from, so the section that travels into the four-up can travel back.
   figure.dataset.from = film.dataset.scene === undefined ? '' : film.dataset.scene;
   film.dataset.scene = String(n);
@@ -47,6 +48,7 @@ function setScene(n, quiet = false) {
   index.forEach((b) => (b.dataset.goto === String(n) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   // Each scene knows which side of the stage it is on, so its head leaves and arrives the way the visitor scrolls.
   scenes.forEach((s) => { const k = Number(s.dataset.n); s.dataset.pos = k < n ? 'past' : k > n ? 'next' : 'now'; });
+  announce(n, prev);
   if (quiet) return;
   // Focus never stays behind in a scene that has left the stage.
   const held = document.activeElement && document.activeElement.closest && document.activeElement.closest('.scene');
@@ -74,6 +76,17 @@ const LEAVE = [0.1, 0.48], ENTER = [0.2, 0.6], REASON = [0.48, 0.84], LATE = [0.
 const canScrub = typeof Element.prototype.animate === 'function';
 let scrub = [];
 let pending = null; // the scene a smooth jump is heading to
+
+// For analytics.js (nothing is sent from here): each scene change is announced with why it happened. A jump names
+// itself (the index, a key, a link, Tab, find in page) until it lands on its scene; anything else is the scroll.
+const emit = (type, detail) => document.dispatchEvent(new CustomEvent(`arjas:${type}`, { detail }));
+let via = { kind: 'scroll', target: -1, until: 0 };
+const markVia = (kind, target) => { via = { kind, target, until: performance.now() + 4000 }; };
+function announce(n, from) {
+  const kind = performance.now() < via.until ? via.kind : 'scroll';
+  if (n === via.target) via.until = 0;
+  emit('scene', { scene: n, from, via: kind });
+}
 
 // One property's track over the film from its value at each scene; each change sits in a window of its step.
 function track(prop, vals, win) {
@@ -191,6 +204,8 @@ function tick() {
   fills.forEach((el, i) => { if (el) el.style.transform = `scaleX(${i < n ? 1 : i === n ? frac.toFixed(3) : 0})`; });
 }
 const queueTick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+// Where the film is, in steps (0 is the hero, 4 the last scene), for analytics.js to read; null when the film is off.
+if (film && steps.length) window.arjasFilm = { progress: () => (filmOnNow() ? (({ s, step }) => s / step)(filmPos()) : null) };
 
 // The drawing fits the stage's height. Its seam stays on the lane's edge and its lane labels keep the lane's inset;
 // below a scale where its smallest text would drop under 12px, the static sequence is the better page.
@@ -307,7 +322,7 @@ function filmOn() {
   }
   delete film.dataset.scene;
   // A link to /#how opens on scene 1.
-  if (location.hash === '#how') { const { s, step } = filmPos(); window.scrollTo({ top: Math.max(0, window.scrollY - s + step) }); }
+  if (location.hash === '#how') { markVia('link', 1); const { s, step } = filmPos(); window.scrollTo({ top: Math.max(0, window.scrollY - s + step) }); }
   if (canScrub) { buildScrub(); inkAlign(); }
   tick();
   if (!canScrub) requestAnimationFrame(() => requestAnimationFrame(() => { if (filmOnNow()) root.classList.add('film-ready'); }));
@@ -385,15 +400,24 @@ document.addEventListener('keydown', (e) => {
   if (s < 0 || s >= steps.length * step) return;
   // Scrubbed, count from where a smooth jump is heading, so quick presses keep stepping on.
   const cur = scrub.length ? (pending ?? Math.round(s / step)) : n;
-  if (fwd && cur < steps.length - 1) { e.preventDefault(); scrollToScene(cur + 1); }
-  else if (back && cur > 0) { e.preventDefault(); scrollToScene(cur - 1); }
+  const page = (to, direction) => { e.preventDefault(); markVia('keyboard', to); emit('key', { direction, scene: to }); scrollToScene(to); };
+  if (fwd && cur < steps.length - 1) page(cur + 1, 'forward');
+  else if (back && cur > 0) page(cur - 1, 'back');
 });
 // A jump into the film puts the scene on stage and focus on its heading, so the next Tab continues from there.
-function jumpTo(n) { scrollToScene(n); headingOf(n)?.focus({ preventScroll: true }); }
+function jumpTo(n) { markVia('link', n); scrollToScene(n); headingOf(n)?.focus({ preventScroll: true }); }
+// A jump already under way keeps its name when focus or a selection follows it onto the same scene.
+const markUnlessJumping = (kind, n) => { if (!(performance.now() < via.until && via.target === n)) markVia(kind, n); };
 document.addEventListener('click', (e) => {
   if (!filmOnNow()) return;
   const go = e.target.closest('.film__index [data-goto]');
-  if (go) { scrollToScene(Number(go.dataset.goto)); return; }
+  if (go) {
+    const target = Number(go.dataset.goto);
+    markVia('index', target);
+    emit('index', { target, current: Number(film.dataset.scene || 0) });
+    scrollToScene(target);
+    return;
+  }
   const a = e.target.closest('a[href="#how"]');
   if (a) { e.preventDefault(); history.replaceState(null, '', '#how'); jumpTo(1); }
 });
@@ -407,7 +431,7 @@ if (film) {
   film.addEventListener('focusin', (e) => {
     if (!filmOnNow()) return;
     const s = e.target.closest('.scene');
-    if (s && s.dataset.n !== film.dataset.scene) scrollToScene(Number(s.dataset.n));
+    if (s && s.dataset.n !== film.dataset.scene) { markUnlessJumping('tab_focus', Number(s.dataset.n)); scrollToScene(Number(s.dataset.n)); }
   });
   // Find in page: a match selected in a scene that is not on stage brings that scene on stage.
   document.addEventListener('selectionchange', () => {
@@ -416,7 +440,7 @@ if (film) {
     if (!sel || sel.isCollapsed || !sel.anchorNode) return;
     const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
     const s = el && el.closest('.scene');
-    if (s && film.contains(s) && s.dataset.n !== film.dataset.scene) scrollToScene(Number(s.dataset.n));
+    if (s && film.contains(s) && s.dataset.n !== film.dataset.scene) { markUnlessJumping('find_in_page', Number(s.dataset.n)); scrollToScene(Number(s.dataset.n)); }
   });
 }
 

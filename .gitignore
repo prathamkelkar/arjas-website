@@ -16,3 +16,12 @@ site/**/.hallmark/
 site/_preview/
 site/**/.DS_Store
 site/**/Thumbs.db
+
+# Secrets and local settings, anywhere, even inside the folders allowed above. Listed last so nothing re-includes
+# them. The PostHog key lives in the local .env and in the POSTHOG_KEY repository secret, never in git.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key

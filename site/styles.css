@@ -5,8 +5,8 @@
 /* Hallmark · hero-review: fix · 5 findings · 3 resolved 2 partial (headline kept as the client wrote it; scene 4 keeps the hero drawing and shows the review structure in the lane) */
 /* Hallmark · waive 65 · cream paper with black ink, no serif display and no clay accent · the client pinned black and cream as the brand colours, taken from the logo */
 /* Hallmark · waive 82 · 56 circles in g.crimp__strands, the conductor seen in section A-A · a cut through stranded wire shows its strands; the circles draw the crimp, they do not count a quantity */
-/* Hallmark · waive 77 · the log (three dated entries) and the close (two audiences and the action) are text sections whose mass is the black lane beside them, a third of the screen with a pinned note or the action · adding a visual there would invent content the content bank does not have */
-/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 88 on one screen (the log and the close sharing a screen), most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3) */
+/* Hallmark · waive 77 · the log (a four-entry chronology on one line) and the close are text sections whose mass is the line and the black lane beside them, a third of the screen with a pinned note or the action · adding a visual there would invent content the content bank does not have */
+/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 88 on one screen (the log and the close sharing a screen), most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3); the densest laptop screen since the log became a four-entry chronology (12 Dec 2026) holds 94 words: the log whole, with the sticky masthead counted at the position it was measured, inside the 95 ceiling */
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Archivo and Newsreader */
 
 /* ---------- The two tracks ---------- */
@@ -265,12 +265,35 @@
 .session__row--voice .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
 
 /* The log: the months as a track; the present sits in the lane. */
-.log { padding-block: var(--section-gap-s); border-top: 1px solid var(--color-rule); }
+.log { padding-block: var(--section-gap-s) var(--section-gap); border-top: 1px solid var(--color-rule); }
 .band.log > .log__lane { grid-row: 2; align-self: start; }
-.log > .log__list { grid-row: 2; grid-column: main-start / lane-start; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.log__list li { padding: var(--space-md) var(--space-xl) var(--space-lg) 0; border-top: 2px solid var(--color-ink); }
-.log__list time { display: block; margin-bottom: var(--space-xs); font-size: var(--text-md); font-weight: 700; font-stretch: var(--stretch-display); color: var(--color-ink); }
-.log__list p { font-size: var(--text-md); line-height: 1.5; color: var(--color-ink-2); }
+/* The log: a chronology on one line. Solid through what is done, an open marker at the present, dashed and pale ahead:
+   the think-aloud strip's "written behind, pale ahead", applied to the company's own record. The titles alone tell the
+   story in one breath; the dates index it; the text rewards the reader who stops. */
+.log > .log__list {
+  --date-w: 10.5rem; --spine-w: var(--space-xl); --spine-x: calc(var(--date-w) + var(--spine-w) / 2);
+  --node: 12px; --node-y: calc(var(--text-xl) * 0.6);
+  grid-row: 2; grid-column: main-start / lane-start; display: grid; margin: var(--space-xl) 0 0; padding: 0; list-style: none;
+}
+.log__entry { position: relative; display: grid; grid-template-columns: var(--date-w) var(--spine-w) minmax(0, 1fr); grid-template-areas: "date . title" "date . text"; align-items: baseline; padding-bottom: var(--space-2xl); }
+.log__entry:last-child { padding-bottom: var(--space-xl); }
+/* The line runs from each marker to the next; past the present it is dashed and pale. */
+.log__entry::before { content: ""; position: absolute; left: calc(var(--spine-x) - 1px); top: var(--node-y); bottom: calc(-1 * var(--node-y)); width: 2px; background: var(--color-ink); }
+.log__entry:last-child::before { bottom: 0; width: 0; border-left: 2px dashed var(--color-rule); background: none; }
+/* The markers: filled for what is done, open at the present. */
+.log__entry::after { content: ""; position: absolute; left: calc(var(--spine-x) - var(--node) / 2); top: calc(var(--node-y) - var(--node) / 2); box-sizing: border-box; width: var(--node); height: var(--node); background: var(--color-ink); }
+.log__entry--now::after { border: 2px solid var(--color-ink); background: var(--color-paper); }
+.log__date { grid-area: date; margin: 0; padding-right: var(--space-md); font-size: var(--text-md); font-weight: 600; font-stretch: var(--stretch-display); font-variant-numeric: tabular-nums; line-height: 1.3; color: var(--color-ink-2); }
+.log__title { grid-area: title; width: fit-content; max-width: 100%; font-size: var(--text-xl); font-weight: 700; font-stretch: var(--stretch-display); line-height: 1.2; color: var(--color-ink); }
+.log__text { grid-area: text; max-width: 58ch; margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.55; color: var(--color-ink-2); }
+@media (max-width: 40rem) {
+  /* Phones: the line down the left edge, the date above each title. */
+  .log > .log__list { --date-w: 0px; --spine-w: var(--space-lg); --spine-x: calc(var(--spine-w) / 2); --node: 10px; --node-y: calc(var(--text-md) * 0.65); }
+  .log__entry { grid-template-columns: var(--spine-w) minmax(0, 1fr); grid-template-areas: ". date" ". title" ". text"; align-items: start; }
+  .log__date { padding-right: 0; }
+  .log__title { margin-top: var(--space-2xs); font-size: var(--text-lg); }
+}
+@media (forced-colors: active) { .log__entry::before, .log__entry::after { forced-color-adjust: none; background: CanvasText; } .log__entry:last-child::before { background: none; border-color: GrayText; } .log__entry--now::after { background: Canvas; border-color: CanvasText; } }
 
 /* Placeholder fill: a dashed slot for what is still to be decided. */
 .fill { display: inline-block; padding: 0.3em 0.5em; border: 1px dashed var(--color-lane-ink-2); border-radius: var(--radius-card); color: var(--color-lane-ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -298,7 +321,6 @@
   .masthead__lane .btn:focus-visible { outline-color: var(--color-focus); }
   .band > .lane { grid-row: auto; }
   .log > .log__list { grid-column: main-start / main-end; grid-template-columns: minmax(0, 1fr); }
-  .log__list li { padding: var(--space-md) 0 var(--space-lg); }
   .band.log > .log__lane { grid-row: auto; margin-top: var(--space-lg); }
 }
 @media (max-width: 40rem) {

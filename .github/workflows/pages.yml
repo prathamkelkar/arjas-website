@@ -1,7 +1,13 @@
-# Publishes the site/ folder to GitHub Pages, exactly as it is (no Jekyll, no build step).
+# Publishes the site/ folder to GitHub Pages, exactly as it is (no Jekyll, no build step), with one addition: the
+# PostHog project key, taken from the POSTHOG_KEY repository secret, replaces the __POSTHOG_KEY__ placeholder in the
+# pages being published. The key is never stored in the repository; without the secret the site deploys with
+# analytics off.
 # Manual only for now: nothing deploys on push. To publish, open the repository's Actions tab,
 # choose "Deploy site to GitHub Pages" and press "Run workflow". To deploy on every push to main
 # later, add a `push: branches: [main]` trigger beside workflow_dispatch below.
+# Hardening: least-privilege permissions, actions pinned to full commit SHAs (tag in the comment), no token left in
+# the checkout, and the secret passed through an environment variable and checked before use (no expression is
+# expanded inside the shell script).
 name: Deploy site to GitHub Pages
 
 on:
@@ -23,15 +29,38 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Add the analytics key from the POSTHOG_KEY secret
+        env:
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${POSTHOG_KEY}" ]; then
+            echo "::warning::The POSTHOG_KEY secret is not set: the site deploys with analytics off."
+            exit 0
+          fi
+          if ! printf '%s' "${POSTHOG_KEY}" | grep -Eq '^phc_[A-Za-z0-9]{20,}$'; then
+            echo "::error::POSTHOG_KEY is not a PostHog project key (phc_ followed by letters and digits). Never use a personal key (phx_)."
+            exit 1
+          fi
+          files=$(grep -rl --include='*.html' '__POSTHOG_KEY__' site || true)
+          if [ -z "${files}" ]; then
+            echo "::error::No page carries the __POSTHOG_KEY__ placeholder; rebuild the pages."
+            exit 1
+          fi
+          printf '%s\n' ${files} | xargs sed -i "s/__POSTHOG_KEY__/${POSTHOG_KEY}/g"
+          echo "Analytics key added to: ${files}"
       - name: Set up Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - name: Upload the site folder
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: site
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
