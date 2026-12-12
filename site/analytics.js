@@ -138,7 +138,7 @@
   window.addEventListener('load', () => setTimeout(() => {
     if (!document.fonts) return;
     const failed = new Set();
-    document.fonts.forEach((f) => { if (/Archivo|Newsreader/i.test(f.family) && (f.status === 'error' || f.status === 'loading')) failed.add(f.family.replace(/"/g, '')); });
+    document.fonts.forEach((f) => { if (/Schibsted|Newsreader/i.test(f.family) && (f.status === 'error' || f.status === 'loading')) failed.add(f.family.replace(/"/g, '')); });
     failed.forEach((font) => send('fonts_failed', { font }));
   }, 3000));
 
