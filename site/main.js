@@ -446,7 +446,7 @@ if (film) {
 
 // The masthead marks the section in view.
 const navLinks = [...document.querySelectorAll('.masthead__nav a')];
-const linkFor = { top: '#how', dataset: '#dataset', log: '#log' };
+const linkFor = { vision: '#vision', process: '#process', 'why-now': '#why-now' };
 if (navLinks.length && 'IntersectionObserver' in window) {
   const nav = new IntersectionObserver((entries) => {
     for (const e of entries) {

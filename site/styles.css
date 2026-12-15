@@ -1,13 +1,12 @@
-/* Hallmark · shape: two tracks, the method told as a pinned film · genre: modern-minimal · theme: custom · job: hire · idea: "the page is annotated like a take: what we do runs on the cream track, what it means sits beside it in the black lane" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every fact"
- * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Newsreader roman 500, the statements in the human, editorial voice · body: Schibsted Grotesk, the drawings' labels and the data · outlier: Newsreader italic, the reasoning voice in the lane only · hero: the statement over a crimped ring terminal drawn as an engineering schematic, the expert's checkpoints pinned to it with leaders that cross into the black lane · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: none; diagrams of the real method · signature: the crimp, judged: today's bounding boxes against the expert's checkpoints, pinned to the exact points where a crimp fails
+/* Hallmark · shape: two tracks; the vision, the mechanism drawn on one axis, then why now · genre: modern-minimal · theme: custom (locked: DESIGN.md, "The Annotated Drawing") · job: hire · idea: "the expert's judgement travels along one line, from the hands that hold it into the machine" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every claim"
+ * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Newsreader roman 500, the statements in the human, editorial voice · body: Schibsted Grotesk, the drawings' labels and the data · outlier: Newsreader italic, the reasoning voice in the lane only · hero: the vision statement; each option branch replaces this placeholder with its own scrubbed film · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: none; diagrams of the process · signature: the mechanism on one axis, its last leader crossing into the black lane
  * axes: light/grotesk-heavy/neutral · posture: committed (the black lane carries about a third of every screen and all the notes) · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V5 · weakest: H, the opening frame holds the statement and the whole take; the take shrinks to its labels and blocks, and the story's words wait for their scenes */
-/* Hallmark · hero-review: fix · 5 findings · 3 resolved 2 partial (headline kept as the client wrote it; scene 4 keeps the hero drawing and shows the review structure in the lane) */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, the base hero is a placeholder by design; each option branch carries the picture */
 /* Hallmark · waive 65 · cream paper with black ink and a serif display (Newsreader roman headlines), no clay accent · the client pinned black and cream as the brand colours and chose the serif headlines by name (option C of three rendered, 12 Dec 2026) after the generated-look risk was put to them; black ink and the engineering drawings move the clay axis */
-/* Hallmark · waive 82 · 56 circles in g.crimp__strands, the conductor seen in section A-A · a cut through stranded wire shows its strands; the circles draw the crimp, they do not count a quantity */
-/* Hallmark · waive 77 · the log (a four-entry chronology on one line) and the close are text sections whose mass is the line and the black lane beside them, a third of the screen with a pinned note or the action · adding a visual there would invent content the content bank does not have */
-/* Hallmark · dismissed 58 · the static count adds up text no visitor sees at once: phone drawings and lists hidden at desktop widths, and diagram labels shown one scene at a time; measured in Chrome, no film screen shows more than 72 words and the reduced-motion sequence at most 88 on one screen (the log and the close sharing a screen), most of them diagram labels; the hero line runs 14 words because it names all three model types the client sells to (content bank §3); the densest laptop screen since the log became a four-entry chronology (12 Dec 2026) holds 94 words: the log whole, with the sticky masthead counted at the position it was measured, inside the 95 ceiling */
-/* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Archivo and Newsreader */
+/* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · in the redesign the pictures belong to the hero films on each option branch; a second picture here would compete with them */
+/* Hallmark · waive 79 · the base hero is a placeholder (headline, the lane sentence and a link, centred on the first screen) · each option branch replaces it with a scrubbed film that fills the first screen */
+/* Hallmark · dismissed 58 · the densest laptop screen holds 93 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
+/* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Schibsted Grotesk and Newsreader */
 
 /* ---------- The two tracks ---------- */
 .page { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; }
@@ -808,3 +807,86 @@ html.film-on:not(.film-ready) .crimp__layer { filter: none; }
 .btn--current { cursor: default; }
 @media (hover: hover) and (pointer: fine) { .btn--current:hover { background: var(--btn-bg); border-color: var(--btn-bg); } }
 .btn--current:active { transform: none; }
+
+/* ---------- Redesign base (15 Dec 2026): the vision placeholder, the mechanism on one axis, and why now ----------
+   Inside DESIGN.md ("The Annotated Drawing"): statements in Newsreader, diagrams in the drawing line style, the reasoning
+   voice in the lane. Each option branch replaces the hero placeholder with its own film. */
+.hero-base .film__stage { min-height: calc(100svh - var(--nav-h)); align-content: center; padding-block: var(--space-2xl); }
+/* The placeholder hero's scene is a real row of the tracks (a subgrid), so its content has a box to measure and centre. */
+.hero-base .scene--hero { display: grid; grid-column: full-start / full-end; grid-template-columns: subgrid; align-items: center; }
+
+/* Vision: a statement at the section's size, the note pinned to its head. */
+.vision__main { min-width: 0; }
+.band.vision h2 { max-width: 16ch; }
+
+/* How it works: five stages on one axis. The numbered stations sit on the axis; the glyph under each is a small
+   diagram in the drawing's line weights; the lane note's leader continues the axis across the seam. */
+.process__head { min-width: 0; }
+.band.process > .path { grid-row: 2; }
+.band.process > .process__lane { grid-row: 2; align-self: start; }
+.path { margin: var(--space-md) 0 0; min-width: 0; }
+/* Stations flow onto more rows when text is enlarged (WCAG 1.4.4); each draws its own stretch of the axis to the next. */
+.path__steps { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); grid-auto-rows: auto; gap: 0 var(--space-lg); margin: 0; padding: 0; list-style: none; }
+.path__step:not(:last-child)::after { content: ""; position: absolute; left: 0.875rem; right: calc(-1 * var(--space-lg)); top: calc(0.875rem - 1px); height: 2px; background: var(--color-ink); }
+.path__step { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; min-width: 0; padding-bottom: var(--space-xl); }
+.path__num { position: relative; z-index: 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.path__glyph { display: block; order: -1; width: 100%; max-width: 160px; height: auto; margin: 0 0 var(--space-md); }
+.path__step > .path__num { order: 0; }
+/* The station the lane note is pinned to carries a ring, so the leader visibly starts there. */
+.path__step[data-step="concentrate"] .path__num { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.path__step > .path__glyph { order: 1; margin: var(--space-lg) 0 var(--space-md); }
+.path__step > .path__name { order: 2; }
+.path__step > .path__text { order: 3; }
+.path__name { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-display); line-height: 1.15; color: var(--color-ink); }
+.path__text { margin-top: var(--space-xs); font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
+.path__glyph .g-body { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2; stroke-linejoin: round; }
+.path__glyph .g-body--dashed { stroke-dasharray: 5 4; }
+.path__glyph .g-solid { fill: var(--color-ink); stroke: none; }
+.path__glyph .g-sight { fill: none; stroke: var(--color-ink); stroke-width: 1.25; stroke-dasharray: 4 4; }
+.path__glyph .g-axis { stroke: var(--color-ink-2); stroke-width: 1; }
+.path__glyph .g-bar { stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+.path__glyph .g-frame { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 1.5; }
+.path__glyph .g-frame--on { fill: var(--color-paper-3); stroke-width: 2; }
+.path__glyph .g-pin { stroke: var(--color-ink); stroke-width: 2; }
+.path__glyph .g-tick { stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+.path__glyph .g-wire { stroke: var(--color-ink); stroke-width: 1.5; }
+.path__glyph .g-label { fill: var(--color-ink); font-family: var(--font-body); font-size: 16px; font-weight: 600; text-anchor: middle; }
+.path__glyph .g-label--inv { fill: var(--color-paper); }
+
+/* Why now: a dimension, from useful to trusted with skilled work, measured as expert reasoning. */
+.why__main { min-width: 0; }
+.gap { margin: var(--space-xl) 0 0; max-width: 46rem; }
+.gap__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gap__level { stroke: var(--color-ink); stroke-width: 2; }
+.gap__level--next { stroke-dasharray: 10 7; }
+.gap__ext { stroke: var(--color-ink); stroke-width: 1; }
+.gap__dim { stroke: var(--color-ink); stroke-width: 1.5; }
+.gap__arrow { fill: var(--color-ink); }
+.gap__label { fill: var(--color-ink); font-family: var(--font-body); font-size: var(--gap-fs, 18px); font-weight: 600; }
+.gap__label--dim { text-anchor: end; }
+
+@media (max-width: 68rem) {
+  .band.process > .path, .band.process > .process__lane { grid-row: auto; }
+  .hero-base .film__stage { min-height: 0; }
+}
+@media (max-width: 40rem) {
+  /* Phones: the stations stack; each row is its number, its glyph and its words. */
+  .path__steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .path__step::after { display: none; }
+  .path__step { grid-row: auto; grid-template-columns: 1.75rem minmax(0, 8.5rem) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-md); align-items: start; padding-bottom: 0; }
+  .path__step > .path__num { grid-column: 1; grid-row: 1 / span 2; }
+  .path__step > .path__glyph { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .path__step > .path__name { grid-column: 3; grid-row: 1; font-size: var(--text-lg); }
+  .path__step > .path__text { grid-column: 3; grid-row: 2; max-width: none; }
+  .gap__svg { --gap-fs: 30px; }
+}
+@media (forced-colors: active) {
+  .path__step::after { background: CanvasText; }
+  .path__num { forced-color-adjust: none; background: CanvasText; color: Canvas; outline-color: CanvasText; }
+  .path__glyph *, .gap__svg * { forced-color-adjust: none; }
+  .path__glyph :is(.g-body, .g-frame), .gap__svg :is(.gap__level, .gap__ext, .gap__dim) { stroke: CanvasText; }
+  .path__glyph :is(.g-body, .g-frame) { fill: Canvas; }
+  .path__glyph :is(.g-sight, .g-axis, .g-bar, .g-pin, .g-tick, .g-wire) { stroke: CanvasText; }
+  .path__glyph .g-solid, .gap__arrow, .path__glyph .g-label, .gap__label { fill: CanvasText; }
+  .path__glyph .g-label--inv { fill: Canvas; }
+}

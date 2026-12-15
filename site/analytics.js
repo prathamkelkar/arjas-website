@@ -96,13 +96,13 @@
 
   // ---------- Clicks: the hero link, the sections, the action, the lockup, the skip link ----------
   const viewed = []; // sections seen, in order
-  const targetOf = (href) => ({ '#how': 'how', '#dataset': 'case_study', '#log': 'log' }[(href.match(/#.*$/) || [''])[0]] || href);
+  const targetOf = (href) => ({ '#vision': 'vision', '#process': 'process', '#why-now': 'why_now' }[(href.match(/#.*$/) || [''])[0]] || href);
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a');
     if (!a) return;
     const href = a.getAttribute('href') || '';
     if (a.classList.contains('skip')) send('skip_link_used');
-    else if (a.classList.contains('textlink') && href === '#how') send('hero_cta_clicked', { scroll_pct: scrollPct() });
+    else if (a.classList.contains('textlink') && a.closest('#top')) send('hero_cta_clicked', { scroll_pct: scrollPct() });
     else if (a.closest('.masthead__nav')) send('nav_clicked', { target: targetOf(href), location: 'masthead' });
     else if (a.closest('.end__col')) send('nav_clicked', { target: targetOf(href), location: 'end_columns' });
     else if (a.classList.contains('lockup')) send('logo_clicked');
@@ -123,7 +123,7 @@
     if (sc) return `film_scene_${Number(sc.dataset.n) + 1}`;
     const sec = el.closest('section[id], footer, header');
     if (!sec) return 'page';
-    return { dataset: 'case_study', contact: 'end', top: page === 'contact' ? 'contact' : 'film' }[sec.id] || sec.id || sec.tagName.toLowerCase();
+    return { contact: 'end', top: page === 'contact' ? 'contact' : 'hero', 'why-now': 'why_now' }[sec.id] || sec.id || sec.tagName.toLowerCase();
   };
   document.addEventListener('copy', () => {
     const active = document.activeElement;
@@ -160,7 +160,7 @@
     window.addEventListener('pagehide', () => { if (on) leave(BEACON); });
   };
   if (page === 'home') {
-    [['#density', 'density'], ['#dataset', 'case_study'], ['#log', 'log'], ['section.end', 'end']].forEach(([sel, name]) => {
+    [['#vision', 'vision'], ['#process', 'process'], ['#why-now', 'why_now'], ['section.end', 'end']].forEach(([sel, name]) => {
       const el = document.querySelector(sel);
       if (!el) return;
       watch(el, name, {
@@ -168,8 +168,8 @@
         onLeave: (stint, total, opts) => send('section_read', { section: name, seconds_visible: secs(stint) }, opts),
       });
     });
-    const plan = document.querySelector('.session');
-    if (plan) watch(plan, 'session_plan', { minSeen: 0.9, viewAfter: 2000, onLeave: (stint, total, opts) => once('session_plan', () => send('session_plan_viewed', { seconds_visible: secs(stint) }, opts)) });
+    const plan = document.querySelector('.path');
+    if (plan) watch(plan, 'process_diagram', { minSeen: 0.9, viewAfter: 2000, onLeave: (stint, total, opts) => once('process_diagram', () => send('process_diagram_viewed', { seconds_visible: secs(stint) }, opts)) });
   }
 
   // ---------- The film ----------
