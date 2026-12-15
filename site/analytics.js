@@ -48,14 +48,12 @@
   const BEACON = { transport: 'sendBeacon', send_instantly: true };
 
   // ---------- Context on every event ----------
+  // The atlas film is a laptop film (client direction): wide, or the still sequence (reduced motion, a narrow or short window).
   const filmMode = () => {
     if (!film) return null;
-    if (!root.classList.contains('film-on')) return 'static';
-    if (root.classList.contains('film--compact')) return 'compact';
-    if (root.classList.contains('film--stack')) return mq('(orientation: landscape) and (min-width: 56rem)') ? 'split' : 'stack';
-    return 'wide';
+    return root.classList.contains('film-on') ? 'wide' : 'static';
   };
-  const staticReason = () => (filmMode() !== 'static' ? null : mq('(prefers-reduced-motion: reduce)') ? 'reduced_motion' : 'short_window');
+  const staticReason = () => (filmMode() !== 'static' ? null : mq('(prefers-reduced-motion: reduce)') ? 'reduced_motion' : mq('(max-width: 68rem)') ? 'narrow_window' : 'short_window');
   const viewport = () => (innerWidth < 640 ? 'phone' : innerWidth <= 1088 ? 'tablet' : innerWidth < 1600 ? 'laptop' : 'desktop');
   const entry = (() => {
     if (page !== 'contact') return null;
@@ -174,6 +172,7 @@
 
   // ---------- The film ----------
   if (!film) return;
+  const LAST = film.querySelectorAll('.scene').length - 1; // the last scene's number (counted from 0)
   const titleOf = (n) => { const h = film.querySelector(`.scene[data-n="${n}"] h1, .scene[data-n="${n}"] h2`); return h ? h.textContent.trim() : null; };
   const progress = () => (window.arjasFilm && root.classList.contains('film-on') ? window.arjasFilm.progress() : null);
   const reached = new Set();
@@ -198,7 +197,7 @@
   };
   const start = () => { if (started) return; started = true; send('film_started', { seconds_since_load: sinceLoad() }); };
 
-  // The scrubbed film tells us each scene change and why it happened (main.js); scenes are numbered 1 to 5 here.
+  // The scrubbed film tells us each scene change and why it happened (main.js); scenes are numbered from 1 here.
   document.addEventListener('arjas:scene', (e) => { const { scene, from, via } = e.detail; onScene(scene, from === undefined ? null : from, from === null || from === undefined ? (via === 'scroll' ? 'load' : via) : via); });
   document.addEventListener('arjas:index', (e) => { usedIndex = true; send('film_index_clicked', { target_scene: e.detail.target + 1, current_scene: e.detail.current + 1 }); });
   document.addEventListener('arjas:key', (e) => send('film_key_paged', { direction: e.detail.direction, scene: e.detail.scene + 1 }));
@@ -216,9 +215,9 @@
   let idle = 0;
   const onScroll = () => {
     const p = progress();
-    if (!started && p !== null && p > 0.05 && p < 4 && inView(film)) start();
+    if (!started && p !== null && p > 0.05 && p < LAST && inView(film)) start();
     if (current !== null && root.classList.contains('film-on')) reach(current, 'scroll'); // scrolled up into the film
-    if (!completed && reached.has(4) && film.getBoundingClientRect().bottom < innerHeight * 0.5) {
+    if (!completed && reached.has(LAST) && film.getBoundingClientRect().bottom < innerHeight * 0.5) {
       completed = true;
       leftScene(current, 'forward');
       send('film_completed', { seconds_in_film: secs(filmTime), scenes_seen: reached.size, used_index: usedIndex, scrubbed_back: wentBack });
@@ -227,7 +226,7 @@
     clearTimeout(idle);
     idle = setTimeout(() => {
       const q = progress();
-      if (q === null || q <= 0 || q >= 4 || !inView(film)) return;
+      if (q === null || q <= 0 || q >= LAST || !inView(film)) return;
       const from = Math.floor(q), frac = q - from;
       if (frac >= 0.15 && frac <= 0.85) once(`pause:${from}`, () => send('film_paused_mid_morph', { from_scene: from + 1, to_scene: from + 2, progress: Math.round(frac * 100) / 100 }));
     }, 1500);

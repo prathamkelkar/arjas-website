@@ -1,10 +1,10 @@
-/* Hallmark · shape: two tracks; the vision, the mechanism drawn on one axis, then why now · genre: modern-minimal · theme: custom (locked: DESIGN.md, "The Annotated Drawing") · job: hire · idea: "the expert's judgement travels along one line, from the hands that hold it into the machine" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every claim"
- * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Newsreader roman 500, the statements in the human, editorial voice · body: Schibsted Grotesk, the drawings' labels and the data · outlier: Newsreader italic, the reasoning voice in the lane only · hero: the vision statement; each option branch replaces this placeholder with its own scrubbed film · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: none; diagrams of the process · signature: the mechanism on one axis, its last leader crossing into the black lane
+/* Hallmark · shape: two tracks; the atlas of skilled work as a pinned film, then the vision, the mechanism on one axis and why now · genre: modern-minimal · theme: custom (locked: DESIGN.md, "The Annotated Drawing") · job: hire · idea: "every skilled task is a small drawing in one atlas; the reach of physical AI spreads across it as expert judgement is captured" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every claim"
+ * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Newsreader roman 500, the statements in the human, editorial voice · body: Schibsted Grotesk, the drawings' labels and the data · outlier: Newsreader italic, the reasoning voice in the lane only · hero: Option 4, the Atlas of Skilled Work: the headline in a title block at the top left of a field of 69 task drawings (single cells and a few double plates), almost all pale, out of reach; scrubbed, a frontier of reach spreads from the seam and each task inks in as it is crossed · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: none; engineering diagrams of hands-on tasks · signature: the frontier crossing the atlas, each task's tool moving onto its work as the ink arrives, the lane note pinned to a task at the seam
  * axes: light/grotesk-heavy/neutral · posture: committed (the black lane carries about a third of every screen and all the notes) · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, the base hero is a placeholder by design; each option branch carries the picture */
+/* Hallmark · hero-review: fix · 5 findings · 2 resolved (the lane note pinned to a task across the seam; the icon sheet broken by double plates, no repeat at 1440, repeats placed furthest apart at 1920) · 2 partial (the first screen inks 12% with a 2px frontier and darker pencil, still by design mostly pale; the reduced-motion still keeps the brief's final state, now with the frontier's trace and the territory) · 1 unresolved (the headline is the client's own line; alternatives in the hand-back) */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, sixty-nine small drawings at 60px must each read as a task; every glyph was drawn on one 64-unit grid in the drawing's own line weights and checked on a contact sheet at field size */
 /* Hallmark · waive 65 · cream paper with black ink and a serif display (Newsreader roman headlines), no clay accent · the client pinned black and cream as the brand colours and chose the serif headlines by name (option C of three rendered, 12 Dec 2026) after the generated-look risk was put to them; black ink and the engineering drawings move the clay axis */
-/* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · in the redesign the pictures belong to the hero films on each option branch; a second picture here would compete with them */
-/* Hallmark · waive 79 · the base hero is a placeholder (headline, the lane sentence and a link, centred on the first screen) · each option branch replaces it with a scrubbed film that fills the first screen */
+/* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · the atlas hero above them carries the page's picture; a second large picture in the vision band would compete with the field */
 /* Hallmark · dismissed 58 · the densest laptop screen holds 93 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Schibsted Grotesk and Newsreader */
 
@@ -103,110 +103,17 @@
 .scene:not(.scene--hero) > .scene__main, .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-4xl); }
 @media (min-width: 68.0625rem) { .scene:not(.scene--hero) > .scene__main { min-height: 28rem; } }
 .scene__means { font-size: var(--text-xl); }
-.scene__fig { margin: var(--space-xl) 0 0; }
-.crimp.crimp--phone { display: none; }
-.scene__fig--under .crimp--desk { max-width: 46rem; }
-.scene__fig--labels .crimp, .scene__fig--insulation .crimp { max-width: 46rem; }
-.lane-list { margin-top: var(--space-xl); }
-.lane-list__title { font-size: var(--text-lg); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
-.lane-list ul { margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
-.lane-list li { display: flex; align-items: center; gap: var(--space-sm); min-height: 2.25rem; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.3; color: var(--color-lane-ink); }
-.lane-list li::before { content: ""; flex: none; width: var(--space-sm); height: var(--space-xs); background: currentColor; }
-.lane-list--muted li { color: var(--color-lane-ink-2); }
-.film-on .scene__fig, .film-on .scene__extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* ---------- The crimp, judged: plan view and section A-A, the expert's checkpoints pinned to them ---------- */
-.crimp-fig { grid-column: main-start / lane-end; margin: var(--space-lg) 0 0; padding: 0; }
-.crimp.crimp--narrow, .crimp-fig__list { display: none; }
-.crimp { display: block; width: 100%; height: auto; overflow: visible; }
-.crimp path, .crimp rect, .crimp circle, .crimp ellipse { vector-effect: non-scaling-stroke; }
-/* Line weights by drafting convention: visible outlines 2px, details 1 to 1.5px, hidden and centre lines and dimensions finer. */
-.crimp__conductor { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__lay { fill: none; stroke: var(--color-ink-2); stroke-width: 1px; }
-.crimp__jacket { fill: var(--color-ink); }
-.crimp__sheen { fill: none; stroke: var(--color-paper); stroke-width: 2px; opacity: 0.16; }
-.crimp__tongue, .crimp__barrel, .crimp__wall { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2px; stroke-linejoin: round; }
-.crimp__brush { fill: none; stroke: var(--color-ink); stroke-width: 1.25px; }
-.crimp__mouth { fill: none; stroke: var(--color-ink); stroke-width: 1px; }
-.crimp__hidden { fill: none; stroke: var(--color-ink); stroke-width: 1px; stroke-dasharray: 6 4; }
-.crimp__indent { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__hatch, .crimp__wall-hatch { fill: none; stroke: var(--color-ink-2); stroke-width: 0.75px; }
-.crimp__chain { fill: none; stroke: var(--color-ink); stroke-width: 0.75px; stroke-dasharray: 16 4 3 4; }
-.crimp__cut-end { fill: none; stroke: var(--color-ink); stroke-width: 3px; }
-.crimp__arrowhead { fill: var(--color-ink); }
-.crimp__ext, .crimp__dimline { fill: none; stroke: var(--color-ink); stroke-width: 0.75px; }
-.crimp__strands ellipse { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 1px; }
-.crimp__insul { fill: var(--color-ink); }
-.crimp__note { fill: var(--color-ink-2); font-family: var(--font-body); font-size: 16px; }
-.crimp__note--plan { font-size: 20px; font-weight: 600; fill: var(--color-ink); }
-.crimp__note--title { font-weight: 600; fill: var(--color-ink); }
-.crimp__caption { fill: var(--color-ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; text-anchor: middle; }
-.crimp__box > rect:first-child { fill: none; stroke: var(--color-ink-2); stroke-width: 1.5px; }
-.crimp__tag { fill: var(--color-ink-2); }
-.crimp__box text { fill: var(--color-paper); font-family: var(--font-body); font-size: 18px; }
-.crimp__leader { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__leader--lane { stroke: var(--color-lane-ink); }
-.crimp__dot { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 3px; }
-.crimp__label { fill: var(--color-lane-ink); font-family: var(--font-outlier); font-style: italic; font-size: 23px; }
-.crimp__fields text, .crimp__reviewer text { fill: var(--color-lane-ink); font-family: var(--font-outlier); font-style: italic; font-size: 22px; }
-.crimp__fields rect { fill: var(--color-lane-ink-2); }
-.crimp__tick { fill: none; stroke: var(--color-lane-ink); stroke-width: 2px; }
-.crimp__lane-title { fill: var(--color-lane-ink); font-family: var(--font-body); font-size: 22px; font-weight: 600; }
-.crimp--wide .crimp__note { font-size: 19px; }
-.crimp--wide .crimp__note--plan { font-size: 26px; }
-.crimp--wide .crimp__caption { font-size: 19px; }
-.crimp .crimp__box--on, .crimp .crimp__taxonomy--on, .crimp .crimp__timeline--on { opacity: 1; visibility: visible; }
-.crimp__num { fill: var(--color-paper); font-family: var(--font-body); font-weight: 600; font-size: 22px; text-anchor: middle; }
-/* F5: think-aloud, drawn: the side-on camera's frames, the expert's voice under them, one frame marked where a reason is pinned. */
-.crimp__frame { fill: var(--color-paper-3); stroke: var(--color-ink-2); stroke-width: 1px; }
-.crimp__frame--mark { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 2.5px; }
-.crimp__voice { fill: var(--color-ink); }
-.crimp__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__list { margin: 0; padding-left: 1.5em; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.6; color: var(--color-lane-ink); }
 
-/* States, one per scene: 0 the hero; 1 today's labels; 2 think-aloud over an under-crimp; 3 insulation in the barrel;
-   4 the four-up. The wide drawing is a stack of SVG layers on one viewBox (tools/crimp.mjs): heavy parts show and hide as
-   whole layers, and only the light lane layer and the notes change inside. */
-.crimp--wide { position: relative; aspect-ratio: 1312 / 520; }
-.crimp__layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.crimp__layer:not(.crimp__layer--lane) { opacity: 0; visibility: hidden; }
-.crimp-fig:is([data-state="0"], [data-state="1"], [data-state="3"], [data-state="4"]) .crimp__layer--plan,
-.crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
-.crimp-fig[data-state="2"] .crimp__layer--under,
-.crimp-fig[data-state="3"] .crimp__layer--insulation,
-.crimp-fig:not([data-state="4"]) .crimp__layer--notes,
-.crimp-fig[data-state="2"] .crimp__layer--timeline, .crimp-fig[data-state="4"] .crimp__layer--tax, .crimp-fig[data-state="1"] .crimp__layer--boxes { opacity: 1; visibility: visible; }
-.crimp__name, .crimp__taxonomy-title, .crimp__lane-title, .crimp__fields, .crimp__variant, .crimp__pin--voice, .crimp__pin--four { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
-.crimp-fig[data-state="1"] .crimp__lane-title--misses,
-.crimp-fig[data-state="2"] :is(.crimp__variant--under, .crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check),
-.crimp-fig[data-state="3"] :is(.crimp__variant--insulation, .crimp__fields--fault),
-.crimp-fig[data-state="4"] :is(.crimp__taxonomy-title, .crimp__pin--four) { opacity: 1; visibility: visible; }
-/* The expert's checkpoints: all four in 0 and 1 (quiet in 1, leaders dashed, under "What the box misses"); insulation alone in 3. */
-.crimp-fig:is([data-state="2"], [data-state="4"]) .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four),
-.crimp-fig[data-state="3"] .crimp__pin:not([data-pin="insulation"]) { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="1"] .crimp__label { fill: var(--color-lane-ink-2); }
-.crimp-fig[data-state="1"] .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four) .crimp__leader { stroke-dasharray: 5 5; }
-/* Insulation goes into the barrel in 3 and stays there through 4. */
-.crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transform: translateX(86px); }
 
-/* ---------- Film on: a pinned stage that changes scene as you scroll (set by main.js, motion allowed, wide screens) ---------- */
-.film-on .film { --step: 80svh; height: calc(5 * var(--step) + 100svh - var(--nav-h)); }
-.film-on .film__steps { display: grid; grid-template-rows: repeat(5, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
-.film-on .film__stage {
-  position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: hidden;
-  grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end]; row-gap: var(--space-lg); padding-block: var(--space-lg);
-}
-.film-on .scene > .scene__main { grid-row: head-start / vis-start; align-self: start; padding-top: 0; min-height: 0; }
-.film-on .scene > .scene__lane { grid-row: head-start / vis-start; align-self: start; padding-top: var(--space-sm); }
+/* ---------- Film on: a pinned stage that changes scene as you scroll (set by main.js; motion allowed, laptop widths) ---------- */
+.film-on .film { height: calc(var(--scenes) * var(--step) + 100svh - var(--nav-h)); }
+.film-on .film__steps { display: grid; grid-template-rows: repeat(var(--scenes), var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
+.film-on .film__stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: hidden; }
+.film-on .scene > .scene__main { padding-top: 0; min-height: 0; }
 .film-on .scene > :is(.scene__main, .scene__lane) { opacity: 0; pointer-events: none; }
-/* Only the scene on stage shows. Rules name the two parts they style, so a scene change restyles a handful of elements,
-   not every node inside the scenes (traced: 1,189 elements, ~10ms, per change). */
+/* Only the scene on stage shows. */
 .film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { opacity: 1; pointer-events: auto; }
-.film-on .film__stage { padding-bottom: calc(44px + var(--space-sm) + var(--space-xs)); }
-.film-on .crimp-fig { grid-row: vis-start / vis-end; align-self: stretch; display: grid; align-content: center; min-height: 0; margin: 0; }
-.film-on .crimp-fig .crimp--wide { width: calc(100% * var(--k, 1)); margin-left: calc(100% * 2 / 3 * (1 - var(--k, 1))); }
-.film-on .crimp--wide .crimp__label, .film-on .crimp--wide .crimp__lane-title, .film-on .crimp--wide .crimp__fields { translate: var(--dx, 0px) 0; }
-.film-on .crimp--wide .crimp__leader--lane { transform-origin: 874.667px 0; scale: var(--ls, 1) 1; }
+
 .film-on .scene h1 { font-size: min(var(--text-display), 9.5svh); }
 /* F5: the scene index, at the foot of the lane: where you are, and a way to jump or skip. */
 .film__index { display: none; }
@@ -221,106 +128,29 @@
 .film__index button[aria-current="step"] .film__bar { transform: scaleY(1.67); }
 .film__index button:focus-visible { outline: 2px solid var(--color-focus-lane); outline-offset: -2px; }
 
-/* ---------- The take, moment by moment: equal columns, no durations, the note pinned to the fault ---------- */
-.density > .take { grid-row: 2; }
-.band.density > .density__lane { grid-row: 2; align-self: start; }
-.take { margin: 0; }
-.take__cap { margin-bottom: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
-.take__row { display: grid; grid-template-columns: 9.5rem repeat(5, minmax(0, 1fr)); gap: var(--space-xs); align-items: end; }
-.take__row + .take__row { margin-top: var(--space-xs); }
-.take__row--labels { align-items: center; }
-.take__name { font-size: var(--text-sm); font-weight: 600; font-stretch: var(--stretch-display); line-height: 1.3; color: var(--color-ink); }
-.take__name small { display: block; font-size: var(--text-sm); font-weight: 400; font-stretch: 100%; color: var(--color-ink-2); }
-.take__cell { height: 2.5rem; border: 1px solid var(--color-ink-2); background: var(--color-paper-3); }
-.take__stack { display: flex; flex-direction: column; gap: var(--space-2xs); padding-top: var(--space-lg); }
-.take__stack i { display: block; height: 2.25rem; background: var(--color-ink); transform-origin: bottom; }
-.take__stack[data-m="fault"] i:first-child { position: relative; }
-.take__stack[data-m="fault"] i:first-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(200% + 2 * var(--space-xs) + var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
-.take__mo { padding-top: var(--space-xs); border-top: 1px solid var(--color-ink); font-size: var(--text-sm); color: var(--color-ink-2); }
-
 /* ---------- Sections after the film ---------- */
 .band { position: relative; padding-block: var(--section-gap-s); row-gap: var(--space-xl); }
 .band h2 { max-width: 20ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink); }
 .band > .lane { grid-row: 1; align-self: start; display: grid; gap: var(--space-lg); }
 .section__intro { max-width: 52ch; margin-top: var(--space-md); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); }
 
-/* Dataset one: one session as tracks, split at the blocks; the note is pinned to the expert's voice. */
-.dataset { padding-block: var(--section-gap) var(--section-gap-l); }
-.dataset > .session { grid-row: 2; }
-.band.dataset > .dataset__lane { grid-row: 2; align-self: start; }
-.session { margin: 0; }
-.session__row { display: grid; grid-template-columns: 11rem repeat(3, minmax(0, 1fr)); align-items: center; column-gap: var(--space-xs); min-height: 3.25rem; font-size: var(--text-sm); color: var(--color-ink-2); }
-.session__row--head { align-items: end; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-ink); }
-.session__row + .session__row { border-top: 1px solid var(--color-rule); }
-.session__row--head + .session__row { border-top: 0; }
-.session__block { color: var(--color-ink); line-height: 1.3; }
-.session__block b { font-weight: 600; font-stretch: var(--stretch-display); }
-.session__block small { display: block; font-size: var(--text-sm); color: var(--color-ink-2); }
-.seg { height: 1.75rem; }
-.seg--video { border: 1px solid var(--color-ink-2); background: repeating-linear-gradient(90deg, transparent 0 13px, color-mix(in oklch, var(--color-ink-2) 30%, transparent) 13px 14px) var(--color-paper-3); }
-.seg--voice { grid-column: 2 / 5; background: var(--color-ink); }
-.session__row--voice .session__name { font-weight: 600; color: var(--color-ink); }
-.session__row--voice .seg:last-child { position: relative; }
-.session__row--voice .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
-
-/* The log: the months as a track; the present sits in the lane. */
-.log { padding-block: var(--section-gap-s) var(--section-gap); border-top: 1px solid var(--color-rule); }
-.band.log > .log__lane { grid-row: 2; align-self: start; }
-/* The log: a chronology on one line. Solid through what is done, an open marker at the present, dashed and pale ahead:
-   the think-aloud strip's "written behind, pale ahead", applied to the company's own record. The titles alone tell the
-   story in one breath; the dates index it; the text rewards the reader who stops. */
-.log > .log__list {
-  --date-w: 10.5rem; --spine-w: var(--space-xl); --spine-x: calc(var(--date-w) + var(--spine-w) / 2);
-  --node: 12px; --node-y: calc(var(--text-xl) * 0.6);
-  grid-row: 2; grid-column: main-start / lane-start; display: grid; margin: var(--space-xl) 0 0; padding: 0; list-style: none;
-}
-.log__entry { position: relative; display: grid; grid-template-columns: var(--date-w) var(--spine-w) minmax(0, 1fr); grid-template-areas: "date . title" "date . text"; align-items: baseline; padding-bottom: var(--space-2xl); }
-.log__entry:last-child { padding-bottom: var(--space-xl); }
-/* The line runs from each marker to the next; past the present it is dashed and pale. */
-.log__entry::before { content: ""; position: absolute; left: calc(var(--spine-x) - 1px); top: var(--node-y); bottom: calc(-1 * var(--node-y)); width: 2px; background: var(--color-ink); }
-.log__entry:last-child::before { bottom: 0; width: 0; border-left: 2px dashed var(--color-rule); background: none; }
-/* The markers: filled for what is done, open at the present. */
-.log__entry::after { content: ""; position: absolute; left: calc(var(--spine-x) - var(--node) / 2); top: calc(var(--node-y) - var(--node) / 2); box-sizing: border-box; width: var(--node); height: var(--node); background: var(--color-ink); }
-.log__entry--now::after { border: 2px solid var(--color-ink); background: var(--color-paper); }
-.log__date { grid-area: date; margin: 0; padding-right: var(--space-md); font-size: var(--text-md); font-weight: 600; font-stretch: var(--stretch-display); font-variant-numeric: tabular-nums; line-height: 1.3; color: var(--color-ink-2); }
-.log__title { grid-area: title; width: fit-content; max-width: 100%; font-size: var(--text-xl); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.2; color: var(--color-ink); }
-.log__text { grid-area: text; max-width: 58ch; margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.55; color: var(--color-ink-2); }
-@media (max-width: 40rem) {
-  /* Phones: the line down the left edge, the date above each title. */
-  .log > .log__list { --date-w: 0px; --spine-w: var(--space-lg); --spine-x: calc(var(--spine-w) / 2); --node: 10px; --node-y: calc(var(--text-md) * 0.65); }
-  .log__entry { grid-template-columns: var(--spine-w) minmax(0, 1fr); grid-template-areas: ". date" ". title" ". text"; align-items: start; }
-  .log__date { padding-right: 0; }
-  .log__title { margin-top: var(--space-2xs); font-size: var(--text-lg); }
-}
-@media (forced-colors: active) { .log__entry::before, .log__entry::after { forced-color-adjust: none; background: CanvasText; } .log__entry:last-child::before { background: none; border-color: GrayText; } .log__entry--now::after { background: Canvas; border-color: CanvasText; } }
-
-/* Placeholder fill: a dashed slot for what is still to be decided. */
-.fill { display: inline-block; padding: 0.3em 0.5em; border: 1px dashed var(--color-lane-ink-2); border-radius: var(--radius-card); color: var(--color-lane-ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-
 
 /* ---------- One column under 68rem: the lane becomes wells under what they annotate ---------- */
 @media (max-width: 68rem) {
   .page::before { display: none; }
   .tracks { grid-template-columns: [full-start] var(--gutter) [main-start lane-start] minmax(0, 1fr) [main-end lane-end] var(--gutter) [full-end]; }
-  .tracks > *, .tracks > .lane, .scene__main, .scene__lane, .crimp-fig { grid-column: main-start / main-end; padding-right: 0; }
-  .crimp--wide { display: none; }
-  .crimp.crimp--narrow { display: block; }
-  .crimp-fig__list { display: block; margin: var(--space-lg) calc(-1 * var(--gutter)) 0; padding: var(--space-lg) var(--gutter); }
+  .tracks > *, .tracks > .lane, .scene__main, .scene__lane { grid-column: main-start / main-end; padding-right: 0; }
   .tracks > .lane, .scene__lane { margin-inline: calc(-1 * var(--gutter)); padding: var(--space-lg) var(--gutter); }
   .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-lg); margin-top: var(--space-lg); }
   .scene:not(.scene--hero) > .scene__main { padding-top: var(--section-gap-s); }
   .scene--hero > .scene__lane { margin-top: var(--space-lg); }
   .note--pinned::before, .pin-title::before, .pinline { display: none; }
-  .take__stack[data-m="fault"] i:first-child::after, .session__row--voice .seg:last-child::after { display: none; }
-  .band.density > .density__lane, .band.dataset > .dataset__lane { grid-row: auto; margin-top: var(--space-lg); }
   .masthead { background: var(--color-paper); grid-template-columns: [full-start] var(--gutter) [main-start] minmax(0, 1fr) [lane-start] auto [lane-end] var(--gutter) [full-end]; }
   .masthead > .masthead__main { grid-column: main-start / lane-start; }
   .masthead > .masthead__lane { grid-column: lane-start / lane-end; padding-left: var(--space-md); background: var(--color-paper); }
   .masthead__lane .btn { --btn-bg: var(--color-ink); --btn-bg-hover: var(--color-ink-2); --btn-fg: var(--color-paper); }
   .masthead__lane .btn:focus-visible { outline-color: var(--color-focus); }
   .band > .lane { grid-row: auto; }
-  .log > .log__list { grid-column: main-start / main-end; grid-template-columns: minmax(0, 1fr); }
-  .band.log > .log__lane { grid-row: auto; margin-top: var(--space-lg); }
 }
 @media (max-width: 40rem) {
   :root { --nav-h: 60px; }
@@ -328,40 +158,8 @@
   .lockup__svg { height: 22px; }
   .scene h1 { font-size: clamp(1.75rem, 12vw, 2.75rem); font-stretch: 100%; overflow-wrap: break-word; hyphens: auto; }
   .scene__means--lede { font-size: var(--text-xl); }
-  .take { display: grid; grid-template-columns: 5.75rem 2.5rem minmax(0, 1fr); gap: var(--space-xs) var(--space-sm); align-items: center; }
-  .take__cap { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-  .take__row { display: contents; }
-  .take__row--labels > .take__name { grid-row: 2; grid-column: 2 / 4; }
-  .take__row--arjas > .take__name { grid-row: 3; grid-column: 3; }
-  .take__row--names > :first-child { display: none; }
-  .take__row--labels > :nth-child(2) { grid-row: 4; grid-column: 2; } .take__row--labels > :nth-child(3) { grid-row: 5; grid-column: 2; } .take__row--labels > :nth-child(4) { grid-row: 6; grid-column: 2; } .take__row--labels > :nth-child(5) { grid-row: 7; grid-column: 2; } .take__row--labels > :nth-child(6) { grid-row: 8; grid-column: 2; }
-  .take__row--arjas > :nth-child(2) { grid-row: 4; grid-column: 3; } .take__row--arjas > :nth-child(3) { grid-row: 5; grid-column: 3; } .take__row--arjas > :nth-child(4) { grid-row: 6; grid-column: 3; } .take__row--arjas > :nth-child(5) { grid-row: 7; grid-column: 3; } .take__row--arjas > :nth-child(6) { grid-row: 8; grid-column: 3; }
-  .take__row--names > :nth-child(2) { grid-row: 4; grid-column: 1; } .take__row--names > :nth-child(3) { grid-row: 5; grid-column: 1; } .take__row--names > :nth-child(4) { grid-row: 6; grid-column: 1; } .take__row--names > :nth-child(5) { grid-row: 7; grid-column: 1; } .take__row--names > :nth-child(6) { grid-row: 8; grid-column: 1; }
-  .take__stack { flex-direction: row; padding-top: 0; }
-  .take__stack i { width: 1.75rem; height: 1.5rem; }
-  .take__cell { height: 1.5rem; }
-  .take__mo { padding-top: 0; border-top: 0; font-size: var(--text-sm); }
-  .take__name, .take__name small { font-size: var(--text-xs); }
-  .session__row { grid-template-columns: 6.5rem repeat(3, minmax(0, 1fr)); }
-  .session__block { font-size: var(--text-xs); }
-  .session__row--head { align-items: start; }
-  .session__block b { display: block; }
-  .crimp.crimp--desk { display: none; }
-  .crimp.crimp--phone { display: block; }
-  .crimp--phone .crimp__note { font-size: 34px; }
-  .crimp--phone .crimp__note--plan { font-size: 40px; }
-  .crimp--phone .crimp__caption { font-size: 36px; }
-  .crimp--phone .crimp__box text { font-size: 34px; }
-  .session__block small { font-size: var(--text-xs); }
 }
-
-/* ---------- Forced colours (Windows Contrast): system colours only; the brand palette is untouched elsewhere ---------- */
 @media (forced-colors: active) {
-  .take__stack i, .seg--voice { forced-color-adjust: none; background: CanvasText; }
-  .crimp text, .crimp__label, .crimp__lane-title, .crimp__fields text { fill: CanvasText; }
-  .crimp path, .crimp rect, .crimp circle, .crimp ellipse, .crimp__leader, .crimp__leader--lane { stroke: CanvasText; }
-  .crimp__jacket, .crimp__insul, .crimp__dot, .crimp__arrowhead, .crimp__tag, .crimp__fields rect { fill: CanvasText; }
-  .crimp__tag + text, .crimp__box text { fill: Canvas; }
   .note--pinned::before, .pin-title::before, .pinline { forced-color-adjust: none; background: CanvasText; }
 }
 
@@ -369,352 +167,41 @@
 /* F24: sections carry their own top padding, so a jump only needs to clear the masthead. */
 section[id] { scroll-margin-top: var(--space-lg); }
 /* Audit: a lane margin can never stretch the figure a pin is measured against. */
-.take, .session { align-self: start; }
-/* A pinned list title's margin moves the title alone, never collapsing through its list (main.js measures it exactly). */
-.lane-list { display: flow-root; }
-/* Audit: at 150 to 200% text the session plan and the moments chart wrap rather than overlap. */
-.session__row > *, .take__mo, .take__name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+
 @media (forced-colors: active) {
   .film__bar { forced-color-adjust: none; background: GrayText; }
   .film__bar i { forced-color-adjust: none; background: CanvasText; }
   .film__index button[aria-current="step"] .film__bar i { background: Highlight; }
-  .crimp__conductor, .crimp__tongue, .crimp__barrel, .crimp__wall, .crimp__indent, .crimp__strands ellipse, .crimp__frame { fill: Canvas; }
-  .crimp__voice { fill: CanvasText; }
-  .crimp-fig[data-state] .crimp__label { fill: CanvasText; }
-  .take__stack[data-m="fault"] i:first-child::after, .session__row--voice .seg:last-child::after, .lane-list li::before { forced-color-adjust: none; background: CanvasText; }
 }
 
 /* ---------- Round 3 ---------- */
 /* F1: a leader drawn into a two-track section is absolutely placed against the whole section, never a track. */
 .tracks > .pinline { grid-column: auto; padding: 0; }
-/* F6: the hero drawing names its part, as a title block would. */
-/* F8: the marked frame's connector down to the section. */
-.crimp__connector { fill: none; stroke: var(--color-ink); stroke-width: 1px; stroke-dasharray: 4 4; }
-/* F11: scene 5 keeps the pin convention: the four sections, bracketed, lead into the lane. */
-.crimp__bracket { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
-/* F4: the schematic caption reads as a caption, not fine print. */
-.take__cap { color: var(--color-ink-2); font-weight: 600; }
+
 /* F10: the masthead marks the section in view. */
 .masthead__nav a[aria-current] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-/* F17: on one column no pin is drawn, so no pin dot either. B: the phone's narrow drawing keeps its cut labels legible. */
-@media (max-width: 68rem) {
-  .crimp [data-pin-dot] { display: none; }
-  .crimp--narrow .crimp__note--plan { font-size: 28px; }
-}
-/* B: the phone session plan keeps clear of its rules when labels wrap. */
-@media (max-width: 40rem) { .session__row { padding-block: var(--space-xs); } }
+
 @media (forced-colors: active) {
-  .crimp__num { fill: Canvas; }
   .masthead, .masthead__lane { background: Canvas; }
 }
 
-/* ---------- Phase 4: the film's morphs ----------
-   Transitions only (they retarget when the visitor scrolls back mid-change); opacity and transforms only; existing tokens.
-   Scoped to html.film-ready, set two frames after the film's first paint, so nothing animates on load. The rule for every
-   part: it leaves fast on its base rule, and enters on its scene's rule once the outgoing part has cleared. The drawing
-   comes first; the reasoning (pins, lane titles, lists) follows it. */
 
-/* Scene heads: leave the way you scroll, fast; the next head arrives from the other side a beat later. */
+/* Scene heads: the one on stage is in place; the others wait a step above or below (main.js scrubs between them). */
 .film-on .scene[data-pos="past"] > :is(.scene__main, .scene__lane) { transform: translateY(calc(-1 * var(--space-md))); }
 .film-on .scene[data-pos="next"] > :is(.scene__main, .scene__lane) { transform: translateY(var(--space-md)); }
 .film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transform: none; }
-.film-ready .scene > :is(.scene__main, .scene__lane) { transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.film-ready .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transition: opacity var(--dur-long) var(--ease-out) 60ms, transform var(--dur-long) var(--ease-out) 60ms; }
 
-/* Exits. Layers in --dur-short; text and pins in --dur-micro. */
-.film-ready .crimp__layer { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
-.film-ready .crimp-fig :is(.crimp__pin, .crimp__name, .crimp__taxonomy-title, .crimp__lane-title, .crimp__fields, .crimp__variant) { transition: opacity var(--dur-micro) var(--ease-out), visibility 0s linear var(--dur-micro); }
+/* Press cues: the current nav link dims on press like the others. */
+.masthead__nav a[aria-current]:active { color: var(--color-ink-2); }
 
-/* Entries: the drawing's layers, once the outgoing parts have cleared. */
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"], [data-state="3"], [data-state="4"]) .crimp__layer--plan,
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
-.film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
-.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation,
-.film-ready .crimp-fig:not([data-state="4"]) .crimp__layer--notes { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
-/* Section A-A changes variant as a true crossfade (the outgoing one eases out in place, the incoming one starts at once),
-   a 2px blur covering the overlap, so it reads as one section changing, never a blink. */
-.crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { filter: blur(2px); }
-.crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good, .crimp-fig[data-state="2"] .crimp__layer--under, .crimp-fig[data-state="3"] .crimp__layer--insulation { filter: none; }
-.film-ready .crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { transition: opacity var(--dur-short) var(--ease-in-out), filter var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
-.film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
-.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation { transition: opacity var(--dur-short) var(--ease-out), filter var(--dur-short) var(--ease-out), visibility 0s; }
-/* Then the reasoning attached to it. */
-.film-ready .crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
-.film-ready .crimp-fig[data-state="1"] .crimp__lane-title--misses,
-.film-ready .crimp-fig[data-state="2"] :is(.crimp__variant--under, .crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check),
-.film-ready .crimp-fig[data-state="3"] :is(.crimp__variant--insulation, .crimp__fields--fault),
-.film-ready .crimp-fig[data-state="4"] :is(.crimp__taxonomy-title, .crimp__pin--four),
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four),
-.film-ready .crimp-fig[data-state="3"] .crimp__pin[data-pin="insulation"] { transition: opacity var(--dur-short) var(--ease-out) calc(var(--dur-micro) + var(--dur-short)), visibility 0s linear calc(var(--dur-micro) + var(--dur-short)); }
 
-/* Pins restyle only while they stay on stage (0 and 1); a pin that is leaving keeps its look until it has gone. */
-.film-ready .crimp-fig .crimp__label { transition: fill 0s linear var(--dur-micro); }
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__label, .film-ready .crimp-fig[data-state="3"] .crimp__pin[data-pin="insulation"] .crimp__label { transition: fill var(--dur-short) var(--ease-out); }
-.film-ready .crimp-fig .crimp__leader { transition: stroke-dasharray 0s linear var(--dur-micro) allow-discrete; }
-
-/* Insulation slides into the barrel once the plan is back, and back out the same way: a physical move, eased in and out. */
-.film-ready .crimp-fig .crimp__plan .crimp__insulation { transition: transform var(--dur-long) var(--ease-in-out); }
-.film-ready .crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transition: transform var(--dur-long) var(--ease-in-out) var(--dur-short); }
-
-/* Scene 2: today's labels come on like a detector's boxes, one after another, after the scene's head. One entrance (the
-   layer appears at once, its boxes carry the motion) and one exit (the boxes hold until the layer has faded, then reset). */
-.film-ready .crimp-fig[data-state="1"] .crimp__layer--boxes { transition: opacity 0s linear var(--dur-micro), visibility 0s linear var(--dur-micro); }
-.film-on .crimp-fig .crimp__box { opacity: 0; }
-.film-on .crimp-fig[data-state="1"] .crimp__box { opacity: 1; }
-.film-ready .crimp-fig .crimp__box { transition: opacity 0s linear var(--dur-short); }
-.film-ready .crimp-fig[data-state="1"] .crimp__box { transition: opacity var(--dur-short) var(--ease-out) 220ms; }
-.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box { transition-delay: 270ms; }
-.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box + .crimp__box { transition-delay: 310ms; }
-.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box + .crimp__box + .crimp__box { transition-delay: 340ms; }
-
-/* Scene 3: the take records. One entrance: the layer appears at once; the camera's label, then its frames wipe in left to
-   right, then the voice's label and bar, then the marked frame; the pin and its list follow. One exit, with the layer. */
-.film-ready .crimp-fig[data-state="2"] .crimp__layer--timeline { transition: opacity 0s linear var(--dur-micro), visibility 0s linear var(--dur-micro); }
-.film-on .crimp-fig .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { opacity: 0; }
-.film-on .crimp-fig[data-state="2"] .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { opacity: 1; }
-.film-ready .crimp-fig .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { transition: opacity 0s linear var(--dur-short); }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > text:first-of-type { transition: opacity var(--dur-short) var(--ease-out) var(--dur-micro); }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > text:last-of-type { transition: opacity var(--dur-short) var(--ease-out) 240ms; }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > .crimp__voice { transition: opacity var(--dur-short) var(--ease-out) 300ms; }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > .crimp__mark { transition: opacity var(--dur-short) var(--ease-out) 420ms; }
-.film-on .crimp-fig .crimp__frames { clip-path: inset(0 100% 0 0); }
-.film-on .crimp-fig[data-state="2"] .crimp__frames { clip-path: inset(0); }
-.film-ready .crimp-fig .crimp__frames { transition: clip-path 0s linear var(--dur-short); }
-.film-ready .crimp-fig[data-state="2"] .crimp__frames { transition: clip-path var(--dur-long) var(--ease-out) var(--dur-micro); }
-.film-ready .crimp-fig[data-state="2"] :is(.crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check) { transition-delay: calc(var(--dur-long) + var(--dur-micro)); }
-
-/* Scene 5: the four sections set down one after another, each its own layer; then the bracket and its pin. */
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-1 { transition-delay: 180ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-2 { transition-delay: 230ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-3 { transition-delay: 270ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__taxonomy-title { transition-delay: var(--dur-micro); }
-.film-ready .crimp-fig[data-state="4"] .crimp__pin--four { transition-delay: var(--dur-long); }
-
-/* Carried from Phase 3 (audit P2): at 150 to 200% text on phones the two small diagrams restack instead of breaking
-   words into fragments. The query is in em, so it follows the visitor's default text size: it applies at 320px at
-   default size and on any phone once text is enlarged. Their marks are drawn in px: they are a picture, not text. */
-@media (max-width: 40rem) {
-  .take__stack i { width: 24px; height: 20px; }
-  .take__cell { height: 20px; }
-}
-@media (max-width: 20em) {
-  .session__row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-2xs); }
-  .session__row > .session__name { grid-column: 1 / -1; }
-  .session__corner { display: none; }
-  .seg--voice { grid-column: 1 / -1; }
-  .take { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
-  .take__row--labels > .take__name { grid-row: 2; grid-column: 1; }
-  .take__row--arjas > .take__name { grid-row: 2; grid-column: 2; }
-  .take__row--names > :nth-child(2) { grid-row: 3; grid-column: 1 / -1; } .take__row--labels > :nth-child(2) { grid-row: 4; grid-column: 1; } .take__row--arjas > :nth-child(2) { grid-row: 4; grid-column: 2; }
-  .take__row--names > :nth-child(3) { grid-row: 5; grid-column: 1 / -1; } .take__row--labels > :nth-child(3) { grid-row: 6; grid-column: 1; } .take__row--arjas > :nth-child(3) { grid-row: 6; grid-column: 2; }
-  .take__row--names > :nth-child(4) { grid-row: 7; grid-column: 1 / -1; } .take__row--labels > :nth-child(4) { grid-row: 8; grid-column: 1; } .take__row--arjas > :nth-child(4) { grid-row: 8; grid-column: 2; }
-  .take__row--names > :nth-child(5) { grid-row: 9; grid-column: 1 / -1; } .take__row--labels > :nth-child(5) { grid-row: 10; grid-column: 1; } .take__row--arjas > :nth-child(5) { grid-row: 10; grid-column: 2; }
-  .take__row--names > :nth-child(6) { grid-row: 11; grid-column: 1 / -1; } .take__row--labels > :nth-child(6) { grid-row: 12; grid-column: 1; } .take__row--arjas > :nth-child(6) { grid-row: 12; grid-column: 2; }
-}
-
-/* ---------- Selected text: always the opposite of its surface ----------
-   On cream, a black highlight with cream text; on the black lane, a cream highlight with black text; the same inside
-   the drawing (its lane labels sit on black, its notes on cream). */
+/* ---------- Selected text: always the opposite of its surface ---------- */
 ::selection { background: var(--color-ink); color: var(--color-paper); }
-.crimp text::selection { background: var(--color-ink); fill: var(--color-paper); }
-:is(.lane, .masthead__lane) ::selection,
-:is(.crimp__label, .crimp__lane-title, .crimp__fields text)::selection { background: var(--color-lane-ink); color: var(--color-lane); fill: var(--color-lane); }
+:is(.lane, .masthead__lane) ::selection { background: var(--color-lane-ink); color: var(--color-lane); }
 @media (max-width: 68rem) {
   /* On one column the masthead's action sits on cream. */
   .masthead__lane ::selection { background: var(--color-ink); color: var(--color-paper); }
 }
-
-/* ---------- Motion review round 3 ---------- */
-/* Scene 4 to 5: the insulation section travels into its slot in the four-up (the same drawing, scaled and moved: exact,
-   since the layers share one viewBox), sheds its dimensions on the way, and hands over to the four-up's own copy as it
-   lands. Going back, it travels out again; data-from tells the drawing which way it is moving. */
-.crimp-fig .crimp__layer--insulation { transform-origin: 29.878% 64.231%; }
-.crimp-fig[data-state="4"] .crimp__layer--insulation { filter: none; transform: translate(22.866%, -6.538%) scale(0.7027); }
-.crimp-fig[data-state="4"] .crimp__layer--insulation .crimp__dims { opacity: 0; }
-.film-ready .crimp-fig .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-micro) var(--ease-out); }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity var(--dur-micro) linear var(--dur-long), visibility 0s linear calc(var(--dur-long) + var(--dur-micro)); }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-3 { transition: opacity var(--dur-micro) linear 400ms, visibility 0s linear 400ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-2 { transition-delay: 300ms; }
-.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity 0s, filter 0s, visibility 0s; }
-.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--tax-3 { transition: opacity 0s, visibility 0s; }
-.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-short) var(--ease-out) var(--dur-long); }
-/* Press cues: the current nav link dims on press like the others. */
-.masthead__nav a[aria-current]:active { color: var(--color-ink-2); }
-
-/* ---------- Phones and tablets: the stacked film ----------
-   Under 68rem, with motion allowed, the film runs as a stacked stage: the scene's head on cream at the top, the drawing
-   under it, and the black lane as a band across the foot (the seam runs across instead of down). The drawing is the
-   same layered drawing at phone sizes (.crimp--tall), so the desktop's state and morph rules drive it unchanged; the
-   checkpoints are numbered pins matching the band's numbered list. main.js sets html.film--stack, and .film--compact
-   on short screens, which keeps each scene's note and drops its list. Without them, the sequence below is unchanged. */
-.crimp--tall, .scene__extra--stack { display: none; }
-.film--stack .crimp--wide, .film--stack .crimp--narrow, .film--stack .crimp-fig__list { display: none; }
-.film--stack .film__stage { grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end band-start] auto [band-end]; row-gap: var(--space-md); padding-block: var(--space-md) 0; }
-.film--stack .film__stage::before { content: ""; grid-column: full-start / full-end; grid-row: band-start / band-end; background: var(--color-lane); }
-.film--stack .crimp-fig { display: contents; }
-.film--stack .crimp--tall { display: grid; place-items: center; grid-column: main-start / main-end; grid-row: vis-start / vis-end; min-height: 0; container-type: size; }
-.crimp__tall-inner { position: relative; width: min(100cqw, 100cqh * 860 / 620, 560px); aspect-ratio: 860 / 620; }
-.film--stack .scene > .scene__main { grid-row: head-start / vis-start; padding-top: 0; min-height: 0; }
-.film--stack .scene > .scene__lane { grid-row: band-start / band-end; grid-column: full-start / full-end; align-self: start; margin: 0; padding: var(--space-md) var(--gutter) calc(44px + var(--space-sm) + var(--space-sm)); background: none; }
-.film--stack .scene__extra { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
-.film--stack .scene__extra--stack { display: block; }
-.film--compact .scene__extra { display: none; }
-.film--stack .film__index { grid-column: full-start / full-end; left: calc(var(--gutter) - 10px); bottom: var(--space-xs); }
-
-/* Type on the stage: one heading, one line, one note; lists set as a compact wrapping line. */
-.film--stack .scene h1 { max-width: none; font-size: clamp(2rem, 10.5vw, 3.5rem); }
-.film--stack .scene h2 { max-width: 20ch; font-size: clamp(1.5rem, 6.4vw, 2.5rem); }
-.film--stack .scene__do { margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.4; }
-.film--stack .scene--hero .textlink { margin-top: var(--space-2xs); min-height: 44px; }
-.film--stack .scene__means, .film--stack .scene__means--lede { font-size: var(--text-lg); line-height: 1.35; }
-.film--stack .lane-list { margin-top: var(--space-sm); }
-.film--stack .lane-list__title { font-size: var(--text-sm); }
-.film--stack .lane-list ul, .film--stack .lane-list ol { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
-.film--stack .lane-list li { min-height: 0; font-size: var(--text-sm); line-height: 1.35; }
-.lane-list--numbered ol { counter-reset: pin; }
-.lane-list--numbered li { counter-increment: pin; }
-.film--stack .lane-list--numbered li::before { content: counter(pin); display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--color-lane-ink); color: var(--color-lane); font: 700 0.75em/1 var(--font-body); font-style: normal; }
-@media (min-width: 40rem) {
-  .film--stack .scene__do { font-size: var(--text-lead); }
-  .film--stack .scene__means, .film--stack .scene__means--lede { font-size: var(--text-xl); }
-  .film--stack .lane-list li, .film--stack .lane-list__title { font-size: var(--text-md); }
-}
-
-/* The drawing at phone sizes (it is never shown wider than 560px, so its text stays between 12 and 22px). */
-.crimp--tall .crimp__note { font-size: 34px; }
-.crimp--tall .crimp__note--plan { font-size: 40px; }
-.crimp--tall .crimp__caption { font-size: 36px; }
-.crimp--tall .crimp__box text { font-size: 34px; }
-.crimp--tall .crimp__num { font-size: 26px; }
-/* After the hero, the stacked drawing drops its numbered pins: they belong to the hero's numbered list. */
-.crimp-fig:not([data-state="0"]) .crimp--tall .crimp__pin:not(.crimp__pin--voice) { opacity: 0; visibility: hidden; }
-/* Scene 5: the plan steps back so the four-up can sit large, 2x2; the insulation section travels into its slot. */
-.crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { opacity: 0; visibility: hidden; }
-.film-ready .crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
-.crimp--tall .crimp__layer--insulation { transform-origin: 54.884% 60.323%; }
-.crimp-fig[data-state="4"] .crimp--tall .crimp__layer--insulation { transform: translate(19.535%, 10.645%) scale(0.8108); }
-@media (forced-colors: active) { .crimp--tall .crimp__num { fill: Canvas; } }
-/* The stacked drawing sizes itself: --s (px per unit, set by main.js) gives --f, so its text sits near 14px at any
-   size and its tags and pins scale with it, each from the corner it hangs from. Tablets show it up to 760px wide. */
-.crimp__tall-inner { --f: clamp(0.55, calc(0.42 / var(--s, 0.42)), 1.06); width: min(100cqw, 100cqh * 860 / 620, 760px); }
-.crimp--tall .crimp__note { font-size: calc(34px * var(--f)); }
-.crimp--tall .crimp__note--plan { font-size: calc(40px * var(--f)); }
-.crimp--tall .crimp__caption { font-size: calc(36px * var(--f)); }
-.crimp--tall .crimp__tagg { transform-box: fill-box; transform-origin: 0 100%; scale: var(--f); }
-.crimp--tall .crimp__tagg--side { transform-origin: 100% 0; }
-.crimp--tall .crimp__pin:not(.crimp__pin--voice) { transform-box: fill-box; transform-origin: center; scale: var(--f); }
-/* Short phones: a tighter stage, so the drawing keeps its room. */
-.film--compact .film__stage { row-gap: var(--space-sm); padding-top: var(--space-sm); }
-.film--compact .scene h1 { font-size: clamp(1.75rem, 9vw, 2.5rem); }
-.film--compact .scene h2 { font-size: clamp(1.25rem, 5.6vw, 1.75rem); }
-.film--compact .scene__do { font-size: var(--text-sm); }
-.film--compact .scene__means, .film--compact .scene__means--lede { font-size: var(--text-md); }
-.film--compact .scene > .scene__lane { padding-top: var(--space-sm); padding-bottom: calc(44px + var(--space-xs)); }
-.film--compact .film__index { bottom: 0; }
-/* Landscape tablets, and desktop windows too short for the wide film: the stage splits like the desktop page, the head
-   and drawing on cream at the left and the black lane down the right. */
-@media (orientation: landscape) and (min-width: 56rem) {
-  .film--stack .film__stage { grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end band-start] 0 [band-end]; }
-  .film--stack .scene > .scene__main, .film--stack .crimp--tall { grid-column: main-start / main-end; }
-  .film--stack .scene > .scene__lane { grid-row: head-start / vis-end; grid-column: lane-start / lane-end; padding: var(--space-xs) 0 0 var(--space-xl); }
-  .film--stack .film__index { grid-column: lane-start / lane-end; left: calc(var(--space-xl) - 10px); }
-  .film--stack .lane-list ul, .film--stack .lane-list ol { display: block; }
-  .film--stack .lane-list li { margin-top: var(--space-2xs); }
-}
-@media (orientation: landscape) and (min-width: 56rem) and (max-width: 68rem) {
-  .film--stack .film__stage { grid-template-columns: [full-start] var(--gutter) [main-start] minmax(0, 2fr) [main-end lane-start] minmax(0, 1fr) [lane-end] var(--gutter) [full-end]; }
-  .film--stack .film__stage::before { grid-row: 1 / -1; grid-column: lane-start / full-end; margin-top: calc(-1 * var(--space-md)); }
-}
-@media (min-width: 68.0625rem) { .film--stack .film__stage::before { display: none; } }
-
-/* ---------- Think-aloud, made visible: live audio and its transcript being written ----------
-   The expert's voice flows right to left past a playhead at the marked frame. Ahead of it the audio is pale and its
-   transcript unwritten (dashed); behind it the audio is inked and the transcript written, so each chip's words appear
-   left to right as it crosses, like typing. The strip slides by transform alone; under reduced motion it holds still. */
-.crimp-fig[data-state="2"] .crimp__layer--wave { opacity: 1; visibility: visible; }
-.crimp__wave { position: absolute; overflow: hidden; pointer-events: none; }
-.crimp__wave-move { height: 100%; animation: wave-run 18s linear infinite; }
-.crimp__wave-move svg { display: block; width: 100%; height: 100%; overflow: visible; }
-@keyframes wave-run { to { transform: translateX(-50%); } }
-.crimp .crimp__wpath { fill: none; stroke: var(--color-ink); stroke-width: 3.5px; stroke-linecap: round; vector-effect: none; }
-.crimp__chip rect { fill: var(--color-ink); }
-.crimp__chip text { fill: var(--color-paper); font-family: var(--font-body); font-weight: 600; font-size: 15px; }
-.crimp--tall .crimp__chip text, .crimp--phone .crimp__chip text { font-size: 30px; }
-.crimp--tall .crimp__chip text { font-size: calc(30px * var(--f)); }
-:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__wpath { stroke: color-mix(in oklch, var(--color-ink) 26%, transparent); }
-:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__chip rect { fill: none; stroke: var(--color-ink-2); stroke-width: 1px; stroke-dasharray: 4 4; }
-:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__chip text { opacity: 0; }
-
-/* The session plan: the voice row is the same live waveform, and its transcript runs under it. */
-.seg--voice { background: none; }
-.seg__clip { display: block; height: 100%; overflow: hidden; }
-.seg--transcript { grid-column: 2 / 5; height: 1.75rem; }
-.wave-run { display: block; width: 200%; height: 100%; animation: wave-run 18s linear infinite; }
-.wave-run svg { display: block; width: 100%; height: 100%; }
-.wave-path { fill: none; stroke: var(--color-ink); stroke-width: 3.5; stroke-linecap: butt; }
-.wave-run--chips { display: flex; width: max-content; animation-duration: 26s; }
-.tchip { flex: none; display: inline-flex; align-items: center; height: 100%; margin-right: var(--space-sm); padding: 0 var(--space-sm); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
-.session__row--transcript .session__name { font-weight: 600; color: var(--color-ink); }
-.session__row--transcript .seg:last-child { position: relative; }
-@media (min-width: 68.0625rem) {
-  .session__row--transcript .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
-}
-@media (max-width: 20em) { .seg--transcript { grid-column: 1 / -1; } }
-@media (prefers-reduced-motion: reduce) { .crimp__wave-move, .wave-run { animation: none; } .wave-run--chips .tchip:nth-child(n + 4) { display: none; } }
-@media (forced-colors: active) {
-  .crimp .crimp__wpath, .wave-path { stroke: CanvasText; }
-  .crimp__chip rect { fill: CanvasText; }
-  .crimp__chip text { fill: Canvas; }
-  .tchip { forced-color-adjust: none; background: CanvasText; color: Canvas; }
-  .session__row--transcript .seg:last-child::after { forced-color-adjust: none; background: CanvasText; }
-}
-
-/* ---------- Spacing: each head sits on its drawing; head and drawing centred as one block ----------
-   main.js drops each scene's head (--drop) so its last line sits the same distance above the drawing whatever its
-   length, and sets the drawing's row to the drawing's own height plus that gap (--vis-h); the space left over is shared
-   above the head and below the drawing. While it measures, the spaces are held at their minimum (--fill-a, --fill-b). */
-.film-on .film__stage { --gap-v: var(--space-lg); row-gap: 0; grid-template-rows: [fill-a] var(--fill-a, minmax(0, 1fr)) [head-start] auto [vis-start] var(--vis-h, minmax(0, 1fr)) [vis-end] var(--fill-b, minmax(var(--gap-v), 1fr)) [band-start] auto [band-end]; }
-.film-on .scene > :is(.scene__main, .scene__lane) { margin-top: var(--drop, 0px); }
-.film-on .crimp-fig { align-content: end; }
-.film--stack .film__stage { --gap-v: var(--space-md); }
-.film--compact .film__stage { --gap-v: var(--space-sm); }
-.film--stack .scene > .scene__lane { margin-top: 0; }
-.film--stack .crimp--tall { place-items: end center; }
-@media (orientation: landscape) and (min-width: 56rem) {
-  .film--stack .film__stage { grid-template-rows: [fill-a] var(--fill-a, minmax(0, 1fr)) [head-start] auto [vis-start] var(--vis-h, minmax(0, 1fr)) [vis-end] var(--fill-b, minmax(var(--gap-v), 1fr)) [band-start] 0 [band-end]; }
-  .film--stack .scene > .scene__lane { margin-top: var(--drop, 0px); }
-}
-
-/* ---------- Short review fixes ---------- */
-/* Scrubbed, the sections crossfade by opacity alone; the timed fallback keeps its blur. */
-html.film-on:not(.film-ready) .crimp__layer { filter: none; }
-/* Phone and tablet drawing: pin numbers and cut letters at 12px or more; the waveform's bars bold enough to read. */
-.crimp--tall .crimp__num { font-size: 30px; }
-.crimp--tall .crimp__note--plan { font-size: calc(44px * var(--f)); }
-.crimp--tall .crimp__wpath { stroke-width: 7px; }
-/* The strips start and end softly, so a chip entering or leaving the frame is never sliced mid-word. */
-.crimp__wave--done, .seg__half--done { mask-image: linear-gradient(to right, transparent, var(--color-ink) 24px); }
-.crimp__wave--raw, .seg__half--raw { mask-image: linear-gradient(to left, transparent, var(--color-ink) 24px); }
-/* The session plan: audio and transcript run on one strip width and one clock, past a playhead at 72%; behind it the
-   audio is inked and the transcript written, ahead of it pale and dashed, exactly as in the film. */
-.seg--voice, .seg--transcript { --ph: 72%; position: relative; }
-.seg__clip { position: relative; }
-.seg__half { position: absolute; inset: 0; overflow: hidden; }
-.seg__half--done { clip-path: inset(0 calc(100% - var(--ph)) 0 0); }
-.seg__half--raw { clip-path: inset(0 0 0 var(--ph)); }
-.wave-run, .wave-run--chips { position: absolute; top: 0; left: 0; display: block; width: max(200%, 1040px); height: 100%; animation: wave-run 18s linear infinite; }
-.tchip { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; margin: 0; padding: 0 var(--space-xs); overflow: hidden; white-space: nowrap; }
-.seg__half--raw .wave-path { stroke: color-mix(in oklch, var(--color-ink) 26%, transparent); }
-.seg__half--raw .tchip { background: none; color: transparent; outline: 1px dashed var(--color-ink-2); outline-offset: -1px; }
-.seg__playhead { position: absolute; z-index: 1; left: var(--ph); top: calc(-1 * var(--space-xs)); bottom: calc(-1 * var(--space-xs)); width: 2px; margin-left: -1px; background: var(--color-ink); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .wave-run, .wave-run--chips { animation: none; } .seg__half--raw .tchip { display: none; } }
-@media (forced-colors: active) { .seg__playhead { forced-color-adjust: none; background: CanvasText; } }
-/* Each head sits one gap above its own scene's drawing (main.js measures --ink); on the wide film its lane note moves with it. */
-.film-on .scene > :is(.scene__main, .scene__lane) { translate: 0 var(--ink, 0px); }
-.film--stack .scene > .scene__lane { translate: none; }
-@media (orientation: landscape) and (min-width: 56rem) { .film--stack .scene > .scene__lane { translate: 0 var(--ink, 0px); } }
 
 /* ---------- The end: the close and the foot as one black field (client direction) ----------
    The lane runs into it. A large cream statement with the action on the left; labelled columns on the right; a hairline,
@@ -811,9 +298,7 @@ html.film-on:not(.film-ready) .crimp__layer { filter: none; }
 /* ---------- Redesign base (15 Dec 2026): the vision placeholder, the mechanism on one axis, and why now ----------
    Inside DESIGN.md ("The Annotated Drawing"): statements in Newsreader, diagrams in the drawing line style, the reasoning
    voice in the lane. Each option branch replaces the hero placeholder with its own film. */
-.hero-base .film__stage { min-height: calc(100svh - var(--nav-h)); align-content: center; padding-block: var(--space-2xl); }
-/* The placeholder hero's scene is a real row of the tracks (a subgrid), so its content has a box to measure and centre. */
-.hero-base .scene--hero { display: grid; grid-column: full-start / full-end; grid-template-columns: subgrid; align-items: center; }
+
 
 /* Vision: a statement at the section's size, the note pinned to its head. */
 .vision__main { min-width: 0; }
@@ -867,7 +352,7 @@ html.film-on:not(.film-ready) .crimp__layer { filter: none; }
 
 @media (max-width: 68rem) {
   .band.process > .path, .band.process > .process__lane { grid-row: auto; }
-  .hero-base .film__stage { min-height: 0; }
+
 }
 @media (max-width: 40rem) {
   /* Phones: the stations stack; each row is its number, its glyph and its words. */
@@ -889,4 +374,166 @@ html.film-on:not(.film-ready) .crimp__layer { filter: none; }
   .path__glyph :is(.g-sight, .g-axis, .g-bar, .g-pin, .g-tick, .g-wire) { stroke: CanvasText; }
   .path__glyph .g-solid, .gap__arrow, .path__glyph .g-label, .gap__label { fill: CanvasText; }
   .path__glyph .g-label--inv { fill: Canvas; }
+}
+
+/* ---------- The atlas: the glyphs ----------
+   Each cell is one task drawn twice from one symbol: the pale pencil layout under, the inked drawing over. One number
+   per cell, --t (0 out of reach, 1 within reach; set by main.js from the frontier, 1 with no script), drives the rest:
+   the ink draws on, then the fills arrive, the tool moves onto the work, the result appears and the pencil goes. */
+/* The per-cell numbers are registered, so each is computed once per cell as a number and inherited as one: a scroll
+   frame restyles only the cells the frontier is crossing, without re-parsing a chain of calc() in every clone. */
+@property --t { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --td { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --tf { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --ta0 { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --ta { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --tr { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --tp { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --g-fo { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --g-on { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --gk { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --g-w1 { syntax: "<number>"; inherits: true; initial-value: 1.75; }
+@property --g-w2 { syntax: "<number>"; inherits: true; initial-value: 1.05; }
+@property --g-w3 { syntax: "<number>"; inherits: true; initial-value: 2.8; }
+.atlas__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.atlas__cell, .atlas-key__glyph {
+  --t: 1;
+  --td: clamp(0, calc(var(--t) / 0.7), 1);
+  --tf: clamp(0, calc((var(--t) - 0.4) / 0.42), 1);
+  /* The tool decelerates onto the work (an ease-out cubic on its share of the window); the ink draws at a pen's even pace. */
+  --ta0: clamp(0, calc((var(--t) - 0.08) / 0.62), 1);
+  --ta: calc(1 - (1 - var(--ta0)) * (1 - var(--ta0)) * (1 - var(--ta0)));
+  --tr: clamp(0, calc((var(--t) - 0.6) / 0.4), 1);
+  --tp: clamp(0, calc((var(--t) - 0.5) / 0.5), 1);
+}
+.g-pale {
+  --g-s: color-mix(in oklch, var(--color-rule) 50%, var(--color-muted)); --g-s2: color-mix(in oklch, var(--color-rule) 50%, var(--color-muted)); --g-fw: var(--color-paper); --g-fm: var(--color-paper); --g-fk: var(--color-paper);
+  --g-fo: 1; --g-w1: 1.15; --g-w2: 0.9; --g-w3: 1.15; --g-on: 0; --g-da: none;
+  opacity: calc(1 - var(--tp));
+}
+.g-ink {
+  --g-s: var(--color-ink); --g-s2: var(--color-ink-2); --g-fw: var(--color-paper-3); --g-fm: var(--color-paper); --g-fk: var(--color-ink);
+  --g-fo: var(--tf); --g-w1: 1.75; --g-w2: 1.05; --g-w3: 2.8; --g-on: 1; --g-da: 1;
+  opacity: clamp(0, calc(var(--t) * 30), 1);
+}
+.gl :is(.w, .m, .k, .l, .t, .arm, .tube-o, .tube-i) { stroke-dasharray: var(--g-da); stroke-dashoffset: calc(1 - var(--td)); stroke-linejoin: round; stroke-linecap: round; }
+.gl .w { fill: var(--g-fw); fill-opacity: var(--g-fo); stroke: var(--g-s); stroke-width: calc(var(--g-w1) * var(--gk, 1)); }
+.gl .m { fill: var(--g-fm); fill-opacity: var(--g-fo); stroke: var(--g-s); stroke-width: calc(var(--g-w1) * var(--gk, 1)); }
+.gl .k { fill: var(--g-fk); fill-opacity: var(--g-fo); stroke: var(--g-s); stroke-width: calc(var(--g-w1) * var(--gk, 1)); }
+.gl .l { fill: none; stroke: var(--g-s); stroke-width: calc(var(--g-w1) * var(--gk, 1)); }
+.gl .t { fill: none; stroke: var(--g-s2); stroke-width: calc(var(--g-w2) * var(--gk, 1)); }
+.gl .arm { fill: none; stroke: var(--g-s); stroke-width: calc(var(--g-w3) * var(--gk, 1)); }
+.gl .tube-o { fill: none; stroke: var(--g-s); }
+.gl .tube-i { fill: none; stroke: var(--g-fw); }
+.gl .tw { fill: none; stroke: var(--g-fm); stroke-width: calc(0.9 * var(--gk, 1)); }
+.gl .c { fill: none; stroke: var(--g-s2); stroke-width: calc(0.75 * var(--gk, 1)); stroke-dasharray: 9 2.4 2 2.4; }
+.gl .h { fill: none; stroke: var(--g-s2); stroke-width: calc(0.9 * var(--gk, 1)); stroke-dasharray: 2.6 2; }
+.gl .x { fill: none; stroke: var(--g-s2); stroke-width: calc(0.7 * var(--gk, 1)); opacity: calc(var(--g-on) * var(--tf)); }
+.gl .a { fill: none; stroke: var(--g-s); stroke-width: calc(1.05 * var(--gk, 1)); }
+.gl .ah { fill: var(--g-s); stroke: none; }
+.gl .band { fill: none; stroke: var(--g-s); stroke-width: calc(2.6 * var(--gk, 1)); }
+/* A double plate keeps the field's line weights (its drawing is twice the size, its strokes are not). */
+.atlas__cell--big { --gk: 0.56; }
+.gl .res { opacity: calc(var(--g-on) * var(--tr)); }
+.gl .act { transform: translate(calc((1 - var(--ta)) * var(--ax, 0) * 1px), calc((1 - var(--ta)) * var(--ay, 0) * 1px)) rotate(calc((1 - var(--ta)) * var(--ar, 0) * 1deg)); }
+.gl .grow--x { transform: scale(var(--ta), 1); }
+.gl .grow--y { transform: scale(1, var(--ta)); }
+.gl .grow--clip { clip-path: inset(0 calc((1 - var(--ta)) * 100%) 0 0); }
+
+/* ---------- The atlas: Option 4's hero ----------
+   A field of task glyphs on the cream track, the headline set in a title block at its top left (the cartouche), the
+   lane carrying the reasoning and the key. Still (no script, reduced motion, narrow or short windows): the scenes run as
+   a sequence and the field shows its final state, every task inked. Film (main.js): the field fills the stage beside the
+   headline, almost every task pale, and a frontier of reach spreads from the field's lower right corner, at the seam,
+   as the visitor scrolls; each task inks in as the frontier crosses it. */
+.atlas { --scenes: 3; --step: 90svh; --step-last: 36svh; }
+.atlas .scene h1 { width: fit-content; }
+.atlas .scene h2 { max-width: 13ch; }
+.atlas .scene:not(.scene--hero) > :is(.scene__main, .scene__lane) { padding-top: var(--space-3xl); }
+.atlas__fig { grid-column: full-start / full-end; display: grid; grid-template-columns: subgrid; align-items: start; margin: var(--space-xl) 0 0; }
+.atlas__field { grid-column: main-start / lane-start; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.atlas__cart, .atlas__reach, .atlas__pins, .atlas__trace { display: none; }
+.atlas__cell { display: block; width: 100%; height: auto; aspect-ratio: 1; overflow: hidden; }
+html:not(.film-on) .atlas__cell:nth-of-type(n + 73) { display: none; }
+.atlas-key { grid-column: lane-start / lane-end; align-self: end; margin: 0; padding: 0 var(--space-md) 0 var(--space-xl); color: var(--color-lane-ink); }
+.atlas-key ul { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.atlas-key li { display: flex; align-items: center; gap: var(--space-sm); font-family: var(--font-outlier); font-style: italic; font-size: var(--text-md); line-height: 1.3; }
+.atlas-key svg { flex: none; width: 44px; height: 44px; overflow: visible; }
+.atlas-key .g-ink { --g-s: var(--color-lane-ink); --g-s2: var(--color-lane-ink-2); --g-fw: var(--color-lane-rule); --g-fm: var(--color-lane); --g-fk: var(--color-lane-ink); }
+.atlas-key .g-pale { --g-s: color-mix(in oklch, var(--color-lane-ink-2) 62%, var(--color-lane)); --g-s2: color-mix(in oklch, var(--color-lane-ink-2) 62%, var(--color-lane)); --g-fw: var(--color-lane); --g-fm: var(--color-lane); --g-fk: var(--color-lane); }
+.atlas-key__front { fill: none; stroke: var(--color-lane-ink); stroke-width: 1.5; stroke-dasharray: 12 3.5 2.5 3.5; }
+.atlas__front { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-dasharray: 18 5 3 5; }
+.atlas__front--trace { stroke-width: 1.25px; stroke: var(--color-ink-2); stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.atlas__front--still { vector-effect: non-scaling-stroke; }
+
+/* Two tracks, still (reduced motion, no script): the film's last frame, in the flow of the page. The headline sits in its
+   title block at the top left of the field, every task inked around it; the later scenes follow as heads and notes. */
+@media (min-width: 68.0625rem) {
+  .atlas .scene--hero > :is(.scene__main, .scene__lane) { grid-row: 1; align-self: start; position: relative; z-index: 2; }
+  .atlas__fig { grid-row: 1; margin: 0; min-height: calc(100svh - var(--nav-h) - 2 * var(--space-lg)); }
+  .atlas__field { position: relative; }
+  .atlas__cart { display: block; grid-area: 1 / 1 / span var(--cr, 5) / span var(--cc, 9); }
+  html:not(.film-on) .atlas__cell { position: relative; z-index: 1; --t: var(--t-still, 1); }
+  html:not(.film-on) .atlas__cell:nth-of-type(n + 52) { display: none; }
+  html:not(.film-on) .atlas__cell[data-still] { --gk: 0.56; }
+  html:not(.film-on) .atlas__cell[data-still="a"] { grid-area: 3 / 11 / span 2 / span 2; }
+  html:not(.film-on) .atlas__cell[data-still="b"] { grid-area: 7 / 2 / span 2 / span 2; }
+  html:not(.film-on) .atlas__cell[data-still="c"] { grid-area: 6 / 6 / span 2 / span 2; }
+  html:not(.film-on) .atlas__cell[data-still="d"] { grid-area: 8 / 9 / span 2 / span 2; }
+  html:not(.film-on) .atlas__trace { display: block; position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .atlas .scene:not(.scene--hero) > .scene__main { min-height: 0; }
+}
+
+/* Film on: the field fills the stage beside the headline. main.js sets the grid (--cell, --rows, the cartouche's --cc and
+   --cr) to the window, assigns each task to a cell by its distance from the frontier's origin, and sets --t per cell. */
+/* The last scene holds for a short step only: the film lets go soon after its last words arrive. */
+.film-on .atlas.film { height: calc(2 * var(--step) + var(--step-last) + 100svh - var(--nav-h)); }
+.film-on .atlas .film__steps { grid-template-rows: var(--step) var(--step) var(--step-last) 1fr; }
+.film-on .atlas .film__bar i { transition: transform var(--dur-short) var(--ease-out); }
+.film-on .atlas .film__stage { grid-template-rows: minmax(0, 1fr); padding-block: var(--space-lg); }
+.film-on .atlas .scene > :is(.scene__main, .scene__lane) { grid-row: 1; align-self: start; position: relative; z-index: 2; }
+.film-on .atlas .scene > .scene__main { padding-top: 0; justify-self: start; }
+.film-on .atlas .scene > .scene__lane { padding-top: var(--pin-dy, var(--space-xs)); background: none; }
+.film-on .atlas .note--pinned::before { display: none; }
+.film-on .atlas .scene h2 { font-size: min(var(--text-display-s), 7svh); line-height: 1.02; }
+.film-on .atlas__fig { align-self: stretch; min-height: 0; }
+.film-on .atlas__field { position: relative; align-self: stretch; height: 100%; min-height: 0; grid-template-columns: repeat(12, var(--cell)); grid-auto-rows: var(--cell); justify-content: end; align-content: start; }
+.film-on .atlas__cell { position: relative; z-index: 1; width: var(--cell); height: var(--cell); }
+/* In the film the ink is a real copy of the drawing (main.js), revealed behind the frontier; the pencil is held at the
+   start, its tool off the work. */
+.film-on .atlas__cell > use.g-ink { display: none; }
+.film-on .atlas__cell > use.g-pale { --t: 0; --td: 0; --tf: 0; --ta0: 0; --ta: 0; --tr: 0; --tp: 0; }
+.atlas__ink { --t: 1; }
+.film-on .atlas__cell--big { width: calc(2 * var(--cell)); height: calc(2 * var(--cell)); }
+/* The frontier is drawn over the field as an overlay (the reach envelope on a drawing), on its own layer: it redraws
+   every frame and its box spans the field, so only that layer re-rasters (measured: the cells no longer repaint with it). */
+.film-on .atlas__reach { display: block; position: absolute; z-index: 2; will-change: transform; top: 0; right: 0; width: calc(12 * var(--cell)); height: calc(var(--rows) * var(--cell)); overflow: visible; pointer-events: none; }
+.film-on .atlas-key { padding-bottom: calc(44px + var(--space-sm) + var(--space-xl)); }
+/* The lane note's pin: a leader from a task at the top of the field, across the seam, to the note; its marker is open
+   while that task is out of reach and fills when the frontier reaches it. */
+.film-on .atlas__pins { display: block; position: absolute; z-index: 3; top: 0; right: 0; width: calc(12 * var(--cell)); height: calc(var(--rows) * var(--cell)); overflow: visible; pointer-events: none; }
+.atlas__pin-halo { fill: none; stroke: var(--color-paper); stroke-width: 5; }
+.atlas__pin-ink { fill: none; stroke: var(--color-ink); stroke-width: 2; }
+.atlas__pin-lane { fill: none; stroke: var(--color-lane-ink); stroke-width: 2; }
+/* The marker fills with the scroll as its task is reached (main.js sets --reach on the marker itself). */
+.atlas__pin-mark { fill: color-mix(in oklch, var(--color-ink) calc(var(--reach, 0) * 100%), var(--color-paper)); stroke: var(--color-ink); stroke-width: 2; }
+@media (forced-colors: active) {
+  .atlas__front, .atlas-key__front, .atlas__pin-ink { stroke: CanvasText; }
+  .atlas__pin-halo { stroke: Canvas; }
+  .atlas__pin-mark { fill: Canvas; stroke: CanvasText; }
+  .atlas__pins.is-reached .atlas__pin-mark { fill: CanvasText; }
+  .atlas__cell, .atlas-key svg { forced-color-adjust: none; }
+  .g-ink { --g-s: CanvasText; --g-s2: CanvasText; --g-fw: Canvas; --g-fm: Canvas; --g-fk: CanvasText; }
+  .g-pale { --g-s: GrayText; --g-s2: GrayText; --g-fw: Canvas; --g-fm: Canvas; --g-fk: Canvas; }
+}
+/* One column (the laptop-only build's fallback, not tuned further): heads, then the field, then the key as a black well. */
+@media (max-width: 68rem) {
+  /* One column shows every task inked, so the key names that state only. */
+  html:not(.film-on) .atlas-key li:not(:first-child) { display: none; }
+  .atlas__fig { grid-column: main-start / main-end; display: block; }
+  .atlas-key { margin: var(--space-lg) calc(-1 * var(--gutter)) 0; padding: var(--space-lg) var(--gutter); background: var(--color-lane); }
+}
+@media (max-width: 40rem) {
+  .atlas__field { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html:not(.film-on) .atlas__cell:nth-of-type(n + 37) { display: none; }
 }
