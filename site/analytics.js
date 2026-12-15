@@ -55,7 +55,7 @@
     if (root.classList.contains('film--stack')) return mq('(orientation: landscape) and (min-width: 56rem)') ? 'split' : 'stack';
     return 'wide';
   };
-  const staticReason = () => (filmMode() !== 'static' ? null : mq('(prefers-reduced-motion: reduce)') ? 'reduced_motion' : 'short_window');
+  const staticReason = () => (filmMode() !== 'static' ? null : mq('(prefers-reduced-motion: reduce)') ? 'reduced_motion' : !mq('(min-width: 68.0625rem)') ? 'narrow_window' : 'short_window');
   const viewport = () => (innerWidth < 640 ? 'phone' : innerWidth <= 1088 ? 'tablet' : innerWidth < 1600 ? 'laptop' : 'desktop');
   const entry = (() => {
     if (page !== 'contact') return null;
@@ -174,6 +174,8 @@
 
   // ---------- The film ----------
   if (!film) return;
+  // The last scene's number (scenes count from 0): the film reports its own length, so any hero film fits.
+  const LAST = Math.max(1, film.querySelectorAll('.scene').length - 1);
   const titleOf = (n) => { const h = film.querySelector(`.scene[data-n="${n}"] h1, .scene[data-n="${n}"] h2`); return h ? h.textContent.trim() : null; };
   const progress = () => (window.arjasFilm && root.classList.contains('film-on') ? window.arjasFilm.progress() : null);
   const reached = new Set();
@@ -181,7 +183,7 @@
   clocks.add((dt) => { if (inView(film)) { filmTime += dt; if (current !== null) sceneStint += dt; } });
 
   const leftScene = (n, direction, opts) => { if (n !== null) send('film_scene_left', { scene: n + 1, seconds_on_scene: secs(sceneStint), direction }, opts); sceneStint = 0; };
-  // A scene only counts as reached while the film is on screen: arriving on /#log sets the stage to the last scene
+  // A scene only counts as reached while the film is on screen: arriving on a link below the film sets the stage to the last scene
   // out of sight, and that is not the visitor seeing it. It is counted when they scroll up into it.
   const reach = (scene, via) => {
     if (reached.has(scene) || !inView(film)) return;
@@ -198,7 +200,7 @@
   };
   const start = () => { if (started) return; started = true; send('film_started', { seconds_since_load: sinceLoad() }); };
 
-  // The scrubbed film tells us each scene change and why it happened (main.js); scenes are numbered 1 to 5 here.
+  // The scrubbed film tells us each scene change and why it happened (main.js); scenes are numbered from 1 here.
   document.addEventListener('arjas:scene', (e) => { const { scene, from, via } = e.detail; onScene(scene, from === undefined ? null : from, from === null || from === undefined ? (via === 'scroll' ? 'load' : via) : via); });
   document.addEventListener('arjas:index', (e) => { usedIndex = true; send('film_index_clicked', { target_scene: e.detail.target + 1, current_scene: e.detail.current + 1 }); });
   document.addEventListener('arjas:key', (e) => send('film_key_paged', { direction: e.detail.direction, scene: e.detail.scene + 1 }));
@@ -216,9 +218,9 @@
   let idle = 0;
   const onScroll = () => {
     const p = progress();
-    if (!started && p !== null && p > 0.05 && p < 4 && inView(film)) start();
+    if (!started && p !== null && p > 0.05 && p < LAST && inView(film)) start();
     if (current !== null && root.classList.contains('film-on')) reach(current, 'scroll'); // scrolled up into the film
-    if (!completed && reached.has(4) && film.getBoundingClientRect().bottom < innerHeight * 0.5) {
+    if (!completed && reached.has(LAST) && film.getBoundingClientRect().bottom < innerHeight * 0.5) {
       completed = true;
       leftScene(current, 'forward');
       send('film_completed', { seconds_in_film: secs(filmTime), scenes_seen: reached.size, used_index: usedIndex, scrubbed_back: wentBack });
@@ -227,7 +229,7 @@
     clearTimeout(idle);
     idle = setTimeout(() => {
       const q = progress();
-      if (q === null || q <= 0 || q >= 4 || !inView(film)) return;
+      if (q === null || q <= 0 || q >= LAST || !inView(film)) return;
       const from = Math.floor(q), frac = q - from;
       if (frac >= 0.15 && frac <= 0.85) once(`pause:${from}`, () => send('film_paused_mid_morph', { from_scene: from + 1, to_scene: from + 2, progress: Math.round(frac * 100) / 100 }));
     }, 1500);
