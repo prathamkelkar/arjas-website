@@ -1,48 +1,46 @@
-/* Hallmark · shape: two tracks; the vision, the mechanism drawn on one axis, then why now · genre: modern-minimal · theme: custom (locked: DESIGN.md, "The Annotated Drawing") · job: hire · idea: "the expert's judgement travels along one line, from the hands that hold it into the machine" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every claim"
- * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Newsreader roman 500, the statements in the human, editorial voice · body: Schibsted Grotesk, the drawings' labels and the data · outlier: Newsreader italic, the reasoning voice in the lane only · hero: the vision statement; each option branch replaces this placeholder with its own scrubbed film · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: none; diagrams of the process · signature: the mechanism on one axis, its last leader crossing into the black lane
+/* Hallmark · shape: two tracks; the transfer film, the mechanism drawn on one axis, then why now · genre: modern-minimal · theme: custom (locked: DESIGN.md, "The Annotated Drawing") · job: hire · idea: "the expert's judgement travels along one line, from the hands that hold it into the machine" · vibe: "plain engineering speech, black and cream, reasoning pinned beside every claim"
+ * paper: oklch(91.2% 0.026 95), the logo's cream · accent: none; ink oklch(17% 0.006 95) and the black lane carry the reasoning · display: Newsreader roman 500, the statements in the human, editorial voice · body: Schibsted Grotesk, the drawings' labels and the data · outlier: Newsreader italic, the reasoning voice in the lane only · hero: Stage, custom (Option 1, The Transfer): the vision statement over a hand drawn as an anatomy plate, joints numbered; scrubbed, the expert's reasons arrive in the lane, the hand becomes a robot hand in the same pose joint by joint, and the reasons cross the seam onto its actuators; the still is the robot hand with the reasons listed · nav: lockup and anchors on cream, the one action at the head of the black lane · footer: the close and the foot as one black field, the lockup set large · imagery: engineering diagrams only: the hand and the robot hand (one drawing, two states), the process glyphs · signature: the transfer: each joint of the hand becomes an actuator, and the lane's reasons cross the seam, changing colour at the edge, to attach to them
  * axes: light/grotesk-heavy/neutral · posture: committed (the black lane carries about a third of every screen and all the notes) · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: P, the base hero is a placeholder by design; each option branch carries the picture */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, the hero's headline and the large drawing share the first screen; the drawing is set under and beside the headline, never behind it, and the reasons wait for the second scene */
+/* Hallmark · hero-review: fix · 5 findings · 4 resolved, 1 dismissed: the still now shows the whole hand beside a three-line headline with each reason pinned across the seam to its actuator; the film's last scene keeps a lane line and its drawing under the lead; the Grip label is clear of the outline; the missing lockup and faded action in the render tier's still shots are capture artefacts (a normal reduced-motion render draws the lockup at 101x26px and the action cream on black) */
+/* Hallmark · anatomy-review: pass with fixes (fresh reviewer) · 9 findings · 8 resolved, 1 partial: middle finger curled to the palm with a creased middle joint; wrist 10 mm nearer the knuckles (palm as long as the index); a thenar mound with a shallow crease; the thumb's nail in three-quarter view; a tighter pinch (index 42, 65, 30 degrees); the grip dimension tangent to the part; wrist creases at the crease; actuators 4, 6 and 7 smaller; mid-change frames cleaner, a small hook remains where joint 6's crease opens into its housing */
 /* Hallmark · waive 65 · cream paper with black ink and a serif display (Newsreader roman headlines), no clay accent · the client pinned black and cream as the brand colours and chose the serif headlines by name (option C of three rendered, 12 Dec 2026) after the generated-look risk was put to them; black ink and the engineering drawings move the clay axis */
 /* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · in the redesign the pictures belong to the hero films on each option branch; a second picture here would compete with them */
-/* Hallmark · waive 79 · the base hero is a placeholder (headline, the lane sentence and a link, centred on the first screen) · each option branch replaces it with a scrubbed film that fills the first screen */
-/* Hallmark · dismissed 58 · the densest laptop screen holds 93 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
+/* Hallmark · dismissed 58 · the densest laptop screen holds 91 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
 /* Hallmark · dismissed render · the font-fallback warning comes from the file:// render, where Chrome refuses @font-face loads; the http render of the same page loads Schibsted Grotesk and Newsreader */
 
 /* ---------- The two tracks ---------- */
-.page { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; }
+.page { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh;}
 /* The body takes the spare height, so on a short page the foot still meets the bottom of the screen. */
-.page__body { flex: 1 0 auto; }
-.page::before { content: ""; position: absolute; inset-block: 0; left: var(--lane-x); right: 0; z-index: -1; background: var(--color-lane); }
+.page__body { flex: 1 0 auto;}
+.page::before { content: ""; position: absolute; inset-block: 0; left: var(--lane-x); right: 0; z-index: -1; background: var(--color-lane);}
 .tracks {
   display: grid;
   grid-template-columns:
     [full-start] minmax(var(--gutter), 1fr)
     [main-start] calc(var(--inner) * 2 / 3)
     [lane-start] calc(var(--inner) / 3)
-    [lane-end] minmax(var(--gutter), 1fr) [full-end];
-}
-.tracks > *, .scene__main { grid-column: main-start / lane-start; min-width: 0; padding-right: var(--space-2xl); }
-.tracks > .lane, .tracks > .masthead__lane, .scene__lane { grid-column: lane-start / lane-end; min-width: 0; padding-right: var(--space-md); padding-left: var(--space-xl); }
-.tracks > .lane, .scene__lane { padding-block: var(--space-sm); }
-.lane { background: var(--color-lane); color: var(--color-lane-ink); }
-.lane :focus-visible { outline-color: var(--color-focus-lane); }
+    [lane-end] minmax(var(--gutter), 1fr) [full-end];}
+.tracks > *, .scene__main { grid-column: main-start / lane-start; min-width: 0; padding-right: var(--space-2xl);}
+.tracks > .lane, .tracks > .masthead__lane, .scene__lane { grid-column: lane-start / lane-end; min-width: 0; padding-right: var(--space-md); padding-left: var(--space-xl);}
+.tracks > .lane, .scene__lane { padding-block: var(--space-sm);}
+.lane { background: var(--color-lane); color: var(--color-lane-ink);}
+.lane :focus-visible { outline-color: var(--color-focus-lane);}
 
 /* A note in the reasoning voice. Pinned: a short rule crosses the seam from the fact to the note. */
-.note { position: relative; max-width: 30ch; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.4; color: var(--color-lane-ink); }
-.pin-title { position: relative; }
-.note--pinned::before, .pin-title::before {
+.note { position: relative; max-width: 30ch; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.4; color: var(--color-lane-ink);}
+.note--pinned::before{
   content: ""; position: absolute; top: 0.7em; left: calc(-1 * (var(--space-xl) + var(--space-md))); width: calc(var(--space-xl) + var(--space-xs)); height: 2px;
-  background: linear-gradient(to right, var(--color-ink) 0 var(--space-md), var(--color-lane-ink) var(--space-md));
-}
-.nowrap { white-space: nowrap; }
-[tabindex="-1"]:focus { outline: none; }
-.pinline { position: absolute; z-index: 1; height: 2px; background: var(--color-ink); box-shadow: 0 1.5px 0 var(--color-paper), 0 -1.5px 0 var(--color-paper); pointer-events: none; }
-[data-pin-to] { transition: none !important; }
-.film-on .film .pinline { display: none; }
+  background: linear-gradient(to right, var(--color-ink) 0 var(--space-md), var(--color-lane-ink) var(--space-md));}
+.nowrap { white-space: nowrap;}
+[tabindex="-1"]:focus { outline: none;}
+.pinline { position: absolute; z-index: 1; height: 2px; background: var(--color-ink); box-shadow: 0 1.5px 0 var(--color-paper), 0 -1.5px 0 var(--color-paper); pointer-events: none;}
+[data-pin-to] { transition: none !important;}
+.film-on .film .pinline { display: none;}
 
 /* ---------- Skip link ---------- */
-.skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
-.skip:focus-visible { top: var(--space-md); }
+.skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper);}
+.skip:focus-visible { top: var(--space-md);}
 
 /* ---------- Controls: one recipe, colours from context ---------- */
 .btn {
@@ -50,843 +48,426 @@
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg);
   border: 1px solid var(--btn-bg); border-radius: var(--radius-input); background: var(--btn-bg); color: var(--btn-fg);
   font: 600 var(--text-md)/1 var(--font-body); font-stretch: var(--stretch-display); white-space: nowrap; text-decoration: none; cursor: pointer;
-  transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease, color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--btn-bg-hover); border-color: var(--btn-bg-hover); } }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
-.lane .btn, .masthead__lane .btn { --btn-bg: var(--color-lane-ink); --btn-bg-hover: var(--color-lane-ink-2); --btn-fg: var(--color-lane); }
-.lane .btn:focus-visible, .masthead__lane .btn:focus-visible { outline-color: var(--color-focus-lane); }
+  transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease, color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out);}
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--btn-bg-hover); border-color: var(--btn-bg-hover);} }
+.btn:active { transform: scale(0.97);}
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px;}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none;}
+.lane .btn, .masthead__lane .btn { --btn-bg: var(--color-lane-ink); --btn-bg-hover: var(--color-lane-ink-2); --btn-fg: var(--color-lane);}
+.lane .btn:focus-visible, .masthead__lane .btn:focus-visible { outline-color: var(--color-focus-lane);}
 
 .textlink {
   display: inline-flex; align-items: center; min-height: 48px; color: var(--color-ink); font-weight: 600; font-stretch: var(--stretch-display);
   text-decoration: underline; text-decoration-color: var(--color-rule); text-decoration-thickness: 2px; text-underline-offset: 0.3em;
-  transition: text-decoration-color var(--dur-short) ease;
-}
-@media (hover: hover) and (pointer: fine) { .textlink:hover { text-decoration-color: var(--color-ink); } }
-.textlink:active { color: var(--color-ink-2); }
-.textlink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  transition: text-decoration-color var(--dur-short) ease;}
+@media (hover: hover) and (pointer: fine) { .textlink:hover { text-decoration-color: var(--color-ink);} }
+.textlink:active { color: var(--color-ink-2);}
+.textlink:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px;}
 @media (prefers-reduced-motion: reduce) {
-  .btn { transition: background-color var(--dur-short) linear, border-color var(--dur-short) linear, color var(--dur-short) linear; }
-  .textlink { transition: text-decoration-color var(--dur-short) linear; }
-  .btn:active, .film__index button:active { transform: none; }
-  .btn:active { opacity: 0.85; }
+  .btn { transition: background-color var(--dur-short) linear, border-color var(--dur-short) linear, color var(--dur-short) linear;}
+  .textlink { transition: text-decoration-color var(--dur-short) linear;}
+  .btn:active, .film__index button:active { transform: none;}
+  .btn:active { opacity: 0.85;}
 }
 
 /* ---------- Masthead: the one action at the head of the lane ---------- */
-.masthead { position: sticky; top: 0; z-index: var(--z-sticky-nav); align-items: stretch; background: linear-gradient(to right, var(--color-paper) var(--lane-x), var(--color-lane) var(--lane-x)); }
-.masthead__main { display: flex; align-items: center; gap: var(--space-xl); min-height: var(--nav-h); background: var(--color-paper); }
-.masthead__lane { display: flex; align-items: center; min-height: var(--nav-h); background: var(--color-lane); }
-.lockup { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); }
-.lockup__svg { width: auto; height: 26px; aspect-ratio: 4757 / 1221; }
-.lockup:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
-.masthead__nav ul { display: flex; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
-.masthead__nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--dur-short) ease, text-decoration-color var(--dur-short) ease; }
-@media (hover: hover) and (pointer: fine) { .masthead__nav a:hover { color: var(--color-ink); text-decoration-color: currentColor; } }
-.masthead__nav a:active { color: var(--color-ink-2); transition-duration: 0s; }
-.masthead__nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.masthead { position: sticky; top: 0; z-index: var(--z-sticky-nav); align-items: stretch; background: linear-gradient(to right, var(--color-paper) var(--lane-x), var(--color-lane) var(--lane-x));}
+.masthead__main { display: flex; align-items: center; gap: var(--space-xl); min-height: var(--nav-h); background: var(--color-paper);}
+.masthead__lane { display: flex; align-items: center; min-height: var(--nav-h); background: var(--color-lane);}
+.lockup { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink);}
+.lockup__svg { width: auto; height: 26px; aspect-ratio: 4757 / 1221;}
+.lockup:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px;}
+.masthead__nav ul { display: flex; gap: var(--space-lg); margin: 0; padding: 0; list-style: none;}
+.masthead__nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--dur-short) ease, text-decoration-color var(--dur-short) ease;}
+@media (hover: hover) and (pointer: fine) { .masthead__nav a:hover { color: var(--color-ink); text-decoration-color: currentColor;} }
+.masthead__nav a:active { color: var(--color-ink-2); transition-duration: 0s;}
+.masthead__nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px;}
 
 /* ---------- The film. Base: the story as a sequence (reduced motion, phones, no script). ---------- */
-.film { position: relative; }
-.film__stage { padding-block: var(--space-lg) var(--section-gap-s); }
-.film__steps { display: none; }
-.scene { display: contents; }
+.film { position: relative;}
+.film__stage { padding-block: var(--space-lg) var(--section-gap-s);}
+.film__steps { display: none;}
+.scene { display: contents;}
 .scene h1 {
   max-width: 12ch; font-size: var(--text-display); font-weight: var(--weight-display); font-stretch: var(--stretch-display);
-  line-height: 1; letter-spacing: var(--tracking-display); color: var(--color-ink);
-}
-.scene--hero .textlink { margin-top: var(--space-md); }
-.scene__means--lede { max-width: 28ch; font-size: var(--text-2xl); line-height: 1.3; }
-.scene h2 { max-width: 18ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink); }
-.scene__do { max-width: 40ch; margin-top: var(--space-md); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); }
-.scene:not(.scene--hero) > .scene__main, .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-4xl); }
-@media (min-width: 68.0625rem) { .scene:not(.scene--hero) > .scene__main { min-height: 28rem; } }
-.scene__means { font-size: var(--text-xl); }
-.scene__fig { margin: var(--space-xl) 0 0; }
-.crimp.crimp--phone { display: none; }
-.scene__fig--under .crimp--desk { max-width: 46rem; }
-.scene__fig--labels .crimp, .scene__fig--insulation .crimp { max-width: 46rem; }
-.lane-list { margin-top: var(--space-xl); }
-.lane-list__title { font-size: var(--text-lg); font-weight: 600; font-stretch: var(--stretch-display); color: var(--color-lane-ink); }
-.lane-list ul { margin: var(--space-sm) 0 0; padding: 0; list-style: none; }
-.lane-list li { display: flex; align-items: center; gap: var(--space-sm); min-height: 2.25rem; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.3; color: var(--color-lane-ink); }
-.lane-list li::before { content: ""; flex: none; width: var(--space-sm); height: var(--space-xs); background: currentColor; }
-.lane-list--muted li { color: var(--color-lane-ink-2); }
-.film-on .scene__fig, .film-on .scene__extra { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* ---------- The crimp, judged: plan view and section A-A, the expert's checkpoints pinned to them ---------- */
-.crimp-fig { grid-column: main-start / lane-end; margin: var(--space-lg) 0 0; padding: 0; }
-.crimp.crimp--narrow, .crimp-fig__list { display: none; }
-.crimp { display: block; width: 100%; height: auto; overflow: visible; }
-.crimp path, .crimp rect, .crimp circle, .crimp ellipse { vector-effect: non-scaling-stroke; }
-/* Line weights by drafting convention: visible outlines 2px, details 1 to 1.5px, hidden and centre lines and dimensions finer. */
-.crimp__conductor { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__lay { fill: none; stroke: var(--color-ink-2); stroke-width: 1px; }
-.crimp__jacket { fill: var(--color-ink); }
-.crimp__sheen { fill: none; stroke: var(--color-paper); stroke-width: 2px; opacity: 0.16; }
-.crimp__tongue, .crimp__barrel, .crimp__wall { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2px; stroke-linejoin: round; }
-.crimp__brush { fill: none; stroke: var(--color-ink); stroke-width: 1.25px; }
-.crimp__mouth { fill: none; stroke: var(--color-ink); stroke-width: 1px; }
-.crimp__hidden { fill: none; stroke: var(--color-ink); stroke-width: 1px; stroke-dasharray: 6 4; }
-.crimp__indent { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__hatch, .crimp__wall-hatch { fill: none; stroke: var(--color-ink-2); stroke-width: 0.75px; }
-.crimp__chain { fill: none; stroke: var(--color-ink); stroke-width: 0.75px; stroke-dasharray: 16 4 3 4; }
-.crimp__cut-end { fill: none; stroke: var(--color-ink); stroke-width: 3px; }
-.crimp__arrowhead { fill: var(--color-ink); }
-.crimp__ext, .crimp__dimline { fill: none; stroke: var(--color-ink); stroke-width: 0.75px; }
-.crimp__strands ellipse { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 1px; }
-.crimp__insul { fill: var(--color-ink); }
-.crimp__note { fill: var(--color-ink-2); font-family: var(--font-body); font-size: 16px; }
-.crimp__note--plan { font-size: 20px; font-weight: 600; fill: var(--color-ink); }
-.crimp__note--title { font-weight: 600; fill: var(--color-ink); }
-.crimp__caption { fill: var(--color-ink); font-family: var(--font-body); font-size: 15px; font-weight: 600; text-anchor: middle; }
-.crimp__box > rect:first-child { fill: none; stroke: var(--color-ink-2); stroke-width: 1.5px; }
-.crimp__tag { fill: var(--color-ink-2); }
-.crimp__box text { fill: var(--color-paper); font-family: var(--font-body); font-size: 18px; }
-.crimp__leader { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__leader--lane { stroke: var(--color-lane-ink); }
-.crimp__dot { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 3px; }
-.crimp__label { fill: var(--color-lane-ink); font-family: var(--font-outlier); font-style: italic; font-size: 23px; }
-.crimp__fields text, .crimp__reviewer text { fill: var(--color-lane-ink); font-family: var(--font-outlier); font-style: italic; font-size: 22px; }
-.crimp__fields rect { fill: var(--color-lane-ink-2); }
-.crimp__tick { fill: none; stroke: var(--color-lane-ink); stroke-width: 2px; }
-.crimp__lane-title { fill: var(--color-lane-ink); font-family: var(--font-body); font-size: 22px; font-weight: 600; }
-.crimp--wide .crimp__note { font-size: 19px; }
-.crimp--wide .crimp__note--plan { font-size: 26px; }
-.crimp--wide .crimp__caption { font-size: 19px; }
-.crimp .crimp__box--on, .crimp .crimp__taxonomy--on, .crimp .crimp__timeline--on { opacity: 1; visibility: visible; }
-.crimp__num { fill: var(--color-paper); font-family: var(--font-body); font-weight: 600; font-size: 22px; text-anchor: middle; }
-/* F5: think-aloud, drawn: the side-on camera's frames, the expert's voice under them, one frame marked where a reason is pinned. */
-.crimp__frame { fill: var(--color-paper-3); stroke: var(--color-ink-2); stroke-width: 1px; }
-.crimp__frame--mark { fill: var(--color-paper-2); stroke: var(--color-ink); stroke-width: 2.5px; }
-.crimp__voice { fill: var(--color-ink); }
-.crimp__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
-.crimp__list { margin: 0; padding-left: 1.5em; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.6; color: var(--color-lane-ink); }
-
-/* States, one per scene: 0 the hero; 1 today's labels; 2 think-aloud over an under-crimp; 3 insulation in the barrel;
-   4 the four-up. The wide drawing is a stack of SVG layers on one viewBox (tools/crimp.mjs): heavy parts show and hide as
-   whole layers, and only the light lane layer and the notes change inside. */
-.crimp--wide { position: relative; aspect-ratio: 1312 / 520; }
-.crimp__layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.crimp__layer:not(.crimp__layer--lane) { opacity: 0; visibility: hidden; }
-.crimp-fig:is([data-state="0"], [data-state="1"], [data-state="3"], [data-state="4"]) .crimp__layer--plan,
-.crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
-.crimp-fig[data-state="2"] .crimp__layer--under,
-.crimp-fig[data-state="3"] .crimp__layer--insulation,
-.crimp-fig:not([data-state="4"]) .crimp__layer--notes,
-.crimp-fig[data-state="2"] .crimp__layer--timeline, .crimp-fig[data-state="4"] .crimp__layer--tax, .crimp-fig[data-state="1"] .crimp__layer--boxes { opacity: 1; visibility: visible; }
-.crimp__name, .crimp__taxonomy-title, .crimp__lane-title, .crimp__fields, .crimp__variant, .crimp__pin--voice, .crimp__pin--four { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
-.crimp-fig[data-state="1"] .crimp__lane-title--misses,
-.crimp-fig[data-state="2"] :is(.crimp__variant--under, .crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check),
-.crimp-fig[data-state="3"] :is(.crimp__variant--insulation, .crimp__fields--fault),
-.crimp-fig[data-state="4"] :is(.crimp__taxonomy-title, .crimp__pin--four) { opacity: 1; visibility: visible; }
-/* The expert's checkpoints: all four in 0 and 1 (quiet in 1, leaders dashed, under "What the box misses"); insulation alone in 3. */
-.crimp-fig:is([data-state="2"], [data-state="4"]) .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four),
-.crimp-fig[data-state="3"] .crimp__pin:not([data-pin="insulation"]) { opacity: 0; visibility: hidden; }
-.crimp-fig[data-state="1"] .crimp__label { fill: var(--color-lane-ink-2); }
-.crimp-fig[data-state="1"] .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four) .crimp__leader { stroke-dasharray: 5 5; }
-/* Insulation goes into the barrel in 3 and stays there through 4. */
-.crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transform: translateX(86px); }
-
+  line-height: 1; letter-spacing: var(--tracking-display); color: var(--color-ink);}
+.scene--hero .textlink { margin-top: var(--space-md);}
+.scene__means--lede { max-width: 28ch; font-size: var(--text-2xl); line-height: 1.3;}
+.scene h2 { max-width: 18ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink);}
+.scene__do { max-width: 40ch; margin-top: var(--space-md); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2);}
+.scene:not(.scene--hero) > .scene__main, .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-4xl);}
+@media (min-width: 68.0625rem) { .scene:not(.scene--hero) > .scene__main { min-height: 28rem;} }
+.scene__means { font-size: var(--text-xl);}
 /* ---------- Film on: a pinned stage that changes scene as you scroll (set by main.js, motion allowed, wide screens) ---------- */
-.film-on .film { --step: 80svh; height: calc(5 * var(--step) + 100svh - var(--nav-h)); }
-.film-on .film__steps { display: grid; grid-template-rows: repeat(5, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none; }
+.film-on .film { --step: 80svh; height: calc(5 * var(--step) + 100svh - var(--nav-h));}
+.film-on .film__steps { display: grid; grid-template-rows: repeat(5, var(--step)) 1fr; position: absolute; inset: 0; pointer-events: none;}
 .film-on .film__stage {
   position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: hidden;
-  grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end]; row-gap: var(--space-lg); padding-block: var(--space-lg);
-}
-.film-on .scene > .scene__main { grid-row: head-start / vis-start; align-self: start; padding-top: 0; min-height: 0; }
-.film-on .scene > .scene__lane { grid-row: head-start / vis-start; align-self: start; padding-top: var(--space-sm); }
-.film-on .scene > :is(.scene__main, .scene__lane) { opacity: 0; pointer-events: none; }
+  grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end]; row-gap: var(--space-lg); padding-block: var(--space-lg);}
+.film-on .scene > .scene__main { grid-row: head-start / vis-start; align-self: start; padding-top: 0; min-height: 0;}
+.film-on .scene > .scene__lane { grid-row: head-start / vis-start; align-self: start; padding-top: var(--space-sm);}
+.film-on .scene > :is(.scene__main, .scene__lane) { opacity: 0; pointer-events: none;}
 /* Only the scene on stage shows. Rules name the two parts they style, so a scene change restyles a handful of elements,
    not every node inside the scenes (traced: 1,189 elements, ~10ms, per change). */
-.film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { opacity: 1; pointer-events: auto; }
-.film-on .film__stage { padding-bottom: calc(44px + var(--space-sm) + var(--space-xs)); }
-.film-on .crimp-fig { grid-row: vis-start / vis-end; align-self: stretch; display: grid; align-content: center; min-height: 0; margin: 0; }
-.film-on .crimp-fig .crimp--wide { width: calc(100% * var(--k, 1)); margin-left: calc(100% * 2 / 3 * (1 - var(--k, 1))); }
-.film-on .crimp--wide .crimp__label, .film-on .crimp--wide .crimp__lane-title, .film-on .crimp--wide .crimp__fields { translate: var(--dx, 0px) 0; }
-.film-on .crimp--wide .crimp__leader--lane { transform-origin: 874.667px 0; scale: var(--ls, 1) 1; }
-.film-on .scene h1 { font-size: min(var(--text-display), 9.5svh); }
+.film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { opacity: 1; pointer-events: auto;}
+.film-on .film__stage { padding-bottom: calc(44px + var(--space-sm) + var(--space-xs));}
+.film-on .scene h1 { font-size: min(var(--text-display), 9.5svh);}
 /* F5: the scene index, at the foot of the lane: where you are, and a way to jump or skip. */
-.film__index { display: none; }
-.film-on .film__index { display: flex; position: absolute; z-index: 2; grid-column: lane-start / lane-end; bottom: var(--space-sm); left: calc(var(--space-xl) - 10px); padding: 0; }
-.film__index button { display: grid; place-items: center; align-content: center; row-gap: var(--space-xs); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-lane-ink-2); cursor: pointer; transition: color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out); }
-.film__bar { position: relative; display: block; width: 24px; height: 3px; overflow: hidden; background: color-mix(in oklch, var(--color-lane-ink-2) 40%, transparent); transition: transform var(--dur-micro) var(--ease-out); }
-.film__bar i { position: absolute; inset: 0; background: var(--color-lane-ink); transform: scaleX(0); transform-origin: left center; }
-.film__num { font-family: var(--font-body); font-size: 12px; font-weight: 600; font-stretch: 125%; font-variant-numeric: tabular-nums; line-height: 1; }
-.film__index button[aria-current="step"] { color: var(--color-lane-ink); }
-@media (hover: hover) and (pointer: fine) { .film__index button:hover { color: var(--color-lane-ink); } }
-.film__index button:active { transform: scale(0.97); }
-.film__index button[aria-current="step"] .film__bar { transform: scaleY(1.67); }
-.film__index button:focus-visible { outline: 2px solid var(--color-focus-lane); outline-offset: -2px; }
-
-/* ---------- The take, moment by moment: equal columns, no durations, the note pinned to the fault ---------- */
-.density > .take { grid-row: 2; }
-.band.density > .density__lane { grid-row: 2; align-self: start; }
-.take { margin: 0; }
-.take__cap { margin-bottom: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
-.take__row { display: grid; grid-template-columns: 9.5rem repeat(5, minmax(0, 1fr)); gap: var(--space-xs); align-items: end; }
-.take__row + .take__row { margin-top: var(--space-xs); }
-.take__row--labels { align-items: center; }
-.take__name { font-size: var(--text-sm); font-weight: 600; font-stretch: var(--stretch-display); line-height: 1.3; color: var(--color-ink); }
-.take__name small { display: block; font-size: var(--text-sm); font-weight: 400; font-stretch: 100%; color: var(--color-ink-2); }
-.take__cell { height: 2.5rem; border: 1px solid var(--color-ink-2); background: var(--color-paper-3); }
-.take__stack { display: flex; flex-direction: column; gap: var(--space-2xs); padding-top: var(--space-lg); }
-.take__stack i { display: block; height: 2.25rem; background: var(--color-ink); transform-origin: bottom; }
-.take__stack[data-m="fault"] i:first-child { position: relative; }
-.take__stack[data-m="fault"] i:first-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(200% + 2 * var(--space-xs) + var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
-.take__mo { padding-top: var(--space-xs); border-top: 1px solid var(--color-ink); font-size: var(--text-sm); color: var(--color-ink-2); }
+.film__index { display: none;}
+.film-on .film__index { display: flex; position: absolute; z-index: 2; grid-column: lane-start / lane-end; bottom: var(--space-sm); left: calc(var(--space-xl) - 10px); padding: 0;}
+.film__index button { display: grid; place-items: center; align-content: center; row-gap: var(--space-xs); width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-lane-ink-2); cursor: pointer; transition: color var(--dur-short) ease, transform var(--dur-micro) var(--ease-out);}
+.film__bar { position: relative; display: block; width: 24px; height: 3px; overflow: hidden; background: color-mix(in oklch, var(--color-lane-ink-2) 40%, transparent); transition: transform var(--dur-micro) var(--ease-out);}
+.film__bar i { position: absolute; inset: 0; background: var(--color-lane-ink); transform: scaleX(0); transform-origin: left center;}
+.film__num { font-family: var(--font-body); font-size: 12px; font-weight: 600; font-stretch: 125%; font-variant-numeric: tabular-nums; line-height: 1;}
+.film__index button[aria-current="step"] { color: var(--color-lane-ink);}
+@media (hover: hover) and (pointer: fine) { .film__index button:hover { color: var(--color-lane-ink);} }
+.film__index button:active { transform: scale(0.97);}
+.film__index button[aria-current="step"] .film__bar { transform: scaleY(1.67);}
+.film__index button:focus-visible { outline: 2px solid var(--color-focus-lane); outline-offset: -2px;}
 
 /* ---------- Sections after the film ---------- */
-.band { position: relative; padding-block: var(--section-gap-s); row-gap: var(--space-xl); }
-.band h2 { max-width: 20ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink); }
-.band > .lane { grid-row: 1; align-self: start; display: grid; gap: var(--space-lg); }
-.section__intro { max-width: 52ch; margin-top: var(--space-md); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); }
-
-/* Dataset one: one session as tracks, split at the blocks; the note is pinned to the expert's voice. */
-.dataset { padding-block: var(--section-gap) var(--section-gap-l); }
-.dataset > .session { grid-row: 2; }
-.band.dataset > .dataset__lane { grid-row: 2; align-self: start; }
-.session { margin: 0; }
-.session__row { display: grid; grid-template-columns: 11rem repeat(3, minmax(0, 1fr)); align-items: center; column-gap: var(--space-xs); min-height: 3.25rem; font-size: var(--text-sm); color: var(--color-ink-2); }
-.session__row--head { align-items: end; padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-ink); }
-.session__row + .session__row { border-top: 1px solid var(--color-rule); }
-.session__row--head + .session__row { border-top: 0; }
-.session__block { color: var(--color-ink); line-height: 1.3; }
-.session__block b { font-weight: 600; font-stretch: var(--stretch-display); }
-.session__block small { display: block; font-size: var(--text-sm); color: var(--color-ink-2); }
-.seg { height: 1.75rem; }
-.seg--video { border: 1px solid var(--color-ink-2); background: repeating-linear-gradient(90deg, transparent 0 13px, color-mix(in oklch, var(--color-ink-2) 30%, transparent) 13px 14px) var(--color-paper-3); }
-.seg--voice { grid-column: 2 / 5; background: var(--color-ink); }
-.session__row--voice .session__name { font-weight: 600; color: var(--color-ink); }
-.session__row--voice .seg:last-child { position: relative; }
-.session__row--voice .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
-
-/* The log: the months as a track; the present sits in the lane. */
-.log { padding-block: var(--section-gap-s) var(--section-gap); border-top: 1px solid var(--color-rule); }
-.band.log > .log__lane { grid-row: 2; align-self: start; }
-/* The log: a chronology on one line. Solid through what is done, an open marker at the present, dashed and pale ahead:
-   the think-aloud strip's "written behind, pale ahead", applied to the company's own record. The titles alone tell the
-   story in one breath; the dates index it; the text rewards the reader who stops. */
-.log > .log__list {
-  --date-w: 10.5rem; --spine-w: var(--space-xl); --spine-x: calc(var(--date-w) + var(--spine-w) / 2);
-  --node: 12px; --node-y: calc(var(--text-xl) * 0.6);
-  grid-row: 2; grid-column: main-start / lane-start; display: grid; margin: var(--space-xl) 0 0; padding: 0; list-style: none;
-}
-.log__entry { position: relative; display: grid; grid-template-columns: var(--date-w) var(--spine-w) minmax(0, 1fr); grid-template-areas: "date . title" "date . text"; align-items: baseline; padding-bottom: var(--space-2xl); }
-.log__entry:last-child { padding-bottom: var(--space-xl); }
-/* The line runs from each marker to the next; past the present it is dashed and pale. */
-.log__entry::before { content: ""; position: absolute; left: calc(var(--spine-x) - 1px); top: var(--node-y); bottom: calc(-1 * var(--node-y)); width: 2px; background: var(--color-ink); }
-.log__entry:last-child::before { bottom: 0; width: 0; border-left: 2px dashed var(--color-rule); background: none; }
-/* The markers: filled for what is done, open at the present. */
-.log__entry::after { content: ""; position: absolute; left: calc(var(--spine-x) - var(--node) / 2); top: calc(var(--node-y) - var(--node) / 2); box-sizing: border-box; width: var(--node); height: var(--node); background: var(--color-ink); }
-.log__entry--now::after { border: 2px solid var(--color-ink); background: var(--color-paper); }
-.log__date { grid-area: date; margin: 0; padding-right: var(--space-md); font-size: var(--text-md); font-weight: 600; font-stretch: var(--stretch-display); font-variant-numeric: tabular-nums; line-height: 1.3; color: var(--color-ink-2); }
-.log__title { grid-area: title; width: fit-content; max-width: 100%; font-size: var(--text-xl); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.2; color: var(--color-ink); }
-.log__text { grid-area: text; max-width: 58ch; margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.55; color: var(--color-ink-2); }
-@media (max-width: 40rem) {
-  /* Phones: the line down the left edge, the date above each title. */
-  .log > .log__list { --date-w: 0px; --spine-w: var(--space-lg); --spine-x: calc(var(--spine-w) / 2); --node: 10px; --node-y: calc(var(--text-md) * 0.65); }
-  .log__entry { grid-template-columns: var(--spine-w) minmax(0, 1fr); grid-template-areas: ". date" ". title" ". text"; align-items: start; }
-  .log__date { padding-right: 0; }
-  .log__title { margin-top: var(--space-2xs); font-size: var(--text-lg); }
-}
-@media (forced-colors: active) { .log__entry::before, .log__entry::after { forced-color-adjust: none; background: CanvasText; } .log__entry:last-child::before { background: none; border-color: GrayText; } .log__entry--now::after { background: Canvas; border-color: CanvasText; } }
-
-/* Placeholder fill: a dashed slot for what is still to be decided. */
-.fill { display: inline-block; padding: 0.3em 0.5em; border: 1px dashed var(--color-lane-ink-2); border-radius: var(--radius-card); color: var(--color-lane-ink-2); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-
+.band { position: relative; padding-block: var(--section-gap-s); row-gap: var(--space-xl);}
+.band h2 { max-width: 20ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink);}
+.band > .lane { grid-row: 1; align-self: start; display: grid; gap: var(--space-lg);}
+.section__intro { max-width: 52ch; margin-top: var(--space-md); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2);}
 
 /* ---------- One column under 68rem: the lane becomes wells under what they annotate ---------- */
 @media (max-width: 68rem) {
-  .page::before { display: none; }
-  .tracks { grid-template-columns: [full-start] var(--gutter) [main-start lane-start] minmax(0, 1fr) [main-end lane-end] var(--gutter) [full-end]; }
-  .tracks > *, .tracks > .lane, .scene__main, .scene__lane, .crimp-fig { grid-column: main-start / main-end; padding-right: 0; }
-  .crimp--wide { display: none; }
-  .crimp.crimp--narrow { display: block; }
-  .crimp-fig__list { display: block; margin: var(--space-lg) calc(-1 * var(--gutter)) 0; padding: var(--space-lg) var(--gutter); }
-  .tracks > .lane, .scene__lane { margin-inline: calc(-1 * var(--gutter)); padding: var(--space-lg) var(--gutter); }
-  .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-lg); margin-top: var(--space-lg); }
-  .scene:not(.scene--hero) > .scene__main { padding-top: var(--section-gap-s); }
-  .scene--hero > .scene__lane { margin-top: var(--space-lg); }
-  .note--pinned::before, .pin-title::before, .pinline { display: none; }
-  .take__stack[data-m="fault"] i:first-child::after, .session__row--voice .seg:last-child::after { display: none; }
-  .band.density > .density__lane, .band.dataset > .dataset__lane { grid-row: auto; margin-top: var(--space-lg); }
-  .masthead { background: var(--color-paper); grid-template-columns: [full-start] var(--gutter) [main-start] minmax(0, 1fr) [lane-start] auto [lane-end] var(--gutter) [full-end]; }
-  .masthead > .masthead__main { grid-column: main-start / lane-start; }
-  .masthead > .masthead__lane { grid-column: lane-start / lane-end; padding-left: var(--space-md); background: var(--color-paper); }
-  .masthead__lane .btn { --btn-bg: var(--color-ink); --btn-bg-hover: var(--color-ink-2); --btn-fg: var(--color-paper); }
-  .masthead__lane .btn:focus-visible { outline-color: var(--color-focus); }
-  .band > .lane { grid-row: auto; }
-  .log > .log__list { grid-column: main-start / main-end; grid-template-columns: minmax(0, 1fr); }
-  .band.log > .log__lane { grid-row: auto; margin-top: var(--space-lg); }
-}
+  .tf__note[data-pin-to]::before { display: none; }
+  .page::before { display: none;}
+  .tracks { grid-template-columns: [full-start] var(--gutter) [main-start lane-start] minmax(0, 1fr) [main-end lane-end] var(--gutter) [full-end];}
+  .tracks > *, .tracks > .lane, .scene__main, .scene__lane{ grid-column: main-start / main-end; padding-right: 0;}
+  .tracks > .lane, .scene__lane { margin-inline: calc(-1 * var(--gutter)); padding: var(--space-lg) var(--gutter);}
+  .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-lg); margin-top: var(--space-lg);}
+  .scene:not(.scene--hero) > .scene__main { padding-top: var(--section-gap-s);}
+  .scene--hero > .scene__lane { margin-top: var(--space-lg);}
+  .note--pinned::before, .pinline { display: none;}
+  .masthead { background: var(--color-paper); grid-template-columns: [full-start] var(--gutter) [main-start] minmax(0, 1fr) [lane-start] auto [lane-end] var(--gutter) [full-end];}
+  .masthead > .masthead__main { grid-column: main-start / lane-start;}
+  .masthead > .masthead__lane { grid-column: lane-start / lane-end; padding-left: var(--space-md); background: var(--color-paper);}
+  .masthead__lane .btn { --btn-bg: var(--color-ink); --btn-bg-hover: var(--color-ink-2); --btn-fg: var(--color-paper);}
+  .masthead__lane .btn:focus-visible { outline-color: var(--color-focus);}
+  .band > .lane { grid-row: auto;}
+  }
 @media (max-width: 40rem) {
-  :root { --nav-h: 60px; }
-  .masthead__nav { display: none; }
-  .lockup__svg { height: 22px; }
-  .scene h1 { font-size: clamp(1.75rem, 12vw, 2.75rem); font-stretch: 100%; overflow-wrap: break-word; hyphens: auto; }
-  .scene__means--lede { font-size: var(--text-xl); }
-  .take { display: grid; grid-template-columns: 5.75rem 2.5rem minmax(0, 1fr); gap: var(--space-xs) var(--space-sm); align-items: center; }
-  .take__cap { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-  .take__row { display: contents; }
-  .take__row--labels > .take__name { grid-row: 2; grid-column: 2 / 4; }
-  .take__row--arjas > .take__name { grid-row: 3; grid-column: 3; }
-  .take__row--names > :first-child { display: none; }
-  .take__row--labels > :nth-child(2) { grid-row: 4; grid-column: 2; } .take__row--labels > :nth-child(3) { grid-row: 5; grid-column: 2; } .take__row--labels > :nth-child(4) { grid-row: 6; grid-column: 2; } .take__row--labels > :nth-child(5) { grid-row: 7; grid-column: 2; } .take__row--labels > :nth-child(6) { grid-row: 8; grid-column: 2; }
-  .take__row--arjas > :nth-child(2) { grid-row: 4; grid-column: 3; } .take__row--arjas > :nth-child(3) { grid-row: 5; grid-column: 3; } .take__row--arjas > :nth-child(4) { grid-row: 6; grid-column: 3; } .take__row--arjas > :nth-child(5) { grid-row: 7; grid-column: 3; } .take__row--arjas > :nth-child(6) { grid-row: 8; grid-column: 3; }
-  .take__row--names > :nth-child(2) { grid-row: 4; grid-column: 1; } .take__row--names > :nth-child(3) { grid-row: 5; grid-column: 1; } .take__row--names > :nth-child(4) { grid-row: 6; grid-column: 1; } .take__row--names > :nth-child(5) { grid-row: 7; grid-column: 1; } .take__row--names > :nth-child(6) { grid-row: 8; grid-column: 1; }
-  .take__stack { flex-direction: row; padding-top: 0; }
-  .take__stack i { width: 1.75rem; height: 1.5rem; }
-  .take__cell { height: 1.5rem; }
-  .take__mo { padding-top: 0; border-top: 0; font-size: var(--text-sm); }
-  .take__name, .take__name small { font-size: var(--text-xs); }
-  .session__row { grid-template-columns: 6.5rem repeat(3, minmax(0, 1fr)); }
-  .session__block { font-size: var(--text-xs); }
-  .session__row--head { align-items: start; }
-  .session__block b { display: block; }
-  .crimp.crimp--desk { display: none; }
-  .crimp.crimp--phone { display: block; }
-  .crimp--phone .crimp__note { font-size: 34px; }
-  .crimp--phone .crimp__note--plan { font-size: 40px; }
-  .crimp--phone .crimp__caption { font-size: 36px; }
-  .crimp--phone .crimp__box text { font-size: 34px; }
-  .session__block small { font-size: var(--text-xs); }
-}
+  :root { --nav-h: 60px;}
+  .masthead__nav { display: none;}
+  .lockup__svg { height: 22px;}
+  .scene h1 { font-size: clamp(1.75rem, 12vw, 2.75rem); font-stretch: 100%; overflow-wrap: break-word; hyphens: auto;}
+  .scene__means--lede { font-size: var(--text-xl);}
+  }
 
 /* ---------- Forced colours (Windows Contrast): system colours only; the brand palette is untouched elsewhere ---------- */
 @media (forced-colors: active) {
-  .take__stack i, .seg--voice { forced-color-adjust: none; background: CanvasText; }
-  .crimp text, .crimp__label, .crimp__lane-title, .crimp__fields text { fill: CanvasText; }
-  .crimp path, .crimp rect, .crimp circle, .crimp ellipse, .crimp__leader, .crimp__leader--lane { stroke: CanvasText; }
-  .crimp__jacket, .crimp__insul, .crimp__dot, .crimp__arrowhead, .crimp__tag, .crimp__fields rect { fill: CanvasText; }
-  .crimp__tag + text, .crimp__box text { fill: Canvas; }
-  .note--pinned::before, .pin-title::before, .pinline { forced-color-adjust: none; background: CanvasText; }
+  .note--pinned::before, .pinline { forced-color-adjust: none; background: CanvasText;}
 }
 
 /* ---------- Round 2: anchors, larger text, pins, forced colours ---------- */
 /* F24: sections carry their own top padding, so a jump only needs to clear the masthead. */
-section[id] { scroll-margin-top: var(--space-lg); }
-/* Audit: a lane margin can never stretch the figure a pin is measured against. */
-.take, .session { align-self: start; }
-/* A pinned list title's margin moves the title alone, never collapsing through its list (main.js measures it exactly). */
-.lane-list { display: flow-root; }
-/* Audit: at 150 to 200% text the session plan and the moments chart wrap rather than overlap. */
-.session__row > *, .take__mo, .take__name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+section[id] { scroll-margin-top: var(--space-lg);}
 @media (forced-colors: active) {
-  .film__bar { forced-color-adjust: none; background: GrayText; }
-  .film__bar i { forced-color-adjust: none; background: CanvasText; }
-  .film__index button[aria-current="step"] .film__bar i { background: Highlight; }
-  .crimp__conductor, .crimp__tongue, .crimp__barrel, .crimp__wall, .crimp__indent, .crimp__strands ellipse, .crimp__frame { fill: Canvas; }
-  .crimp__voice { fill: CanvasText; }
-  .crimp-fig[data-state] .crimp__label { fill: CanvasText; }
-  .take__stack[data-m="fault"] i:first-child::after, .session__row--voice .seg:last-child::after, .lane-list li::before { forced-color-adjust: none; background: CanvasText; }
-}
+  .film__bar { forced-color-adjust: none; background: GrayText;}
+  .film__bar i { forced-color-adjust: none; background: CanvasText;}
+  .film__index button[aria-current="step"] .film__bar i { background: Highlight;}
+  }
 
 /* ---------- Round 3 ---------- */
 /* F1: a leader drawn into a two-track section is absolutely placed against the whole section, never a track. */
-.tracks > .pinline { grid-column: auto; padding: 0; }
-/* F6: the hero drawing names its part, as a title block would. */
-/* F8: the marked frame's connector down to the section. */
-.crimp__connector { fill: none; stroke: var(--color-ink); stroke-width: 1px; stroke-dasharray: 4 4; }
-/* F11: scene 5 keeps the pin convention: the four sections, bracketed, lead into the lane. */
-.crimp__bracket { fill: none; stroke: var(--color-ink); stroke-width: 1.5px; }
-/* F4: the schematic caption reads as a caption, not fine print. */
-.take__cap { color: var(--color-ink-2); font-weight: 600; }
+.tracks > .pinline { grid-column: auto; padding: 0;}
 /* F10: the masthead marks the section in view. */
-.masthead__nav a[aria-current] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-/* F17: on one column no pin is drawn, so no pin dot either. B: the phone's narrow drawing keeps its cut labels legible. */
-@media (max-width: 68rem) {
-  .crimp [data-pin-dot] { display: none; }
-  .crimp--narrow .crimp__note--plan { font-size: 28px; }
-}
-/* B: the phone session plan keeps clear of its rules when labels wrap. */
-@media (max-width: 40rem) { .session__row { padding-block: var(--space-xs); } }
+.masthead__nav a[aria-current] { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em;}
 @media (forced-colors: active) {
-  .crimp__num { fill: Canvas; }
-  .masthead, .masthead__lane { background: Canvas; }
+  .masthead, .masthead__lane { background: Canvas;}
 }
 
-/* ---------- Phase 4: the film's morphs ----------
-   Transitions only (they retarget when the visitor scrolls back mid-change); opacity and transforms only; existing tokens.
-   Scoped to html.film-ready, set two frames after the film's first paint, so nothing animates on load. The rule for every
-   part: it leaves fast on its base rule, and enters on its scene's rule once the outgoing part has cleared. The drawing
-   comes first; the reasoning (pins, lane titles, lists) follows it. */
-
-/* Scene heads: leave the way you scroll, fast; the next head arrives from the other side a beat later. */
-.film-on .scene[data-pos="past"] > :is(.scene__main, .scene__lane) { transform: translateY(calc(-1 * var(--space-md))); }
-.film-on .scene[data-pos="next"] > :is(.scene__main, .scene__lane) { transform: translateY(var(--space-md)); }
-.film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transform: none; }
-.film-ready .scene > :is(.scene__main, .scene__lane) { transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.film-ready .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transition: opacity var(--dur-long) var(--ease-out) 60ms, transform var(--dur-long) var(--ease-out) 60ms; }
-
-/* Exits. Layers in --dur-short; text and pins in --dur-micro. */
-.film-ready .crimp__layer { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
-.film-ready .crimp-fig :is(.crimp__pin, .crimp__name, .crimp__taxonomy-title, .crimp__lane-title, .crimp__fields, .crimp__variant) { transition: opacity var(--dur-micro) var(--ease-out), visibility 0s linear var(--dur-micro); }
-
-/* Entries: the drawing's layers, once the outgoing parts have cleared. */
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"], [data-state="3"], [data-state="4"]) .crimp__layer--plan,
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
-.film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
-.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation,
-.film-ready .crimp-fig:not([data-state="4"]) .crimp__layer--notes { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax { transition: opacity var(--dur-long) var(--ease-out) var(--dur-micro), visibility 0s linear var(--dur-micro); }
-/* Section A-A changes variant as a true crossfade (the outgoing one eases out in place, the incoming one starts at once),
-   a 2px blur covering the overlap, so it reads as one section changing, never a blink. */
-.crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { filter: blur(2px); }
-.crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good, .crimp-fig[data-state="2"] .crimp__layer--under, .crimp-fig[data-state="3"] .crimp__layer--insulation { filter: none; }
-.film-ready .crimp__layer:is(.crimp__layer--good, .crimp__layer--under, .crimp__layer--insulation) { transition: opacity var(--dur-short) var(--ease-in-out), filter var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__layer--good,
-.film-ready .crimp-fig[data-state="2"] .crimp__layer--under,
-.film-ready .crimp-fig[data-state="3"] .crimp__layer--insulation { transition: opacity var(--dur-short) var(--ease-out), filter var(--dur-short) var(--ease-out), visibility 0s; }
-/* Then the reasoning attached to it. */
-.film-ready .crimp-fig[data-state="0"] :is(.crimp__name, .crimp__lane-title--checks),
-.film-ready .crimp-fig[data-state="1"] .crimp__lane-title--misses,
-.film-ready .crimp-fig[data-state="2"] :is(.crimp__variant--under, .crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check),
-.film-ready .crimp-fig[data-state="3"] :is(.crimp__variant--insulation, .crimp__fields--fault),
-.film-ready .crimp-fig[data-state="4"] :is(.crimp__taxonomy-title, .crimp__pin--four),
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__pin:not(.crimp__pin--voice, .crimp__pin--four),
-.film-ready .crimp-fig[data-state="3"] .crimp__pin[data-pin="insulation"] { transition: opacity var(--dur-short) var(--ease-out) calc(var(--dur-micro) + var(--dur-short)), visibility 0s linear calc(var(--dur-micro) + var(--dur-short)); }
-
-/* Pins restyle only while they stay on stage (0 and 1); a pin that is leaving keeps its look until it has gone. */
-.film-ready .crimp-fig .crimp__label { transition: fill 0s linear var(--dur-micro); }
-.film-ready .crimp-fig:is([data-state="0"], [data-state="1"]) .crimp__label, .film-ready .crimp-fig[data-state="3"] .crimp__pin[data-pin="insulation"] .crimp__label { transition: fill var(--dur-short) var(--ease-out); }
-.film-ready .crimp-fig .crimp__leader { transition: stroke-dasharray 0s linear var(--dur-micro) allow-discrete; }
-
-/* Insulation slides into the barrel once the plan is back, and back out the same way: a physical move, eased in and out. */
-.film-ready .crimp-fig .crimp__plan .crimp__insulation { transition: transform var(--dur-long) var(--ease-in-out); }
-.film-ready .crimp-fig:is([data-state="3"], [data-state="4"]) .crimp__plan .crimp__insulation { transition: transform var(--dur-long) var(--ease-in-out) var(--dur-short); }
-
-/* Scene 2: today's labels come on like a detector's boxes, one after another, after the scene's head. One entrance (the
-   layer appears at once, its boxes carry the motion) and one exit (the boxes hold until the layer has faded, then reset). */
-.film-ready .crimp-fig[data-state="1"] .crimp__layer--boxes { transition: opacity 0s linear var(--dur-micro), visibility 0s linear var(--dur-micro); }
-.film-on .crimp-fig .crimp__box { opacity: 0; }
-.film-on .crimp-fig[data-state="1"] .crimp__box { opacity: 1; }
-.film-ready .crimp-fig .crimp__box { transition: opacity 0s linear var(--dur-short); }
-.film-ready .crimp-fig[data-state="1"] .crimp__box { transition: opacity var(--dur-short) var(--ease-out) 220ms; }
-.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box { transition-delay: 270ms; }
-.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box + .crimp__box { transition-delay: 310ms; }
-.film-ready .crimp-fig[data-state="1"] .crimp__box + .crimp__box + .crimp__box + .crimp__box { transition-delay: 340ms; }
-
-/* Scene 3: the take records. One entrance: the layer appears at once; the camera's label, then its frames wipe in left to
-   right, then the voice's label and bar, then the marked frame; the pin and its list follow. One exit, with the layer. */
-.film-ready .crimp-fig[data-state="2"] .crimp__layer--timeline { transition: opacity 0s linear var(--dur-micro), visibility 0s linear var(--dur-micro); }
-.film-on .crimp-fig .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { opacity: 0; }
-.film-on .crimp-fig[data-state="2"] .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { opacity: 1; }
-.film-ready .crimp-fig .crimp__timeline > :is(text, .crimp__voice, .crimp__mark) { transition: opacity 0s linear var(--dur-short); }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > text:first-of-type { transition: opacity var(--dur-short) var(--ease-out) var(--dur-micro); }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > text:last-of-type { transition: opacity var(--dur-short) var(--ease-out) 240ms; }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > .crimp__voice { transition: opacity var(--dur-short) var(--ease-out) 300ms; }
-.film-ready .crimp-fig[data-state="2"] .crimp__timeline > .crimp__mark { transition: opacity var(--dur-short) var(--ease-out) 420ms; }
-.film-on .crimp-fig .crimp__frames { clip-path: inset(0 100% 0 0); }
-.film-on .crimp-fig[data-state="2"] .crimp__frames { clip-path: inset(0); }
-.film-ready .crimp-fig .crimp__frames { transition: clip-path 0s linear var(--dur-short); }
-.film-ready .crimp-fig[data-state="2"] .crimp__frames { transition: clip-path var(--dur-long) var(--ease-out) var(--dur-micro); }
-.film-ready .crimp-fig[data-state="2"] :is(.crimp__pin--voice, .crimp__lane-title--voice, .crimp__fields--check) { transition-delay: calc(var(--dur-long) + var(--dur-micro)); }
-
-/* Scene 5: the four sections set down one after another, each its own layer; then the bracket and its pin. */
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-1 { transition-delay: 180ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-2 { transition-delay: 230ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-3 { transition-delay: 270ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__taxonomy-title { transition-delay: var(--dur-micro); }
-.film-ready .crimp-fig[data-state="4"] .crimp__pin--four { transition-delay: var(--dur-long); }
-
-/* Carried from Phase 3 (audit P2): at 150 to 200% text on phones the two small diagrams restack instead of breaking
-   words into fragments. The query is in em, so it follows the visitor's default text size: it applies at 320px at
-   default size and on any phone once text is enlarged. Their marks are drawn in px: they are a picture, not text. */
-@media (max-width: 40rem) {
-  .take__stack i { width: 24px; height: 20px; }
-  .take__cell { height: 20px; }
-}
-@media (max-width: 20em) {
-  .session__row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-2xs); }
-  .session__row > .session__name { grid-column: 1 / -1; }
-  .session__corner { display: none; }
-  .seg--voice { grid-column: 1 / -1; }
-  .take { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
-  .take__row--labels > .take__name { grid-row: 2; grid-column: 1; }
-  .take__row--arjas > .take__name { grid-row: 2; grid-column: 2; }
-  .take__row--names > :nth-child(2) { grid-row: 3; grid-column: 1 / -1; } .take__row--labels > :nth-child(2) { grid-row: 4; grid-column: 1; } .take__row--arjas > :nth-child(2) { grid-row: 4; grid-column: 2; }
-  .take__row--names > :nth-child(3) { grid-row: 5; grid-column: 1 / -1; } .take__row--labels > :nth-child(3) { grid-row: 6; grid-column: 1; } .take__row--arjas > :nth-child(3) { grid-row: 6; grid-column: 2; }
-  .take__row--names > :nth-child(4) { grid-row: 7; grid-column: 1 / -1; } .take__row--labels > :nth-child(4) { grid-row: 8; grid-column: 1; } .take__row--arjas > :nth-child(4) { grid-row: 8; grid-column: 2; }
-  .take__row--names > :nth-child(5) { grid-row: 9; grid-column: 1 / -1; } .take__row--labels > :nth-child(5) { grid-row: 10; grid-column: 1; } .take__row--arjas > :nth-child(5) { grid-row: 10; grid-column: 2; }
-  .take__row--names > :nth-child(6) { grid-row: 11; grid-column: 1 / -1; } .take__row--labels > :nth-child(6) { grid-row: 12; grid-column: 1; } .take__row--arjas > :nth-child(6) { grid-row: 12; grid-column: 2; }
-}
-
+/* ---------- The film's scene heads: each knows which side of the stage it is on (the scrubbed timeline moves them) ---------- */
+.film-on .scene[data-pos="past"] > :is(.scene__main, .scene__lane) { transform: translateY(calc(-1 * var(--space-md)));}
+.film-on .scene[data-pos="next"] > :is(.scene__main, .scene__lane) { transform: translateY(var(--space-md));}
+.film-on .scene[data-pos="now"] > :is(.scene__main, .scene__lane) { transform: none;}
 /* ---------- Selected text: always the opposite of its surface ----------
    On cream, a black highlight with cream text; on the black lane, a cream highlight with black text; the same inside
    the drawing (its lane labels sit on black, its notes on cream). */
-::selection { background: var(--color-ink); color: var(--color-paper); }
-.crimp text::selection { background: var(--color-ink); fill: var(--color-paper); }
-:is(.lane, .masthead__lane) ::selection,
-:is(.crimp__label, .crimp__lane-title, .crimp__fields text)::selection { background: var(--color-lane-ink); color: var(--color-lane); fill: var(--color-lane); }
+::selection { background: var(--color-ink); color: var(--color-paper);}
+:is(.lane, .masthead__lane) ::selection{ background: var(--color-lane-ink); color: var(--color-lane); fill: var(--color-lane);}
 @media (max-width: 68rem) {
   /* On one column the masthead's action sits on cream. */
-  .masthead__lane ::selection { background: var(--color-ink); color: var(--color-paper); }
+  .masthead__lane ::selection { background: var(--color-ink); color: var(--color-paper);}
 }
 
 /* ---------- Motion review round 3 ---------- */
-/* Scene 4 to 5: the insulation section travels into its slot in the four-up (the same drawing, scaled and moved: exact,
-   since the layers share one viewBox), sheds its dimensions on the way, and hands over to the four-up's own copy as it
-   lands. Going back, it travels out again; data-from tells the drawing which way it is moving. */
-.crimp-fig .crimp__layer--insulation { transform-origin: 29.878% 64.231%; }
-.crimp-fig[data-state="4"] .crimp__layer--insulation { filter: none; transform: translate(22.866%, -6.538%) scale(0.7027); }
-.crimp-fig[data-state="4"] .crimp__layer--insulation .crimp__dims { opacity: 0; }
-.film-ready .crimp-fig .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-micro) var(--ease-out); }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity var(--dur-micro) linear var(--dur-long), visibility 0s linear calc(var(--dur-long) + var(--dur-micro)); }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-3 { transition: opacity var(--dur-micro) linear 400ms, visibility 0s linear 400ms; }
-.film-ready .crimp-fig[data-state="4"] .crimp__layer--tax-2 { transition-delay: 300ms; }
-.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation { transition: transform var(--dur-long) var(--ease-in-out), opacity 0s, filter 0s, visibility 0s; }
-.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--tax-3 { transition: opacity 0s, visibility 0s; }
-.film-ready .crimp-fig[data-state="3"][data-from="4"] .crimp__layer--insulation .crimp__dims { transition: opacity var(--dur-short) var(--ease-out) var(--dur-long); }
 /* Press cues: the current nav link dims on press like the others. */
-.masthead__nav a[aria-current]:active { color: var(--color-ink-2); }
-
-/* ---------- Phones and tablets: the stacked film ----------
-   Under 68rem, with motion allowed, the film runs as a stacked stage: the scene's head on cream at the top, the drawing
-   under it, and the black lane as a band across the foot (the seam runs across instead of down). The drawing is the
-   same layered drawing at phone sizes (.crimp--tall), so the desktop's state and morph rules drive it unchanged; the
-   checkpoints are numbered pins matching the band's numbered list. main.js sets html.film--stack, and .film--compact
-   on short screens, which keeps each scene's note and drops its list. Without them, the sequence below is unchanged. */
-.crimp--tall, .scene__extra--stack { display: none; }
-.film--stack .crimp--wide, .film--stack .crimp--narrow, .film--stack .crimp-fig__list { display: none; }
-.film--stack .film__stage { grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end band-start] auto [band-end]; row-gap: var(--space-md); padding-block: var(--space-md) 0; }
-.film--stack .film__stage::before { content: ""; grid-column: full-start / full-end; grid-row: band-start / band-end; background: var(--color-lane); }
-.film--stack .crimp-fig { display: contents; }
-.film--stack .crimp--tall { display: grid; place-items: center; grid-column: main-start / main-end; grid-row: vis-start / vis-end; min-height: 0; container-type: size; }
-.crimp__tall-inner { position: relative; width: min(100cqw, 100cqh * 860 / 620, 560px); aspect-ratio: 860 / 620; }
-.film--stack .scene > .scene__main { grid-row: head-start / vis-start; padding-top: 0; min-height: 0; }
-.film--stack .scene > .scene__lane { grid-row: band-start / band-end; grid-column: full-start / full-end; align-self: start; margin: 0; padding: var(--space-md) var(--gutter) calc(44px + var(--space-sm) + var(--space-sm)); background: none; }
-.film--stack .scene__extra { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
-.film--stack .scene__extra--stack { display: block; }
-.film--compact .scene__extra { display: none; }
-.film--stack .film__index { grid-column: full-start / full-end; left: calc(var(--gutter) - 10px); bottom: var(--space-xs); }
-
-/* Type on the stage: one heading, one line, one note; lists set as a compact wrapping line. */
-.film--stack .scene h1 { max-width: none; font-size: clamp(2rem, 10.5vw, 3.5rem); }
-.film--stack .scene h2 { max-width: 20ch; font-size: clamp(1.5rem, 6.4vw, 2.5rem); }
-.film--stack .scene__do { margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.4; }
-.film--stack .scene--hero .textlink { margin-top: var(--space-2xs); min-height: 44px; }
-.film--stack .scene__means, .film--stack .scene__means--lede { font-size: var(--text-lg); line-height: 1.35; }
-.film--stack .lane-list { margin-top: var(--space-sm); }
-.film--stack .lane-list__title { font-size: var(--text-sm); }
-.film--stack .lane-list ul, .film--stack .lane-list ol { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
-.film--stack .lane-list li { min-height: 0; font-size: var(--text-sm); line-height: 1.35; }
-.lane-list--numbered ol { counter-reset: pin; }
-.lane-list--numbered li { counter-increment: pin; }
-.film--stack .lane-list--numbered li::before { content: counter(pin); display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--color-lane-ink); color: var(--color-lane); font: 700 0.75em/1 var(--font-body); font-style: normal; }
-@media (min-width: 40rem) {
-  .film--stack .scene__do { font-size: var(--text-lead); }
-  .film--stack .scene__means, .film--stack .scene__means--lede { font-size: var(--text-xl); }
-  .film--stack .lane-list li, .film--stack .lane-list__title { font-size: var(--text-md); }
-}
-
-/* The drawing at phone sizes (it is never shown wider than 560px, so its text stays between 12 and 22px). */
-.crimp--tall .crimp__note { font-size: 34px; }
-.crimp--tall .crimp__note--plan { font-size: 40px; }
-.crimp--tall .crimp__caption { font-size: 36px; }
-.crimp--tall .crimp__box text { font-size: 34px; }
-.crimp--tall .crimp__num { font-size: 26px; }
-/* After the hero, the stacked drawing drops its numbered pins: they belong to the hero's numbered list. */
-.crimp-fig:not([data-state="0"]) .crimp--tall .crimp__pin:not(.crimp__pin--voice) { opacity: 0; visibility: hidden; }
-/* Scene 5: the plan steps back so the four-up can sit large, 2x2; the insulation section travels into its slot. */
-.crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { opacity: 0; visibility: hidden; }
-.film-ready .crimp-fig[data-state="4"] .crimp--tall .crimp__layer--plan { transition: opacity var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
-.crimp--tall .crimp__layer--insulation { transform-origin: 54.884% 60.323%; }
-.crimp-fig[data-state="4"] .crimp--tall .crimp__layer--insulation { transform: translate(19.535%, 10.645%) scale(0.8108); }
-@media (forced-colors: active) { .crimp--tall .crimp__num { fill: Canvas; } }
-/* The stacked drawing sizes itself: --s (px per unit, set by main.js) gives --f, so its text sits near 14px at any
-   size and its tags and pins scale with it, each from the corner it hangs from. Tablets show it up to 760px wide. */
-.crimp__tall-inner { --f: clamp(0.55, calc(0.42 / var(--s, 0.42)), 1.06); width: min(100cqw, 100cqh * 860 / 620, 760px); }
-.crimp--tall .crimp__note { font-size: calc(34px * var(--f)); }
-.crimp--tall .crimp__note--plan { font-size: calc(40px * var(--f)); }
-.crimp--tall .crimp__caption { font-size: calc(36px * var(--f)); }
-.crimp--tall .crimp__tagg { transform-box: fill-box; transform-origin: 0 100%; scale: var(--f); }
-.crimp--tall .crimp__tagg--side { transform-origin: 100% 0; }
-.crimp--tall .crimp__pin:not(.crimp__pin--voice) { transform-box: fill-box; transform-origin: center; scale: var(--f); }
-/* Short phones: a tighter stage, so the drawing keeps its room. */
-.film--compact .film__stage { row-gap: var(--space-sm); padding-top: var(--space-sm); }
-.film--compact .scene h1 { font-size: clamp(1.75rem, 9vw, 2.5rem); }
-.film--compact .scene h2 { font-size: clamp(1.25rem, 5.6vw, 1.75rem); }
-.film--compact .scene__do { font-size: var(--text-sm); }
-.film--compact .scene__means, .film--compact .scene__means--lede { font-size: var(--text-md); }
-.film--compact .scene > .scene__lane { padding-top: var(--space-sm); padding-bottom: calc(44px + var(--space-xs)); }
-.film--compact .film__index { bottom: 0; }
-/* Landscape tablets, and desktop windows too short for the wide film: the stage splits like the desktop page, the head
-   and drawing on cream at the left and the black lane down the right. */
-@media (orientation: landscape) and (min-width: 56rem) {
-  .film--stack .film__stage { grid-template-rows: [head-start] auto [vis-start] minmax(0, 1fr) [vis-end band-start] 0 [band-end]; }
-  .film--stack .scene > .scene__main, .film--stack .crimp--tall { grid-column: main-start / main-end; }
-  .film--stack .scene > .scene__lane { grid-row: head-start / vis-end; grid-column: lane-start / lane-end; padding: var(--space-xs) 0 0 var(--space-xl); }
-  .film--stack .film__index { grid-column: lane-start / lane-end; left: calc(var(--space-xl) - 10px); }
-  .film--stack .lane-list ul, .film--stack .lane-list ol { display: block; }
-  .film--stack .lane-list li { margin-top: var(--space-2xs); }
-}
-@media (orientation: landscape) and (min-width: 56rem) and (max-width: 68rem) {
-  .film--stack .film__stage { grid-template-columns: [full-start] var(--gutter) [main-start] minmax(0, 2fr) [main-end lane-start] minmax(0, 1fr) [lane-end] var(--gutter) [full-end]; }
-  .film--stack .film__stage::before { grid-row: 1 / -1; grid-column: lane-start / full-end; margin-top: calc(-1 * var(--space-md)); }
-}
-@media (min-width: 68.0625rem) { .film--stack .film__stage::before { display: none; } }
-
-/* ---------- Think-aloud, made visible: live audio and its transcript being written ----------
-   The expert's voice flows right to left past a playhead at the marked frame. Ahead of it the audio is pale and its
-   transcript unwritten (dashed); behind it the audio is inked and the transcript written, so each chip's words appear
-   left to right as it crosses, like typing. The strip slides by transform alone; under reduced motion it holds still. */
-.crimp-fig[data-state="2"] .crimp__layer--wave { opacity: 1; visibility: visible; }
-.crimp__wave { position: absolute; overflow: hidden; pointer-events: none; }
-.crimp__wave-move { height: 100%; animation: wave-run 18s linear infinite; }
-.crimp__wave-move svg { display: block; width: 100%; height: 100%; overflow: visible; }
-@keyframes wave-run { to { transform: translateX(-50%); } }
-.crimp .crimp__wpath { fill: none; stroke: var(--color-ink); stroke-width: 3.5px; stroke-linecap: round; vector-effect: none; }
-.crimp__chip rect { fill: var(--color-ink); }
-.crimp__chip text { fill: var(--color-paper); font-family: var(--font-body); font-weight: 600; font-size: 15px; }
-.crimp--tall .crimp__chip text, .crimp--phone .crimp__chip text { font-size: 30px; }
-.crimp--tall .crimp__chip text { font-size: calc(30px * var(--f)); }
-:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__wpath { stroke: color-mix(in oklch, var(--color-ink) 26%, transparent); }
-:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__chip rect { fill: none; stroke: var(--color-ink-2); stroke-width: 1px; stroke-dasharray: 4 4; }
-:is(.crimp__wave--raw, .crimp__strip--raw) .crimp__chip text { opacity: 0; }
-
-/* The session plan: the voice row is the same live waveform, and its transcript runs under it. */
-.seg--voice { background: none; }
-.seg__clip { display: block; height: 100%; overflow: hidden; }
-.seg--transcript { grid-column: 2 / 5; height: 1.75rem; }
-.wave-run { display: block; width: 200%; height: 100%; animation: wave-run 18s linear infinite; }
-.wave-run svg { display: block; width: 100%; height: 100%; }
-.wave-path { fill: none; stroke: var(--color-ink); stroke-width: 3.5; stroke-linecap: butt; }
-.wave-run--chips { display: flex; width: max-content; animation-duration: 26s; }
-.tchip { flex: none; display: inline-flex; align-items: center; height: 100%; margin-right: var(--space-sm); padding: 0 var(--space-sm); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
-.session__row--transcript .session__name { font-weight: 600; color: var(--color-ink); }
-.session__row--transcript .seg:last-child { position: relative; }
-@media (min-width: 68.0625rem) {
-  .session__row--transcript .seg:last-child::after { content: ""; position: absolute; left: 100%; top: 50%; height: 2px; width: calc(var(--space-2xl) - var(--space-md)); background: var(--color-ink); }
-}
-@media (max-width: 20em) { .seg--transcript { grid-column: 1 / -1; } }
-@media (prefers-reduced-motion: reduce) { .crimp__wave-move, .wave-run { animation: none; } .wave-run--chips .tchip:nth-child(n + 4) { display: none; } }
-@media (forced-colors: active) {
-  .crimp .crimp__wpath, .wave-path { stroke: CanvasText; }
-  .crimp__chip rect { fill: CanvasText; }
-  .crimp__chip text { fill: Canvas; }
-  .tchip { forced-color-adjust: none; background: CanvasText; color: Canvas; }
-  .session__row--transcript .seg:last-child::after { forced-color-adjust: none; background: CanvasText; }
-}
-
-/* ---------- Spacing: each head sits on its drawing; head and drawing centred as one block ----------
-   main.js drops each scene's head (--drop) so its last line sits the same distance above the drawing whatever its
-   length, and sets the drawing's row to the drawing's own height plus that gap (--vis-h); the space left over is shared
-   above the head and below the drawing. While it measures, the spaces are held at their minimum (--fill-a, --fill-b). */
-.film-on .film__stage { --gap-v: var(--space-lg); row-gap: 0; grid-template-rows: [fill-a] var(--fill-a, minmax(0, 1fr)) [head-start] auto [vis-start] var(--vis-h, minmax(0, 1fr)) [vis-end] var(--fill-b, minmax(var(--gap-v), 1fr)) [band-start] auto [band-end]; }
-.film-on .scene > :is(.scene__main, .scene__lane) { margin-top: var(--drop, 0px); }
-.film-on .crimp-fig { align-content: end; }
-.film--stack .film__stage { --gap-v: var(--space-md); }
-.film--compact .film__stage { --gap-v: var(--space-sm); }
-.film--stack .scene > .scene__lane { margin-top: 0; }
-.film--stack .crimp--tall { place-items: end center; }
-@media (orientation: landscape) and (min-width: 56rem) {
-  .film--stack .film__stage { grid-template-rows: [fill-a] var(--fill-a, minmax(0, 1fr)) [head-start] auto [vis-start] var(--vis-h, minmax(0, 1fr)) [vis-end] var(--fill-b, minmax(var(--gap-v), 1fr)) [band-start] 0 [band-end]; }
-  .film--stack .scene > .scene__lane { margin-top: var(--drop, 0px); }
-}
-
-/* ---------- Short review fixes ---------- */
-/* Scrubbed, the sections crossfade by opacity alone; the timed fallback keeps its blur. */
-html.film-on:not(.film-ready) .crimp__layer { filter: none; }
-/* Phone and tablet drawing: pin numbers and cut letters at 12px or more; the waveform's bars bold enough to read. */
-.crimp--tall .crimp__num { font-size: 30px; }
-.crimp--tall .crimp__note--plan { font-size: calc(44px * var(--f)); }
-.crimp--tall .crimp__wpath { stroke-width: 7px; }
-/* The strips start and end softly, so a chip entering or leaving the frame is never sliced mid-word. */
-.crimp__wave--done, .seg__half--done { mask-image: linear-gradient(to right, transparent, var(--color-ink) 24px); }
-.crimp__wave--raw, .seg__half--raw { mask-image: linear-gradient(to left, transparent, var(--color-ink) 24px); }
-/* The session plan: audio and transcript run on one strip width and one clock, past a playhead at 72%; behind it the
-   audio is inked and the transcript written, ahead of it pale and dashed, exactly as in the film. */
-.seg--voice, .seg--transcript { --ph: 72%; position: relative; }
-.seg__clip { position: relative; }
-.seg__half { position: absolute; inset: 0; overflow: hidden; }
-.seg__half--done { clip-path: inset(0 calc(100% - var(--ph)) 0 0); }
-.seg__half--raw { clip-path: inset(0 0 0 var(--ph)); }
-.wave-run, .wave-run--chips { position: absolute; top: 0; left: 0; display: block; width: max(200%, 1040px); height: 100%; animation: wave-run 18s linear infinite; }
-.tchip { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; margin: 0; padding: 0 var(--space-xs); overflow: hidden; white-space: nowrap; }
-.seg__half--raw .wave-path { stroke: color-mix(in oklch, var(--color-ink) 26%, transparent); }
-.seg__half--raw .tchip { background: none; color: transparent; outline: 1px dashed var(--color-ink-2); outline-offset: -1px; }
-.seg__playhead { position: absolute; z-index: 1; left: var(--ph); top: calc(-1 * var(--space-xs)); bottom: calc(-1 * var(--space-xs)); width: 2px; margin-left: -1px; background: var(--color-ink); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .wave-run, .wave-run--chips { animation: none; } .seg__half--raw .tchip { display: none; } }
-@media (forced-colors: active) { .seg__playhead { forced-color-adjust: none; background: CanvasText; } }
-/* Each head sits one gap above its own scene's drawing (main.js measures --ink); on the wide film its lane note moves with it. */
-.film-on .scene > :is(.scene__main, .scene__lane) { translate: 0 var(--ink, 0px); }
-.film--stack .scene > .scene__lane { translate: none; }
-@media (orientation: landscape) and (min-width: 56rem) { .film--stack .scene > .scene__lane { translate: 0 var(--ink, 0px); } }
+.masthead__nav a[aria-current]:active { color: var(--color-ink-2);}
 
 /* ---------- The end: the close and the foot as one black field (client direction) ----------
    The lane runs into it. A large cream statement with the action on the left; labelled columns on the right; a hairline,
    the legal line, the lockup set large; registration marks at the corners, the drawing's own language. */
-.end { position: relative; z-index: 1; background: var(--color-lane); color: var(--color-lane-ink); padding: var(--space-3xl) var(--gutter) var(--space-2xl); }
-.end :focus-visible { outline-color: var(--color-focus-lane); }
-.end ::selection { background: var(--color-lane-ink); color: var(--color-lane); }
-.end__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); column-gap: var(--space-xl); row-gap: var(--space-2xl); max-width: var(--cap); margin: 0 auto; }
-.end__title { max-width: 12ch; margin: 0; font-size: clamp(2.5rem, 4.4vw, 4.5rem); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.02; letter-spacing: var(--tracking-display); color: var(--color-lane-ink); }
-.end__btn { margin-top: var(--space-xl); --btn-bg: var(--color-lane-ink); --btn-bg-hover: var(--color-lane-ink-2); --btn-fg: var(--color-lane); }
-.end .btn:focus-visible { outline-color: var(--color-focus-lane); }
-.end__label { margin: 0; font-size: var(--text-sm); color: var(--color-lane-ink-2); }
-.end__col ul { display: grid; gap: var(--space-2xs); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
-.end__col li { display: flex; align-items: center; min-height: 32px; font-size: var(--text-md); line-height: 1.4; color: var(--color-lane-ink); }
-.end__col a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-lane-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) ease; }
-@media (hover: hover) and (pointer: fine) { .end__col a:hover { text-decoration-color: currentColor; } }
-.end__col a:active { color: var(--color-lane-ink-2); transition-duration: 0s; }
-.end--foot { padding: 0 var(--gutter) var(--space-xl); }
-.end__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2xs) var(--space-xl); max-width: var(--cap); margin: 0 auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-lane-rule); }
-.end__legal { margin: 0; font-size: var(--text-xs); color: var(--color-lane-ink-2); }
-.end__top { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: var(--text-sm); font-weight: 600; color: var(--color-lane-ink); text-decoration: none; transition: color var(--dur-short) ease; }
-.end__top svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
-@media (hover: hover) and (pointer: fine) { .end__top:hover { color: var(--color-lane-ink-2); } }
-.end__top:active { color: var(--color-lane-ink-2); transition-duration: 0s; }
-.end__lockup { display: block; width: min(52%, 860px); height: auto; margin: var(--space-2xl) auto 0; color: var(--color-lane-ink); }
+.end { position: relative; z-index: 1; background: var(--color-lane); color: var(--color-lane-ink); padding: var(--space-3xl) var(--gutter) var(--space-2xl);}
+.end :focus-visible { outline-color: var(--color-focus-lane);}
+.end ::selection { background: var(--color-lane-ink); color: var(--color-lane);}
+.end__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); column-gap: var(--space-xl); row-gap: var(--space-2xl); max-width: var(--cap); margin: 0 auto;}
+.end__title { max-width: 12ch; margin: 0; font-size: clamp(2.5rem, 4.4vw, 4.5rem); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.02; letter-spacing: var(--tracking-display); color: var(--color-lane-ink);}
+.end__btn { margin-top: var(--space-xl); --btn-bg: var(--color-lane-ink); --btn-bg-hover: var(--color-lane-ink-2); --btn-fg: var(--color-lane);}
+.end .btn:focus-visible { outline-color: var(--color-focus-lane);}
+.end__label { margin: 0; font-size: var(--text-sm); color: var(--color-lane-ink-2);}
+.end__col ul { display: grid; gap: var(--space-2xs); margin: var(--space-md) 0 0; padding: 0; list-style: none;}
+.end__col li { display: flex; align-items: center; min-height: 32px; font-size: var(--text-md); line-height: 1.4; color: var(--color-lane-ink);}
+.end__col a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-lane-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) ease;}
+@media (hover: hover) and (pointer: fine) { .end__col a:hover { text-decoration-color: currentColor;} }
+.end__col a:active { color: var(--color-lane-ink-2); transition-duration: 0s;}
+.end--foot { padding: 0 var(--gutter) var(--space-xl);}
+.end__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2xs) var(--space-xl); max-width: var(--cap); margin: 0 auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-lane-rule);}
+.end__legal { margin: 0; font-size: var(--text-xs); color: var(--color-lane-ink-2);}
+.end__top { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: var(--text-sm); font-weight: 600; color: var(--color-lane-ink); text-decoration: none; transition: color var(--dur-short) ease;}
+.end__top svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2;}
+@media (hover: hover) and (pointer: fine) { .end__top:hover { color: var(--color-lane-ink-2);} }
+.end__top:active { color: var(--color-lane-ink-2); transition-duration: 0s;}
+.end__lockup { display: block; width: min(52%, 860px); height: auto; margin: var(--space-2xl) auto 0; color: var(--color-lane-ink);}
 /* Registration marks: a small cross at each corner of the field, as on a drawing sheet. */
-.end__reg { position: absolute; width: 15px; height: 15px; pointer-events: none; }
-.end__reg::before, .end__reg::after { content: ""; position: absolute; background: var(--color-lane-ink-2); }
-.end__reg::before { left: 7px; top: 0; width: 1.5px; height: 15px; }
-.end__reg::after { top: 7px; left: 0; width: 15px; height: 1.5px; }
-.end__reg--tl { top: var(--space-md); left: var(--space-md); }
-.end__reg--tr { top: var(--space-md); right: var(--space-md); }
-.end__reg--bl { bottom: var(--space-md); left: var(--space-md); }
-.end__reg--br { bottom: var(--space-md); right: var(--space-md); }
+.end__reg { position: absolute; width: 15px; height: 15px; pointer-events: none;}
+.end__reg::before, .end__reg::after { content: ""; position: absolute; background: var(--color-lane-ink-2);}
+.end__reg::before { left: 7px; top: 0; width: 1.5px; height: 15px;}
+.end__reg::after { top: 7px; left: 0; width: 15px; height: 1.5px;}
+.end__reg--tl { top: var(--space-md); left: var(--space-md);}
+.end__reg--tr { top: var(--space-md); right: var(--space-md);}
+.end__reg--bl { bottom: var(--space-md); left: var(--space-md);}
+.end__reg--br { bottom: var(--space-md); right: var(--space-md);}
 @media (max-width: 68rem) {
-  .end__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .end__lead { grid-column: 1 / -1; }
-  .end__title { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem); }
-  .end__lockup { width: min(72%, 640px); }
+  .end__grid { grid-template-columns: repeat(3, minmax(0, 1fr));}
+  .end__lead { grid-column: 1 / -1;}
+  .end__title { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 3.75rem);}
+  .end__lockup { width: min(72%, 640px);}
 }
 @media (max-width: 40rem) {
-  .end { padding-block: var(--section-gap-s) var(--space-2xl); }
-  .end--foot { padding-bottom: var(--space-2xl); }
-  .end__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-lg); }
-  .end__lockup { width: 100%; }
+  .end { padding-block: var(--section-gap-s) var(--space-2xl);}
+  .end--foot { padding-bottom: var(--space-2xl);}
+  .end__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-lg);}
+  .end__lockup { width: 100%;}
 }
-@media (forced-colors: active) { .end__reg::before, .end__reg::after { forced-color-adjust: none; background: CanvasText; } }
+@media (forced-colors: active) { .end__reg::before, .end__reg::after { forced-color-adjust: none; background: CanvasText;} }
 
 /* ---------- Contact page: the form, alone (client direction). The site's own type and field states; Formspree only
    receives the post. The lane carries one line in the reasoning voice (bank §13). ---------- */
-.reach { min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-3xl) var(--section-gap); align-content: start; }
-.reach > .reach__main, .reach > .reach__lane { grid-row: 1; }
-.reach > .reach__lane { align-self: start; padding-block: 0.6rem 0; background: none; }
-.reach__title { max-width: 18ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink); }
-.reach__form { display: grid; gap: var(--space-md); max-width: 44rem; margin-top: var(--space-xl); }
-.reach__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-md) var(--space-lg); }
-.field { display: grid; align-content: start; gap: var(--space-xs); min-width: 0; }
-.field__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
-.field :is(input, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/1.4 var(--font-body); outline: 2px solid transparent; outline-offset: -3px; transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease; }
-.field textarea { min-height: 11rem; resize: vertical; }
-@media (hover: hover) and (pointer: fine) { .field :is(input, textarea):hover { background: var(--color-paper-2); } }
-.field :is(input, textarea):focus-visible { border-color: var(--color-ink-2); outline-color: var(--color-focus); }
-.field :is(input, textarea)[aria-invalid="true"] { border-color: var(--color-error); }
-.field__help { min-height: 1lh; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-error); }
-.reach__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.reach__send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
-.reach__btn { min-width: 8.5rem; }
-.reach__btn[aria-busy] { opacity: 0.8; cursor: progress; }
-.reach__note { max-width: 40ch; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
-.reach__status { min-height: 1lh; margin: 0; font-size: var(--text-md); color: var(--color-ink); }
-.reach__status[data-tone="error"] { color: var(--color-error); }
-.reach__done { max-width: 44rem; margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 2px solid var(--color-ink); }
+.reach { min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-3xl) var(--section-gap); align-content: start;}
+.reach > .reach__main, .reach > .reach__lane { grid-row: 1;}
+.reach > .reach__lane { align-self: start; padding-block: 0.6rem 0; background: none;}
+.reach__title { max-width: 18ch; font-size: var(--text-section); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.04; letter-spacing: var(--tracking-display); color: var(--color-ink);}
+.reach__form { display: grid; gap: var(--space-md); max-width: 44rem; margin-top: var(--space-xl);}
+.reach__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-md) var(--space-lg);}
+.field { display: grid; align-content: start; gap: var(--space-xs); min-width: 0;}
+.field__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink);}
+.field :is(input, textarea) { box-sizing: border-box; width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/1.4 var(--font-body); outline: 2px solid transparent; outline-offset: -3px; transition: background-color var(--dur-short) ease, border-color var(--dur-short) ease;}
+.field textarea { min-height: 11rem; resize: vertical;}
+@media (hover: hover) and (pointer: fine) { .field :is(input, textarea):hover { background: var(--color-paper-2);} }
+.field :is(input, textarea):focus-visible { border-color: var(--color-ink-2); outline-color: var(--color-focus);}
+.field :is(input, textarea)[aria-invalid="true"] { border-color: var(--color-error);}
+.field__help { min-height: 1lh; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-error);}
+.reach__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;}
+.reach__send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg);}
+.reach__btn { min-width: 8.5rem;}
+.reach__btn[aria-busy] { opacity: 0.8; cursor: progress;}
+.reach__note { max-width: 40ch; margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted);}
+.reach__status { min-height: 1lh; margin: 0; font-size: var(--text-md); color: var(--color-ink);}
+.reach__status[data-tone="error"] { color: var(--color-error);}
+.reach__done { max-width: 44rem; margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 2px solid var(--color-ink);}
 /* The confirmation arrives rather than cuts in: once a visit, so a short rise is earned (opacity and transform only). */
-.reach__done:not([hidden]) { animation: reach-in var(--dur-short) var(--ease-out); }
+.reach__done:not([hidden]) { animation: reach-in var(--dur-short) var(--ease-out);}
 @keyframes reach-in { from { opacity: 0; transform: translateY(var(--space-2xs)); } }
-@media (prefers-reduced-motion: reduce) { .reach__done:not([hidden]) { animation-name: reach-fade; } }
+@media (prefers-reduced-motion: reduce) { .reach__done:not([hidden]) { animation-name: reach-fade;} }
 @keyframes reach-fade { from { opacity: 0; } }
-.reach__done-title { font-size: var(--text-2xl); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.1; color: var(--color-ink); }
-.reach__done-text { margin-top: var(--space-sm); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); }
-.end--foot.end--alone { padding-top: var(--space-2xl); }
+.reach__done-title { font-size: var(--text-2xl); font-weight: var(--weight-display); font-stretch: var(--stretch-display); line-height: 1.1; color: var(--color-ink);}
+.reach__done-text { margin-top: var(--space-sm); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2);}
+.end--foot.end--alone { padding-top: var(--space-2xl);}
 @media (max-width: 68rem) {
-  .reach { min-height: 0; padding-block: var(--section-gap-s); }
-  .reach > .reach__lane { display: none; }
+  .reach { min-height: 0; padding-block: var(--section-gap-s);}
+  .reach > .reach__lane { display: none;}
 }
 @media (max-width: 40rem) {
-  .reach__pair { grid-template-columns: minmax(0, 1fr); }
-  .reach__title { font-size: clamp(2rem, 10vw, 2.75rem); }
+  .reach__pair { grid-template-columns: minmax(0, 1fr);}
+  .reach__title { font-size: clamp(2rem, 10vw, 2.75rem);}
 }
 /* The masthead action on its own page: shown and marked current, with no hover or press, since it goes nowhere. */
-.btn--current { cursor: default; }
-@media (hover: hover) and (pointer: fine) { .btn--current:hover { background: var(--btn-bg); border-color: var(--btn-bg); } }
-.btn--current:active { transform: none; }
-
-/* ---------- Redesign base (15 Dec 2026): the vision placeholder, the mechanism on one axis, and why now ----------
-   Inside DESIGN.md ("The Annotated Drawing"): statements in Newsreader, diagrams in the drawing line style, the reasoning
-   voice in the lane. Each option branch replaces the hero placeholder with its own film. */
-.hero-base .film__stage { min-height: calc(100svh - var(--nav-h)); align-content: center; padding-block: var(--space-2xl); }
-/* The placeholder hero's scene is a real row of the tracks (a subgrid), so its content has a box to measure and centre. */
-.hero-base .scene--hero { display: grid; grid-column: full-start / full-end; grid-template-columns: subgrid; align-items: center; }
+.btn--current { cursor: default;}
+@media (hover: hover) and (pointer: fine) { .btn--current:hover { background: var(--btn-bg); border-color: var(--btn-bg);} }
+.btn--current:active { transform: none;}
 
 /* Vision: a statement at the section's size, the note pinned to its head. */
-.vision__main { min-width: 0; }
-.band.vision h2 { max-width: 16ch; }
+.vision__main { min-width: 0;}
+.band.vision h2 { max-width: 16ch;}
 
 /* How it works: five stages on one axis. The numbered stations sit on the axis; the glyph under each is a small
    diagram in the drawing's line weights; the lane note's leader continues the axis across the seam. */
-.process__head { min-width: 0; }
-.band.process > .path { grid-row: 2; }
-.band.process > .process__lane { grid-row: 2; align-self: start; }
-.path { margin: var(--space-md) 0 0; min-width: 0; }
+.process__head { min-width: 0;}
+.band.process > .path { grid-row: 2;}
+.band.process > .process__lane { grid-row: 2; align-self: start;}
+.path { margin: var(--space-md) 0 0; min-width: 0;}
 /* Stations flow onto more rows when text is enlarged (WCAG 1.4.4); each draws its own stretch of the axis to the next. */
-.path__steps { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); grid-auto-rows: auto; gap: 0 var(--space-lg); margin: 0; padding: 0; list-style: none; }
-.path__step:not(:last-child)::after { content: ""; position: absolute; left: 0.875rem; right: calc(-1 * var(--space-lg)); top: calc(0.875rem - 1px); height: 2px; background: var(--color-ink); }
-.path__step { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; min-width: 0; padding-bottom: var(--space-xl); }
-.path__num { position: relative; z-index: 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.path__glyph { display: block; order: -1; width: 100%; max-width: 160px; height: auto; margin: 0 0 var(--space-md); }
-.path__step > .path__num { order: 0; }
+.path__steps { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); grid-auto-rows: auto; gap: 0 var(--space-lg); margin: 0; padding: 0; list-style: none;}
+.path__step:not(:last-child)::after { content: ""; position: absolute; left: 0.875rem; right: calc(-1 * var(--space-lg)); top: calc(0.875rem - 1px); height: 2px; background: var(--color-ink);}
+.path__step { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; min-width: 0; padding-bottom: var(--space-xl);}
+.path__num { position: relative; z-index: 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;}
+.path__glyph { display: block; order: -1; width: 100%; max-width: 160px; height: auto; margin: 0 0 var(--space-md);}
+.path__step > .path__num { order: 0;}
 /* The station the lane note is pinned to carries a ring, so the leader visibly starts there. */
-.path__step[data-step="concentrate"] .path__num { outline: 2px solid var(--color-ink); outline-offset: 3px; }
-.path__step > .path__glyph { order: 1; margin: var(--space-lg) 0 var(--space-md); }
-.path__step > .path__name { order: 2; }
-.path__step > .path__text { order: 3; }
-.path__name { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-display); line-height: 1.15; color: var(--color-ink); }
-.path__text { margin-top: var(--space-xs); font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
-.path__glyph .g-body { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2; stroke-linejoin: round; }
-.path__glyph .g-body--dashed { stroke-dasharray: 5 4; }
-.path__glyph .g-solid { fill: var(--color-ink); stroke: none; }
-.path__glyph .g-sight { fill: none; stroke: var(--color-ink); stroke-width: 1.25; stroke-dasharray: 4 4; }
-.path__glyph .g-axis { stroke: var(--color-ink-2); stroke-width: 1; }
-.path__glyph .g-bar { stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
-.path__glyph .g-frame { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 1.5; }
-.path__glyph .g-frame--on { fill: var(--color-paper-3); stroke-width: 2; }
-.path__glyph .g-pin { stroke: var(--color-ink); stroke-width: 2; }
-.path__glyph .g-tick { stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
-.path__glyph .g-wire { stroke: var(--color-ink); stroke-width: 1.5; }
-.path__glyph .g-label { fill: var(--color-ink); font-family: var(--font-body); font-size: 16px; font-weight: 600; text-anchor: middle; }
-.path__glyph .g-label--inv { fill: var(--color-paper); }
+.path__step[data-step="concentrate"] .path__num { outline: 2px solid var(--color-ink); outline-offset: 3px;}
+.path__step > .path__glyph { order: 1; margin: var(--space-lg) 0 var(--space-md);}
+.path__step > .path__name { order: 2;}
+.path__step > .path__text { order: 3;}
+.path__name { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-display); line-height: 1.15; color: var(--color-ink);}
+.path__text { margin-top: var(--space-xs); font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2);}
+.path__glyph .g-body { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2; stroke-linejoin: round;}
+.path__glyph .g-body--dashed { stroke-dasharray: 5 4;}
+.path__glyph .g-solid { fill: var(--color-ink); stroke: none;}
+.path__glyph .g-sight { fill: none; stroke: var(--color-ink); stroke-width: 1.25; stroke-dasharray: 4 4;}
+.path__glyph .g-axis { stroke: var(--color-ink-2); stroke-width: 1;}
+.path__glyph .g-bar { stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round;}
+.path__glyph .g-frame { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 1.5;}
+.path__glyph .g-frame--on { fill: var(--color-paper-3); stroke-width: 2;}
+.path__glyph .g-pin { stroke: var(--color-ink); stroke-width: 2;}
+.path__glyph .g-tick { stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round;}
+.path__glyph .g-wire { stroke: var(--color-ink); stroke-width: 1.5;}
+.path__glyph .g-label { fill: var(--color-ink); font-family: var(--font-body); font-size: 16px; font-weight: 600; text-anchor: middle;}
+.path__glyph .g-label--inv { fill: var(--color-paper);}
 
 /* Why now: a dimension, from useful to trusted with skilled work, measured as expert reasoning. */
-.why__main { min-width: 0; }
-.gap { margin: var(--space-xl) 0 0; max-width: 46rem; }
-.gap__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.gap__level { stroke: var(--color-ink); stroke-width: 2; }
-.gap__level--next { stroke-dasharray: 10 7; }
-.gap__ext { stroke: var(--color-ink); stroke-width: 1; }
-.gap__dim { stroke: var(--color-ink); stroke-width: 1.5; }
-.gap__arrow { fill: var(--color-ink); }
-.gap__label { fill: var(--color-ink); font-family: var(--font-body); font-size: var(--gap-fs, 18px); font-weight: 600; }
-.gap__label--dim { text-anchor: end; }
+.why__main { min-width: 0;}
+.gap { margin: var(--space-xl) 0 0; max-width: 46rem;}
+.gap__svg { display: block; width: 100%; height: auto; overflow: visible;}
+.gap__level { stroke: var(--color-ink); stroke-width: 2;}
+.gap__level--next { stroke-dasharray: 10 7;}
+.gap__ext { stroke: var(--color-ink); stroke-width: 1;}
+.gap__dim { stroke: var(--color-ink); stroke-width: 1.5;}
+.gap__arrow { fill: var(--color-ink);}
+.gap__label { fill: var(--color-ink); font-family: var(--font-body); font-size: var(--gap-fs, 18px); font-weight: 600;}
+.gap__label--dim { text-anchor: end;}
 
 @media (max-width: 68rem) {
-  .band.process > .path, .band.process > .process__lane { grid-row: auto; }
-  .hero-base .film__stage { min-height: 0; }
-}
+  .band.process > .path, .band.process > .process__lane { grid-row: auto;}
+  }
 @media (max-width: 40rem) {
   /* Phones: the stations stack; each row is its number, its glyph and its words. */
-  .path__steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .path__step::after { display: none; }
-  .path__step { grid-row: auto; grid-template-columns: 1.75rem minmax(0, 8.5rem) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-md); align-items: start; padding-bottom: 0; }
-  .path__step > .path__num { grid-column: 1; grid-row: 1 / span 2; }
-  .path__step > .path__glyph { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-  .path__step > .path__name { grid-column: 3; grid-row: 1; font-size: var(--text-lg); }
-  .path__step > .path__text { grid-column: 3; grid-row: 2; max-width: none; }
-  .gap__svg { --gap-fs: 30px; }
+  .path__steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl);}
+  .path__step::after { display: none;}
+  .path__step { grid-row: auto; grid-template-columns: 1.75rem minmax(0, 8.5rem) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-md); align-items: start; padding-bottom: 0;}
+  .path__step > .path__num { grid-column: 1; grid-row: 1 / span 2;}
+  .path__step > .path__glyph { grid-column: 2; grid-row: 1 / span 2; margin: 0;}
+  .path__step > .path__name { grid-column: 3; grid-row: 1; font-size: var(--text-lg);}
+  .path__step > .path__text { grid-column: 3; grid-row: 2; max-width: none;}
+  .gap__svg { --gap-fs: 30px;}
 }
 @media (forced-colors: active) {
-  .path__step::after { background: CanvasText; }
-  .path__num { forced-color-adjust: none; background: CanvasText; color: Canvas; outline-color: CanvasText; }
-  .path__glyph *, .gap__svg * { forced-color-adjust: none; }
-  .path__glyph :is(.g-body, .g-frame), .gap__svg :is(.gap__level, .gap__ext, .gap__dim) { stroke: CanvasText; }
-  .path__glyph :is(.g-body, .g-frame) { fill: Canvas; }
-  .path__glyph :is(.g-sight, .g-axis, .g-bar, .g-pin, .g-tick, .g-wire) { stroke: CanvasText; }
-  .path__glyph .g-solid, .gap__arrow, .path__glyph .g-label, .gap__label { fill: CanvasText; }
-  .path__glyph .g-label--inv { fill: Canvas; }
+  .path__step::after { background: CanvasText;}
+  .path__num { forced-color-adjust: none; background: CanvasText; color: Canvas; outline-color: CanvasText;}
+  .path__glyph *, .gap__svg * { forced-color-adjust: none;}
+  .path__glyph :is(.g-body, .g-frame), .gap__svg :is(.gap__level, .gap__ext, .gap__dim) { stroke: CanvasText;}
+  .path__glyph :is(.g-body, .g-frame) { fill: Canvas;}
+  .path__glyph :is(.g-sight, .g-axis, .g-bar, .g-pin, .g-tick, .g-wire) { stroke: CanvasText;}
+  .path__glyph .g-solid, .gap__arrow, .path__glyph .g-label, .gap__label { fill: CanvasText;}
+  .path__glyph .g-label--inv { fill: Canvas;}
+}
+
+/* ---------- Option 1, The Transfer: a hand drawn as an anatomy plate becomes a robot hand in the same pose ----------
+   Still (no script, reduced motion, below laptop size): the headline, the lane line, and the drawing in its final state,
+   the robot hand, with the expert's reasons listed in the lane against their numbered joints. The film (html.film-on,
+   site/main.js) pins the stage: the reasons arrive in the lane, the drawing turns into the robot joint by joint, and the
+   reasons cross the seam to the actuators. Line weights follow the plate: outline 2px, the fingers behind and details
+   1 to 1.25px, centre lines and dimensions 0.75px. */
+.transfer .scene--hero .scene__main { padding-top: var(--space-lg);}
+/* The still tells the film's three steps as a short sequence under the drawing. */
+.transfer .scene:not(.scene--hero) > .scene__main { min-height: 0; padding-top: var(--space-lg); }
+.transfer .scene[data-n="1"] > .scene__main { padding-top: var(--space-2xl); }
+html:not(.film-on) .transfer .scene:not(.scene--hero) h2 { font-size: var(--text-2xl); max-width: 26ch; } /* in the still, the film's three steps read as one passage */
+.transfer .scene[data-n="3"] > .scene__main { padding-bottom: var(--space-2xl); }
+.transfer .scene:not(.scene--hero) > .scene__lane:empty { display: none; }
+.tf { grid-column: full-start / full-end; display: grid; grid-template-columns: subgrid; margin: var(--space-xl) 0 0;}
+.tf__art { grid-column: main-start / lane-start; min-width: 0; padding-right: var(--space-2xl);}
+.tf__svg { width: 100%; height: auto; max-height: 72svh; overflow: hidden; }
+@media (min-width: 68.0625rem) {
+  /* The still on a laptop: the headline on three lines, as in the film; the hand set beside and under it, the reasons
+     pinned to its actuators across the seam. */
+  .transfer .scene--hero h1 { max-width: 15ch; }
+  .tf { margin-top: calc(-1 * var(--space-3xl)); }
+  .transfer .scene--hero > .scene__main { position: relative; z-index: 1; } /* the headline and link stay above the raised drawing */
+  .tf__art { justify-self: end; width: min(100%, 34rem); }
+  /* each reason on as few lines as the lane allows, so each can sit level with its actuator */
+  .tf .tf__note { max-width: 25rem; }
+}
+.tf__cap { grid-column: lane-start / lane-end; align-self: start; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-xl);}
+/* The caption's title names the list for assistive technology; on screen the pins say it. */
+.tf__cap-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tf__notes { display: grid; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+/* Pinned (two tracks, script on): a short rule crosses the seam to each reason, as on the lane's other notes. */
+.tf__note[data-pin-to] { position: relative; }
+.tf__note[data-pin-to]::before { content: ""; position: absolute; top: 0.7em; left: calc(-1 * (var(--space-xl) + var(--space-md))); width: calc(var(--space-xl) + var(--space-xs)); height: 2px; background: linear-gradient(to right, var(--color-ink) 0 var(--space-md), var(--color-lane-ink) var(--space-md)); }
+.film-on .tf__note[data-pin-to]::before { display: none; }
+.tf__note { display: grid; grid-template-columns: 1.625rem minmax(0, 1fr); column-gap: var(--space-sm); align-items: start; max-width: 19rem; text-wrap: pretty; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-note); line-height: 1.4; color: var(--color-lane-ink);}
+.tf__num { display: grid; place-items: center; width: 1.625rem; height: 1.625rem; margin-top: 0.1em; border-radius: var(--radius-pill); background: var(--color-lane-ink); color: var(--color-lane); font-family: var(--font-body); font-style: normal; font-size: var(--text-xs); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;}
+
+/* The drawing. Strokes keep their weight at any size. */
+.tf__svg :is(path, circle) { vector-effect: non-scaling-stroke;}
+.tf-front { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2px; stroke-linejoin: round;}
+.tf-back { fill: var(--color-paper-2); stroke: var(--color-ink-2); stroke-width: 1.25px; stroke-linejoin: round;}
+.tf-h { fill: none; stroke: var(--color-ink); stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round;}
+.tf-h--fine { stroke: var(--color-ink-2); stroke-width: 1px;}
+.tf-r { fill: none; stroke: var(--color-ink); stroke-width: 1.25px; stroke-linecap: round;}
+.tf-r--housing { fill: var(--color-paper); stroke-width: 1.5px;}
+.tf-r--ring, .tf-r--fine { stroke: var(--color-ink-2); stroke-width: 1px;}
+.tf-r--back { stroke: var(--color-ink-2); stroke-width: 1px;}
+.tf-r--back.tf-r--housing { fill: var(--color-paper-2);}
+.tf-axis { fill: none; stroke: var(--color-ink-2); stroke-width: 0.75px; stroke-dasharray: 12 3 2 3;}
+.tf-dim { fill: none; stroke: var(--color-ink); stroke-width: 0.75px;}
+.tf-arrow { fill: var(--color-ink);}
+.tf-part { fill: var(--color-paper-3); stroke: var(--color-ink); stroke-width: 1.5px;}
+.tf-joint circle { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 1.5px;}
+.tf-joint__mark { transform: scale(1.3); } /* the still draws the hand smaller; its numbers stay legible (scaled about the joint) */
+.film-on .tf-joint__mark { transform: none; }
+.tf-joint text { fill: var(--color-paper); font-family: var(--font-body); font-size: 3.1px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums;}
+.tf-dimlabel { fill: var(--color-ink); font-family: var(--font-body); font-size: 3.5px; font-weight: 600;}
+/* The still is the robot: hand details, and the measure taken on the hand's skin, stay out of it. */
+.tf-hd, .tf-fade { display: none; }
+.film-on .tf-hd, .film-on .tf-fade { display: inline; }
+
+/* ---------- The Transfer, filmed ---------- */
+.film-on .transfer { --step: 90svh; height: calc(4 * var(--step) + 100svh - var(--nav-h));}
+.film-on .transfer .film__steps { grid-template-rows: repeat(4, var(--step)) 1fr;}
+.film-on .transfer .film__stage { grid-template-rows: [head-start] auto [head-end] minmax(0, 1fr); row-gap: 0; padding-block: var(--space-lg) 0;}
+.film-on .transfer .scene > :is(.scene__main, .scene__lane) { grid-row: head-start / head-end; margin: 0; translate: none;}
+.film-on .transfer .scene > .scene__lane { padding-top: var(--space-sm);}
+.film-on .transfer .scene--hero .scene__main { padding-top: 0;}
+.film-on .transfer .scene:not(.scene--hero) > .scene__main { min-height: 0; padding: 0; }
+.film-on .tf { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none;}
+.film-on .tf__art { position: absolute; z-index: 0; left: 0; top: 0; width: var(--tf-w, 50%); padding: 0; transform-origin: 0 0; will-change: transform;}
+.film-on .transfer .scene--hero h1 { max-width: 15ch;}
+.film-on .tf__svg { width: 100%; max-height: none; overflow: visible; }
+/* Details draw in and out along their length (pathLength 1), and the outlines change shape every frame of the change, so
+   in the film all of them are stroked in the drawing's own units (cheaper than strokes held at a screen width). */
+.film-on .tf__svg .tf-front { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 2); }
+.film-on .tf__svg .tf-back { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 1.25); }
+.film-on .tf__svg :is(.tf-h, .tf-r) { vector-effect: none; stroke-dasharray: 1 1; stroke-width: calc(var(--u, 0.24) * 1.25);}
+.film-on .tf__svg :is(.tf-h--fine, .tf-r--fine, .tf-r--ring, .tf-r--back) { stroke-width: calc(var(--u, 0.24) * 1);}
+.film-on .tf__svg .tf-r--housing { stroke-width: calc(var(--u, 0.24) * 1.5);}
+/* Heads over the drawing, the reasons over both; the lane's black is the page's own (.page::before). */
+.film-on .transfer .scene > * { position: relative; z-index: 1;}
+.film-on .transfer .scene > .scene__lane { background: none;}
+/* The reasons, laid over the stage twice: in the lane's colours right of the seam, in the paper's left of it. */
+.film-on .tf__cap { position: absolute; inset: 0; z-index: 2; align-self: stretch; padding: 0; background: none; clip-path: inset(0 0 0 var(--seam, 66%));}
+.film-on .tf__cap--paper { clip-path: inset(0 calc(100% - var(--seam, 66%)) 0 0);}
+.film-on .tf__cap-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}
+.film-on .tf__notes { display: block; margin: 0;}
+.film-on .tf__note { position: absolute; top: 0; left: 0; width: 17rem; opacity: 0; will-change: transform, opacity; pointer-events: auto; } /* the words stay selectable; each copy is clipped to its own side of the seam */
+.tf__leaders { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+/* Each leader is two 2px bars placed by transform (main.js), so drawing them out costs no repaint; on paper they carry a
+   thin paper halo, so they read where they cross the drawing. */
+.tf__lead { position: absolute; top: -1px; left: 0; width: 100px; height: 2px; background: var(--color-lane-ink); transform-origin: 0 50%; will-change: transform; }
+.tf__cap--paper .tf__lead { background: var(--color-ink); box-shadow: 0 1.5px 0 var(--color-paper), 0 -1.5px 0 var(--color-paper); }
+.tf__cap--paper .tf__note { color: var(--color-ink);}
+.tf__cap--paper .tf__num { background: var(--color-ink); color: var(--color-paper);}
+.film-on .transfer .film__index { z-index: 3;}
+@media (forced-colors: active) {
+  .tf__svg * { forced-color-adjust: none;}
+  .tf-front, .tf-back, .tf-r--housing { fill: Canvas; stroke: CanvasText;}
+  .tf-h, .tf-r, .tf-axis, .tf-dim { stroke: CanvasText;}
+  .tf-arrow, .tf-dimlabel { fill: CanvasText;}
+  .tf-part { fill: Canvas; stroke: CanvasText;}
+  .tf-joint circle { fill: CanvasText; stroke: Canvas;}
+  .tf-joint text { fill: Canvas;}
 }
