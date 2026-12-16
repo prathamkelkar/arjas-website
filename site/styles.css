@@ -3,7 +3,7 @@
  * axes: light/grotesk-heavy/neutral · posture: committed (the black lane carries about a third of every screen and all the notes) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, the hero's headline and the large drawing share the first screen; the drawing is set under and beside the headline, never behind it, and the reasons wait for the second scene */
 /* Hallmark · hero-review: fix · 5 findings · 4 resolved, 1 dismissed: the still now shows the whole hand beside a three-line headline with each reason pinned across the seam to its actuator; the film's last scene keeps a lane line and its drawing under the lead; the Grip label is clear of the outline; the missing lockup and faded action in the render tier's still shots are capture artefacts (a normal reduced-motion render draws the lockup at 101x26px and the action cream on black) */
-/* Hallmark · anatomy-review: pass with fixes (fresh reviewer) · 9 findings · 8 resolved, 1 partial: middle finger curled to the palm with a creased middle joint; wrist 10 mm nearer the knuckles (palm as long as the index); a thenar mound with a shallow crease; the thumb's nail in three-quarter view; a tighter pinch (index 42, 65, 30 degrees); the grip dimension tangent to the part; wrist creases at the crease; actuators 4, 6 and 7 smaller; mid-change frames cleaner, a small hook remains where joint 6's crease opens into its housing */
+/* Hallmark · drawing-review: rebuilt twice on client feedback (15 Dec 2026) · the hand: a compact precision pinch, smoothed contours, tapered fingers, the middle finger behind; the robot: separate links, joint housings with bearing rings over every pivot, a palm housing carrying the thumb base, a bolted cover plate, a wrist bearing, a flanged forearm tube and a hose · the change is a wipe along the arm (two masks, one gradient), forearm first, fingertips last */
 /* Hallmark · waive 65 · cream paper with black ink and a serif display (Newsreader roman headlines), no clay accent · the client pinned black and cream as the brand colours and chose the serif headlines by name (option C of three rendered, 12 Dec 2026) after the generated-look risk was put to them; black ink and the engineering drawings move the clay axis */
 /* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · in the redesign the pictures belong to the hero films on each option branch; a second picture here would compete with them */
 /* Hallmark · dismissed 58 · the densest laptop screen holds 91 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
@@ -410,6 +410,13 @@ html:not(.film-on) .transfer .scene:not(.scene--hero) h2 { font-size: var(--text
 .tf-h--fine { stroke: var(--color-ink-2); stroke-width: 1px;}
 .tf-r { fill: none; stroke: var(--color-ink); stroke-width: 1.25px; stroke-linecap: round;}
 .tf-r--housing { fill: var(--color-paper); stroke-width: 1.5px;}
+/* The robot (third drawing): parts filled in the paper so each part's edge reads where it passes over another */
+.tf-rp { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 1.5px; stroke-linejoin: round;}
+.tf-rp--back { fill: var(--color-paper-2); stroke: var(--color-ink-2); stroke-width: 1.1px;}
+.tf-rp--pad { fill: var(--color-paper-3);}
+.tf-rd { fill: none; stroke: var(--color-ink-2); stroke-width: 1px;}
+.tf__svg .tf-cable { fill: none; stroke: var(--color-ink-2); stroke-width: 2.4; stroke-linecap: round; vector-effect: none;}
+.tf__svg .tf-cable--core { stroke: var(--color-paper); stroke-width: 1.3;}
 .tf-r--ring, .tf-r--fine { stroke: var(--color-ink-2); stroke-width: 1px;}
 .tf-r--back { stroke: var(--color-ink-2); stroke-width: 1px;}
 .tf-r--back.tf-r--housing { fill: var(--color-paper-2);}
@@ -442,7 +449,10 @@ html:not(.film-on) .transfer .scene:not(.scene--hero) h2 { font-size: var(--text
    in the film all of them are stroked in the drawing's own units (cheaper than strokes held at a screen width). */
 .film-on .tf__svg .tf-front { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 2); }
 .film-on .tf__svg .tf-back { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 1.25); }
-.film-on .tf__svg :is(.tf-h, .tf-r) { vector-effect: none; stroke-dasharray: 1 1; stroke-width: calc(var(--u, 0.24) * 1.25);}
+.film-on .tf__svg :is(.tf-h, .tf-r) { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 1.25);}
+.film-on .tf__svg .tf-rp { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 1.5);}
+.film-on .tf__svg .tf-rp--back { stroke-width: calc(var(--u, 0.24) * 1.1);}
+.film-on .tf__svg .tf-rd { vector-effect: none; stroke-width: calc(var(--u, 0.24) * 1);}
 .film-on .tf__svg :is(.tf-h--fine, .tf-r--fine, .tf-r--ring, .tf-r--back) { stroke-width: calc(var(--u, 0.24) * 1);}
 .film-on .tf__svg .tf-r--housing { stroke-width: calc(var(--u, 0.24) * 1.5);}
 /* Heads over the drawing, the reasons over both; the lane's black is the page's own (.page::before). */
@@ -464,7 +474,9 @@ html:not(.film-on) .transfer .scene:not(.scene--hero) h2 { font-size: var(--text
 .film-on .transfer .film__index { z-index: 3;}
 @media (forced-colors: active) {
   .tf__svg * { forced-color-adjust: none;}
-  .tf-front, .tf-back, .tf-r--housing { fill: Canvas; stroke: CanvasText;}
+  .tf-front, .tf-back, .tf-r--housing, .tf-rp { fill: Canvas; stroke: CanvasText;}
+  .tf-rd, .tf-cable { stroke: CanvasText;}
+  .tf__svg .tf-cable--core { stroke: Canvas;}
   .tf-h, .tf-r, .tf-axis, .tf-dim { stroke: CanvasText;}
   .tf-arrow, .tf-dimlabel { fill: CanvasText;}
   .tf-part { fill: Canvas; stroke: CanvasText;}

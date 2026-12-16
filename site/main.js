@@ -120,14 +120,13 @@ const queueTick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 if (film && steps.length) window.arjasFilm = { progress: () => (filmOnNow() ? (({ s, step }) => s / step)(filmPos()) : null), last: N };
 
 // ---------- The Transfer: a hand drawn as a plate becomes a robot hand; the reasons cross into it ----------
-// The drawing (tools/variants/transfer/figure.mjs) carries both looks: each morphing line lists its points as the hand
-// (data-h) and as the robot (data-r), with a timing per point (data-c, 0 at the forearm, 1 at the fingertips). The change
-// travels along the arm: each point turns when the front passes it, so the forearm becomes a housing first and the
-// fingertips last. Hand details (nails, creases) are drawn out just before the front reaches them; robot details
-// (actuators, pads) are drawn in just after. The reasons live in the figure's caption: in the film they are laid over
-// the stage twice, once in the lane's colours (shown right of the seam) and once in the paper's (shown left of it), so a
-// reason crossing the seam changes colour exactly at the edge, as the lane's notes do.
-const SPREAD = 0.58; // how much of the change is the front travelling (the rest is each point's own turn)
+// The drawing (tools/variants/transfer/figure.mjs) holds two drawings on one skeleton: the hand, and the robot built from
+// separate mechanical parts. The change is a wipe that travels along the arm (data-wipe on the svg: its start, direction,
+// length and the width of its soft edge, in the drawing's millimetres): one gradient masks the hand away and the other
+// reveals the robot, so the forearm turns first and the fingertips last. The hand's measures fade as the edge passes
+// them. The reasons live in the figure's caption: in the film they are laid over the stage twice, once in the lane's
+// colours (shown right of the seam) and once in the paper's (shown left of it), so a reason crossing the seam changes
+// colour exactly at the edge, as the lane's notes do.
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const win = (p, a, b) => clamp01((p - a) / (b - a));
@@ -137,51 +136,35 @@ const win = (p, a, b) => clamp01((p - a) / (b - a));
 // stops near a scene sees it settled, not mid-change.
 const T = { cam01: [0.18, 0.6], notesIn: [0.4, 0.82], detach: [1.18, 1.4], morph: [1.2, 1.8], cam23: [2.18, 2.56], cross: [2.3, 2.82] };
 const TF = figure && (() => {
-  const parse = (s) => Float32Array.from(s.trim().split(/[\s,]+/), Number);
+  const svg = figure.querySelector('.tf__svg');
+  const [ax, ay, dx, dy, len, band] = svg.dataset.wipe.split(' ').map(Number);
   return {
-    svg: figure.querySelector('.tf__svg'),
+    svg,
     art: figure.querySelector('.tf__art'),
     cap: figure.querySelector('.tf__cap'),
-    lines: [...figure.querySelectorAll('.tf-front, .tf-back')].map((el) => ({ el, h: parse(el.dataset.h), r: parse(el.dataset.r), c: parse(el.dataset.c), m: -1 })),
-    hd: [...figure.querySelectorAll('.tf-h')].map((el) => ({ el, c: +el.dataset.c, v: -1 })),
-    rd: [...figure.querySelectorAll('.tf-r')].map((el) => ({ el, c: +el.dataset.c, v: -1, fill: el.classList.contains('tf-r--housing') })),
-    fade: [...figure.querySelectorAll('.tf-fade')].map((el) => ({ el, c: +el.dataset.c, v: -1 })),
+    wipe: { ax, ay, dx, dy, len, band, grads: [...svg.querySelectorAll('linearGradient')], e: null },
+    fade: [...figure.querySelectorAll('.tf-fade')].map((el) => ({ el, s: +el.dataset.s, v: -1 })),
     joints: new Map([...figure.querySelectorAll('.tf-joint')].map((el) => {
       const [x, y] = el.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
-      return [el.dataset.joint, { el, x, y, r: +el.dataset.r, c: +el.dataset.c }];
+      return [el.dataset.joint, { el, x, y, r: +el.dataset.r, s: +el.dataset.s }];
     })),
   };
 })();
 let L = null; // the layout: where each joint and each reason sits on the stage, in px
 
-// The morph at progress m (0 the hand, 1 the robot).
+// Where the wipe's edge is (mm along the arm) at morph progress m (0 the hand, 1 the robot); how far it has passed a
+// place s (0 not yet, 1 gone by).
+const wipeAt = (m) => m * (TF.wipe.len + TF.wipe.band) - TF.wipe.band / 2;
+const passed = (m, s) => clamp01((wipeAt(m) - s) / TF.wipe.band + 0.5);
 function morphTo(m) {
-  for (const ln of TF.lines) {
-    if (ln.m === m) continue;
-    ln.m = m;
-    const { h, r, c } = ln;
-    let d = '';
-    const dp = m <= 0 || m >= 1 ? 2 : 1; // at rest, the exact points; mid-change, shorter strings (cheaper each frame)
-    for (let i = 0, j = 0; i < c.length; i++, j += 2) {
-      const k = ease(clamp01((m - c[i] * SPREAD) / (1 - SPREAD)));
-      d += `${i ? 'L' : 'M'}${(h[j] + (r[j] - h[j]) * k).toFixed(dp)} ${(h[j + 1] + (r[j + 1] - h[j + 1]) * k).toFixed(dp)}`;
-    }
-    ln.el.setAttribute('d', `${d}Z`);
+  const w = TF.wipe, e = wipeAt(m);
+  if (e !== w.e) {
+    w.e = e;
+    const a = e - w.band / 2, b = e + w.band / 2;
+    const x1 = (w.ax + w.dx * a).toFixed(2), y1 = (w.ay + w.dy * a).toFixed(2), x2 = (w.ax + w.dx * b).toFixed(2), y2 = (w.ay + w.dy * b).toFixed(2);
+    for (const g of w.grads) { g.setAttribute('x1', x1); g.setAttribute('y1', y1); g.setAttribute('x2', x2); g.setAttribute('y2', y2); }
   }
-  // Each detail's own progress: where the front is when it reaches the detail.
-  const at = (c) => clamp01((m - c * SPREAD) / (1 - SPREAD));
-  // a finished line drops its dash pattern, so a closed shape has no seam where the dash meets itself
-  for (const x of TF.hd) { const v = clamp01(at(x.c) / 0.45); if (v !== x.v) { x.v = v; x.el.style.strokeDasharray = v <= 0 ? 'none' : ''; x.el.style.strokeDashoffset = (-v).toFixed(3); x.el.style.visibility = v >= 0.9 ? 'hidden' : ''; } } // gone before a short line shrinks to a dot
-  for (const x of TF.fade) { const v = clamp01(at(x.c) / 0.5); if (v !== x.v) { x.v = v; x.el.style.opacity = (1 - v).toFixed(3); } }
-  for (const x of TF.rd) {
-    const v = clamp01((at(x.c) - 0.5) / 0.5);
-    if (v === x.v) continue;
-    x.v = v;
-    x.el.style.strokeDashoffset = (1 - ease(v)).toFixed(3);
-    x.el.style.strokeDasharray = v >= 1 ? 'none' : '';
-    x.el.style.visibility = v <= 0 ? 'hidden' : '';
-    if (x.fill) x.el.style.fillOpacity = clamp01((v - 0.7) / 0.3).toFixed(3);
-  }
+  for (const x of TF.fade) { const v = passed(m, x.s); if (v !== x.v) { x.v = v; x.el.style.opacity = (1 - v).toFixed(3); } }
 }
 
 // The camera: where the drawing sits at film position p (scene 0 large beside the headline; scenes 1 and 2 risen under
@@ -217,7 +200,7 @@ function notesTo(p, cam) {
     const px = n.lane.x + (n.end.x - n.lane.x) * x, py = n.lane.y + (n.end.y - n.lane.y) * x;
     const j = onStage(cam, n.q);
     // the joint's edge: the plate's number, growing to the actuator's housing as the change passes it
-    const turned = ease(clamp01((m - n.c * SPREAD) / (1 - SPREAD)));
+    const turned = ease(passed(m, n.s));
     const jr = n.r0 + (n.r * cam.s + 3 - n.r0) * turned;
     const ay = py + n.lineY, ax = px - 10, shelf = ax - 16; // the leader meets the reason at its first line
     const dx = shelf - j.x, dy = ay - j.y, dl = Math.hypot(dx, dy) || 1;
@@ -268,8 +251,9 @@ function fit() {
   const B = JSON.parse(TF.svg.dataset.frame); // the hand without the forearm (mm, turned)
   const H = sb.height, bw = B.x1 - B.x0, bh = B.y1 - B.y0;
   // scene 0: as large as the room beside the seam allows; the top of the hand just under the headline's last line
-  const s0 = Math.min(5.4, (seam - 72 - left) / bw, (H - 24) / (bh * 0.9));
-  const top0 = Math.max(headOf(0) - 34, 24);
+  // (and small enough that the wrist's number, joint 1, stays on the stage under the headline)
+  const top0 = Math.max(headOf(0) - 34, 24), j1n = TF.joints.get('1');
+  const s0 = Math.min(5.4, (seam - 72 - left) / bw, (H - 24) / (bh * 0.9), (H - 14 - top0) / (j1n.y + 4 - B.y0));
   const cam0 = { s: s0, x: seam - 72 - (B.x1 - vb.x) * s0, y: top0 - (B.y0 - vb.y) * s0 };
   // scenes 1 and 2: the same size, under the tallest of their heads
   const top1 = Math.max(headOf(1), headOf(2)) + 28;
@@ -307,7 +291,7 @@ function fit() {
   };
   const laneTops = stack(cam1, 24, 20), endTops = stack(cam3, headOf(3) + 20, 16);
   const endX = seam - corridor + 52;
-  L.notes = items.map((el, i) => ({ q: Jq[i], r: Jq[i].r, c: Jq[i].c, r0: 2.75 * cam1.s + 3, lineY: sizes[i].line / 2, lane: { x: laneX, y: laneTops[i] }, end: { x: endX, y: endTops[i] } }));
+  L.notes = items.map((el, i) => ({ q: Jq[i], r: Jq[i].r, s: Jq[i].s, r0: 2.75 * cam1.s + 3, lineY: sizes[i].line / 2, lane: { x: laneX, y: laneTops[i] }, end: { x: endX, y: endTops[i] } }));
   return true;
 }
 
@@ -341,8 +325,9 @@ function dropLayers() {
 }
 // Back to the still drawing: the robot, as the markup has it.
 function stillDrawing() {
-  for (const ln of TF.lines) { ln.m = -1; let d = ''; for (let j = 0; j < ln.r.length; j += 2) d += `${j ? 'L' : 'M'}${ln.r[j].toFixed(2)} ${ln.r[j + 1].toFixed(2)}`; ln.el.setAttribute('d', `${d}Z`); }
-  for (const x of [...TF.hd, ...TF.rd, ...TF.fade]) { x.v = -1; ['stroke-dasharray', 'stroke-dashoffset', 'fill-opacity', 'visibility', 'opacity'].forEach((k) => x.el.style.removeProperty(k)); }
+  TF.wipe.e = null;
+  morphTo(1);
+  for (const x of TF.fade) { x.v = -1; x.el.style.removeProperty('opacity'); }
 }
 
 // The film switches on scrubbed: it follows the scroll from the first frame, so nothing plays by itself on load.
