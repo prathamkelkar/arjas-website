@@ -3,6 +3,8 @@
  * axes: light/grotesk-heavy/neutral · posture: committed (the black lane carries about a third of every screen and all the notes) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · hero-review: fix · 5 findings · 2 resolved (the lane note pinned to a task across the seam; the icon sheet broken by double plates, no repeat at 1440, repeats placed furthest apart at 1920) · 2 partial (the first screen inks 12% with a 2px frontier and darker pencil, still by design mostly pale; the reduced-motion still keeps the brief's final state, now with the frontier's trace and the territory) · 1 unresolved (the headline is the client's own line; alternatives in the hand-back) */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, sixty-nine small drawings at 60px must each read as a task; every glyph was drawn on one 64-unit grid in the drawing's own line weights and checked on a contact sheet at field size */
+/* Hallmark · revision (15 Dec 2026, client: "go all in on atlas") · the annotated atlas: a live plate legend in the lane names the task in view (the frontier's latest, or any glyph hovered or tapped); scene 2 opens the pinned task as Detail A with three marks that the note numbers · device modes: wide (laptops), stack (portrait phones and tablets: head, field, band), split (short landscape: head and band beside the field), still under reduced motion · cells contained (contain: strict): phone scrub at 4x CPU median 16.9ms */
+/* Hallmark · revision 2 (15 Dec 2026, client: "on a phone or tablet it won't be a hover, it'll be a click") · per-scene title blocks on portrait screens (the field runs up under each head, tiles beside and below it fade between scenes); tablets held landscape get the whole plate, the band cut from its lower left as a legend box; landscape phones get two-line heads and the index on its own row; a touch hint ("Tap any drawing to name it") until the first tap; taps away release; no tap flash or double-tap zoom wait; toolbar resizes never re-deal the field; the band holds one height; the pinned task is chosen by reach (needs an expert in scene 2, reached by scene 3) · 21 sizes clean, 50 touch checks, axe 0 */
 /* Hallmark · waive 65 · cream paper with black ink and a serif display (Newsreader roman headlines), no clay accent · the client pinned black and cream as the brand colours and chose the serif headlines by name (option C of three rendered, 12 Dec 2026) after the generated-look risk was put to them; black ink and the engineering drawings move the clay axis */
 /* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · the atlas hero above them carries the page's picture; a second large picture in the vision band would compete with the field */
 /* Hallmark · dismissed 58 · the densest laptop screen holds 93 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
@@ -396,7 +398,7 @@ section[id] { scroll-margin-top: var(--space-lg); }
 @property --g-w2 { syntax: "<number>"; inherits: true; initial-value: 1.05; }
 @property --g-w3 { syntax: "<number>"; inherits: true; initial-value: 2.8; }
 .atlas__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-.atlas__cell, .atlas-key__glyph {
+.atlas__cell, .atlas-key__glyph, .atlas-legend__glyph {
   --t: 1;
   --td: clamp(0, calc(var(--t) / 0.7), 1);
   --tf: clamp(0, calc((var(--t) - 0.4) / 0.42), 1);
@@ -497,8 +499,8 @@ html:not(.film-on) .atlas__cell:nth-of-type(n + 73) { display: none; }
 .film-on .atlas .note--pinned::before { display: none; }
 .film-on .atlas .scene h2 { font-size: min(var(--text-display-s), 7svh); line-height: 1.02; }
 .film-on .atlas__fig { align-self: stretch; min-height: 0; }
-.film-on .atlas__field { position: relative; align-self: stretch; height: 100%; min-height: 0; grid-template-columns: repeat(12, var(--cell)); grid-auto-rows: var(--cell); justify-content: end; align-content: start; }
-.film-on .atlas__cell { position: relative; z-index: 1; width: var(--cell); height: var(--cell); }
+.film-on .atlas__field { position: relative; align-self: stretch; height: 100%; min-height: 0; grid-template-columns: repeat(var(--cols, 12), var(--cell)); grid-auto-rows: var(--cell); justify-content: end; align-content: start; }
+.film-on .atlas__cell { position: relative; z-index: 1; width: var(--cell); height: var(--cell); contain: strict; }
 /* In the film the ink is a real copy of the drawing (main.js), revealed behind the frontier; the pencil is held at the
    start, its tool off the work. */
 .film-on .atlas__cell > use.g-ink { display: none; }
@@ -507,11 +509,11 @@ html:not(.film-on) .atlas__cell:nth-of-type(n + 73) { display: none; }
 .film-on .atlas__cell--big { width: calc(2 * var(--cell)); height: calc(2 * var(--cell)); }
 /* The frontier is drawn over the field as an overlay (the reach envelope on a drawing), on its own layer: it redraws
    every frame and its box spans the field, so only that layer re-rasters (measured: the cells no longer repaint with it). */
-.film-on .atlas__reach { display: block; position: absolute; z-index: 2; will-change: transform; top: 0; right: 0; width: calc(12 * var(--cell)); height: calc(var(--rows) * var(--cell)); overflow: visible; pointer-events: none; }
+.film-on .atlas__reach { display: block; position: absolute; z-index: 2; will-change: transform; top: 0; right: 0; width: calc(var(--cols, 12) * var(--cell)); height: calc(var(--rows) * var(--cell)); overflow: visible; pointer-events: none; }
 .film-on .atlas-key { padding-bottom: calc(44px + var(--space-sm) + var(--space-xl)); }
 /* The lane note's pin: a leader from a task at the top of the field, across the seam, to the note; its marker is open
    while that task is out of reach and fills when the frontier reaches it. */
-.film-on .atlas__pins { display: block; position: absolute; z-index: 3; top: 0; right: 0; width: calc(12 * var(--cell)); height: calc(var(--rows) * var(--cell)); overflow: visible; pointer-events: none; }
+.film-on .atlas__pins { display: block; position: absolute; z-index: 3; top: 0; right: 0; width: calc(var(--cols, 12) * var(--cell)); height: calc(var(--rows) * var(--cell)); overflow: visible; pointer-events: none; }
 .atlas__pin-halo { fill: none; stroke: var(--color-paper); stroke-width: 5; }
 .atlas__pin-ink { fill: none; stroke: var(--color-ink); stroke-width: 2; }
 .atlas__pin-lane { fill: none; stroke: var(--color-lane-ink); stroke-width: 2; }
@@ -536,4 +538,172 @@ html:not(.film-on) .atlas__cell:nth-of-type(n + 73) { display: none; }
 @media (max-width: 40rem) {
   .atlas__field { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   html:not(.film-on) .atlas__cell:nth-of-type(n + 37) { display: none; }
+}
+
+/* ---------- The plate legend and Detail A (film only) ----------
+   In the lane between the note and the key: the task in view as a catalogue entry (its glyph in the lane's colours, its
+   figure number, its name in the lane's voice, whether it is within a machine's reach). It follows the frontier, naming
+   each task as it is reached; hovering or tapping a task shows that one. In scene 2 it holds on the pinned task, with
+   Detail A opened above it: the loupe drawn large, three marks on it that the scene's note numbers. */
+.atlas-legend { display: none; }
+.film-on :is(.atlas__field, .atlas-key) { grid-row: 1; }
+.film-on .atlas-legend { display: block; grid-column: lane-start / lane-end; grid-row: 1; align-self: center; position: relative; z-index: 2; padding: 0 var(--space-md) 0 var(--space-xl); color: var(--color-lane-ink); pointer-events: none; }
+.atlas-legend__entry { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--space-md); align-items: center; }
+.atlas-legend__glyph { width: 56px; height: 56px; overflow: visible; }
+.atlas-legend .g-ink, .atlas-detail .g-ink { --g-s: var(--color-lane-ink); --g-s2: var(--color-lane-ink-2); --g-fw: var(--color-lane-rule); --g-fm: var(--color-lane); --g-fk: var(--color-lane-ink); }
+.atlas-legend .g-pale { --g-s: color-mix(in oklch, var(--color-lane-ink-2) 62%, var(--color-lane)); --g-s2: color-mix(in oklch, var(--color-lane-ink-2) 62%, var(--color-lane)); --g-fw: var(--color-lane); --g-fm: var(--color-lane); --g-fk: var(--color-lane); }
+.atlas-legend__text { display: grid; gap: var(--space-3xs); min-width: 0; }
+.atlas-legend__fig { margin: 0; font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--color-lane-ink-2); }
+.atlas-legend__name { margin: 0; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-xl); line-height: 1.2; text-wrap: balance; color: var(--color-lane-ink); }
+.atlas-legend__state { margin: 0; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.3; color: var(--color-lane-ink-2); }
+/* Touch: no pointer hovers over a drawing, so a tap names it, and the legend says so until the first tap (main.js). */
+.atlas-legend__hint { display: none; margin: var(--space-2xs) 0 0; font-family: var(--font-body); font-size: var(--text-xs); line-height: 1.3; color: var(--color-lane-ink-2); }
+@media (hover: none) { .film-on .atlas-legend__hint { display: block; } }
+/* A tap on a drawing is a tap: no grey flash, no wait for a double tap to zoom (pinch zoom stays), no press and hold
+   selecting the field; the tapped drawing's outline is the answer. */
+.film-on .atlas__field { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+/* Detail A sits above the entry (it never moves the entry: the legend holds still while it opens and closes). */
+.atlas-detail { position: absolute; left: var(--space-xl); bottom: calc(100% + var(--space-md)); width: min(calc(100% - var(--space-xl) - var(--space-md)), 19rem); height: auto; overflow: visible; opacity: 0; }
+.atlas-detail__glyph { --gk: 0.5; }
+.atlas-detail__lead { fill: none; stroke: var(--color-lane-ink); stroke-width: 0.6; }
+.atlas-detail__dot, .atlas-detail__badge { fill: var(--color-lane-ink); }
+.atlas-detail text { fill: var(--color-lane); font-family: var(--font-body); font-size: 6.2px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.atlas-detail__mark { opacity: 0; }
+/* Scene 2's note numbers its clauses to match the marks. */
+.atlas-n { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 0.28em; border-radius: var(--radius-pill); background: var(--color-lane-ink); color: var(--color-lane); font-family: var(--font-body); font-style: normal; font-size: 0.62em; font-weight: 600; line-height: 1; vertical-align: 0.18em; font-variant-numeric: tabular-nums; }
+.atlas-nb { white-space: nowrap; }
+/* The source of Detail A: a detail circle round the pinned task. */
+.atlas__detail-ring { fill: none; stroke: var(--color-ink); stroke-width: 1.25; stroke-dasharray: 4 3; opacity: 0; }
+/* The task in view in the legend, marked in the field. */
+.film-on .atlas__cell.is-look { outline: 1.5px solid var(--color-ink); outline-offset: 1px; }
+@media (forced-colors: active) {
+  .atlas-detail__lead, .atlas__detail-ring { stroke: CanvasText; }
+  .atlas-detail__dot, .atlas-detail__badge { fill: CanvasText; }
+  .atlas-detail text { fill: Canvas; }
+  .atlas-legend svg { forced-color-adjust: none; }
+}
+.atlas-detail__panel { display: none; }
+
+/* ---------- Phones and tablets: the film stacked (portrait) or split (landscape) ----------
+   main.js sets html[data-film] and fits the field: as many columns as keep each glyph about 62px, the pinned task at the
+   field's lower left. Stack: the head at the top, the field, then the lane as a black band (the scene's note over the
+   legend, the scene index at its foot). Split: the head and the band on the left, the field on the right. In both,
+   Detail A opens as a plate over the field, which dims behind it. */
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .film__stage { row-gap: 0; padding: var(--space-md) 0 0; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas__fig { display: contents; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-key { display: none; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .scene > .scene__main { align-self: start; padding: 0 0 var(--space-md); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .scene > .scene__lane { margin: 0; padding: var(--space-md) var(--gutter) var(--space-xs); align-self: start; background: none; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .scene__means { font-size: var(--text-lg); line-height: 1.35; max-width: 34ch; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas__field { min-height: 0; height: 100%; align-self: stretch; justify-content: center; align-content: end; }
+html:is([data-film="stack"], [data-film="split"]).film-on :is(.atlas__reach, .atlas__pins) { top: auto; bottom: 0; right: auto; left: calc((100% - var(--cols) * var(--cell)) / 2); width: calc(var(--cols) * var(--cell)); }
+html:is([data-film="stack"], [data-film="split"]).film-on :is(.atlas__pin-halo, .atlas__pin-ink, .atlas__pin-lane, .atlas__pin-mark) { display: none; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas__field { will-change: opacity; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend { position: static; align-self: end; padding: var(--space-xs) calc(3 * 44px + var(--gutter)) var(--space-md) var(--gutter); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend__entry { grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-sm); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend__glyph { width: 44px; height: 44px; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend__name { font-size: var(--text-lg); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend__state { font-size: var(--text-xs); }
+/* the band: one black field behind the note and the legend rows */
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .film__stage::after { content: ""; z-index: 0; background: var(--color-lane); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .scene > .scene__lane, html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend { position: relative; z-index: 2; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas .film__index { position: relative; inset: auto; z-index: 3; grid-row: legend-start / legend-end; grid-column: main-start / main-end; justify-self: end; align-self: end; margin: 0 calc(-1 * (var(--space-xs) + var(--space-3xs))) var(--space-xs) 0; }
+/* Detail A as a plate over the field: drawn in ink on paper (main.js places it on the grid) */
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail { position: absolute; bottom: auto; z-index: 4; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail__panel { display: block; fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 0.6; }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail .g-ink { --g-s: var(--color-ink); --g-s2: var(--color-ink-2); --g-fw: var(--color-paper-3); --g-fm: var(--color-paper); --g-fk: var(--color-ink); }
+html:is([data-film="stack"], [data-film="split"]).film-on :is(.atlas-detail__lead) { stroke: var(--color-ink); }
+html:is([data-film="stack"], [data-film="split"]).film-on :is(.atlas-detail__dot, .atlas-detail__badge) { fill: var(--color-ink); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail text { fill: var(--color-paper); }
+
+/* Stack: head, field, then the band (note over legend) */
+html[data-film="stack"].film-on .atlas .film__stage {
+  grid-template-columns: [full-start] var(--gutter) [main-start lane-start] minmax(0, 1fr) [main-end lane-end] var(--gutter) [full-end];
+  grid-template-rows: [head-start] auto [head-end field-start] minmax(0, 1fr) [field-end note-start] auto [note-end legend-start] auto [legend-end];
+}
+html[data-film="stack"].film-on .atlas .scene > .scene__main { grid-row: head-start / head-end; grid-column: main-start / main-end; }
+html[data-film="stack"].film-on .atlas .scene > .scene__lane { grid-row: note-start / note-end; grid-column: full-start / full-end; }
+/* The field runs up under the heads: each scene's title block is cut from it (main.js), so the drawings sit beside and
+   under the head of the moment, never a fixed band of paper sized for the longest one. The heads let taps through to
+   the drawings beside them; only their links take a tap. */
+html[data-film="stack"].film-on .atlas__field { grid-row: head-start / field-end; grid-column: main-start / main-end; margin-bottom: var(--space-md); }
+html[data-film="stack"].film-on .atlas .scene > .scene__main { pointer-events: none; }
+html[data-film="stack"].film-on .atlas .scene[data-pos="now"] > .scene__main :is(a, button) { pointer-events: auto; }
+html[data-film="stack"].film-on .atlas-legend { grid-row: legend-start / legend-end; grid-column: full-start / full-end; }
+html[data-film="stack"].film-on .atlas .film__stage::after { grid-row: note-start / legend-end; grid-column: full-start / full-end; }
+html[data-film="stack"].film-on .atlas .scene h1 { max-width: 14ch; font-size: min(clamp(1.9rem, 7.6vw, 3.25rem), 6svh); line-height: 1.02; }
+html[data-film="stack"].film-on .atlas .scene h2 { max-width: 16ch; font-size: min(clamp(1.75rem, 6.6vw, 2.875rem), 5.4svh); }
+
+/* Split: the head and the band on the left, the field on the right */
+html[data-film="split"].film-on .atlas .film__stage {
+  grid-template-columns: [full-start] var(--gutter) [main-start lane-start] minmax(0, 0.4fr) [main-end lane-end] var(--space-lg) [field-start] minmax(0, 0.6fr) [field-end] var(--gutter) [full-end];
+  grid-template-rows: [head-start] auto [head-end] minmax(0, 1fr) [note-start] auto [note-end legend-start] auto [legend-end];
+  padding-bottom: var(--space-md);
+}
+html[data-film="split"].film-on .atlas .scene > .scene__main { grid-row: head-start / head-end; grid-column: main-start / main-end; }
+html[data-film="split"].film-on .atlas .scene > .scene__lane { grid-row: note-start / note-end; grid-column: full-start / lane-end; padding-right: var(--space-md); }
+/* Tablets held landscape: the field is the whole plate, its title block (the head, upper left) and legend box (the band,
+   lower left) cut from it by main.js, so drawings fill the column between them. The heads let taps through. */
+html[data-film="split"].film-on .atlas__field { grid-row: head-start / legend-end; grid-column: main-start / field-end; }
+html[data-film="split"].film-on .atlas .scene > .scene__main { pointer-events: none; }
+html[data-film="split"].film-on .atlas .scene[data-pos="now"] > .scene__main :is(a, button) { pointer-events: auto; }
+html[data-film="split"].film-on .atlas-legend { grid-row: legend-start / legend-end; grid-column: full-start / lane-end; padding-right: var(--space-md); padding-bottom: calc(44px + var(--space-sm)); }
+html[data-film="split"].film-on .atlas .film__stage::after { grid-row: note-start / legend-end; grid-column: full-start / lane-end; margin-bottom: calc(-1 * var(--space-md)); }
+html[data-film="split"].film-on .atlas .film__index { margin-right: calc(var(--space-md) - var(--space-xs) - var(--space-3xs)); }
+html[data-film="split"].film-on .atlas .scene h1 { max-width: 13ch; font-size: min(clamp(1.75rem, 3.6vw, 2.75rem), 8.4svh); line-height: 1.02; }
+html[data-film="split"].film-on .atlas .scene h2 { max-width: 14ch; font-size: min(clamp(1.6rem, 3.2vw, 2.5rem), 7.4svh); }
+/* Short split windows (landscape phones): a compact band. The heads take the column's width in two balanced lines, the
+   legend its glyph and name at the band's full width, and the index a slim row at the foot (on touch, the hint beside
+   it), as on narrow phones. */
+@media (max-height: 30rem) {
+  html[data-film="split"].film-on .atlas .film__stage { padding-top: var(--space-sm); grid-template-columns: [full-start] var(--gutter) [main-start lane-start] minmax(0, 0.5fr) [main-end lane-end] var(--space-lg) [field-start] minmax(0, 0.5fr) [field-end] var(--gutter) [full-end]; grid-template-rows: [head-start] auto [head-end] minmax(0, 1fr) [note-start] auto [note-end legend-start] auto [legend-end index-start] auto [index-end]; }
+  html[data-film="split"].film-on .atlas .scene :is(h1, h2) { max-width: 22ch; text-wrap: balance; }
+  html[data-film="split"].film-on .atlas .scene h1 { font-size: min(clamp(1.5rem, 3.4vw, 2.25rem), 7.6svh); }
+  html[data-film="split"].film-on .atlas .scene h2 { font-size: min(clamp(1.4rem, 3vw, 2rem), 7svh); }
+  html[data-film="split"].film-on .atlas__field { grid-row: head-start / index-end; grid-column: field-start / field-end; }
+  html[data-film="split"].film-on .atlas .film__index { grid-row: index-start / index-end; grid-column: full-start / lane-end; margin-bottom: 0; }
+  html[data-film="split"].film-on .atlas .film__stage::after { grid-row: note-start / index-end; }
+  html[data-film="split"].film-on .atlas .scene--hero .textlink { margin-top: var(--space-xs); }
+  html[data-film="split"].film-on .atlas .scene > .scene__main { padding-bottom: var(--space-xs); }
+  html[data-film="split"].film-on .atlas .scene > .scene__lane { padding-top: var(--space-sm); }
+  html[data-film="split"].film-on .atlas .scene__means { font-size: var(--text-md); line-height: 1.3; }
+  html[data-film="split"].film-on .atlas-legend { padding-bottom: 0; }
+  html[data-film="split"].film-on :is(.atlas-legend__fig, .atlas-legend__state) { display: none; }
+  html[data-film="split"].film-on .atlas-legend__entry { grid-template-columns: 32px minmax(0, 1fr); }
+  html[data-film="split"].film-on .atlas-legend__glyph { width: 32px; height: 32px; }
+  html[data-film="split"].film-on .atlas-legend__name { font-size: var(--text-md); }
+}
+/* Narrow phones: the scene index takes its own slim row at the foot of the band, so the legend has the band's width */
+@media (max-width: 26rem) {
+  html[data-film="stack"].film-on .atlas .film__stage { grid-template-rows: [head-start] auto [head-end field-start] minmax(0, 1fr) [field-end note-start] auto [note-end legend-start] auto [legend-end index-start] auto [index-end]; }
+  html[data-film="stack"].film-on .atlas-legend { padding-right: var(--gutter); padding-bottom: 0; }
+  html[data-film="stack"].film-on .atlas .film__index { grid-row: index-start / index-end; margin-bottom: 0; }
+  html[data-film="stack"].film-on .atlas .film__stage::after { grid-row: note-start / index-end; }
+}
+/* and on touch the hint takes the free side of that row (narrow phones, landscape phones) */
+@media (hover: none) and (max-width: 26rem) {
+  html[data-film="stack"].film-on .atlas-legend__hint { position: absolute; top: 100%; left: calc(var(--gutter) + 44px + var(--space-sm)); right: calc(3 * 44px + var(--gutter)); min-height: 44px; display: flex; align-items: center; margin: 0; }
+}
+@media (hover: none) and (max-height: 30rem) {
+  html[data-film="split"].film-on .atlas-legend__hint { position: absolute; top: 100%; left: var(--gutter); right: calc(3 * 44px + var(--space-md)); min-height: 44px; display: flex; align-items: center; margin: 0; }
+}
+
+/* The still (reduced motion, no script): Detail A sits in scene 2's band, its marks drawn; in the film it lives in the
+   legend instead. */
+.atlas-detail--still { display: block; position: static; width: min(100%, 20rem); margin-top: var(--space-md); opacity: 1; }
+.atlas-detail--still .atlas-detail__mark { opacity: 1; }
+.film-on .atlas-detail--still { display: none; }
+/* One column, still: the field right under the headline (the picture on the first screen), then the hero's line, then
+   the later scenes as heads and their notes, the bands only as tall as their words. */
+@media (max-width: 68rem) {
+  html:not(.film-on) .atlas .scene--hero > .scene__main { order: 1; }
+  html:not(.film-on) .atlas .atlas__fig { order: 2; margin-top: var(--space-lg); }
+  html:not(.film-on) .atlas .scene--hero > .scene__lane { order: 3; margin-top: 0; }
+  html:not(.film-on) .atlas .scene[data-n="1"] > .scene__main { order: 4; }
+  html:not(.film-on) .atlas .scene[data-n="1"] > .scene__lane { order: 5; }
+  html:not(.film-on) .atlas .scene[data-n="2"] > .scene__main { order: 6; }
+  html:not(.film-on) .atlas .scene[data-n="2"] > .scene__lane { order: 7; }
+  html:not(.film-on) .atlas .scene:not(.scene--hero) > .scene__main { padding-top: var(--space-2xl); }
+  html:not(.film-on) .atlas .scene:not(.scene--hero) > .scene__lane { padding-top: var(--space-lg); margin-top: var(--space-lg); }
+  html:not(.film-on) .atlas .atlas-key { margin-bottom: 0; }
 }

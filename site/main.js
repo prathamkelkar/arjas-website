@@ -12,7 +12,19 @@ const fills = index.map((b) => b.querySelector('.film__bar i'));
 const scenes = film ? [...film.querySelectorAll('.scene')] : [];
 const N = Math.max(1, scenes.length - 1); // the last scene's number; the film runs from 0 to N
 // The film is a laptop film (client direction): motion allowed, two tracks, and room for the stage.
-const wants = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 68.0625rem) and (min-height: 40rem)');
+// Device modes (DESIGN.md, "The film"): wide on laptops (two tracks: the field beside the lane); stack on portrait phones
+// and tablets (the head above, the field, the lane as a band below); split on short landscape windows (the head and the
+// band beside the field). Reduced motion, or a window too small for any of them, gets the still.
+const motionOK = matchMedia('(prefers-reduced-motion: no-preference)');
+const remPx = () => parseFloat(getComputedStyle(root).fontSize) || 16;
+function modeNow() {
+  if (!motionOK.matches) return null;
+  const w = innerWidth, h = innerHeight, r = remPx();
+  if (w >= 68.0625 * r) return h >= 40 * r ? 'wide' : null;
+  if (w > h) return w >= 34 * r && h >= 21 * r ? 'split' : null; // below 21rem tall the band and the head cannot share a column
+  return w >= 20 * r && h >= 30 * r ? 'stack' : null;
+}
+const modeOf = () => root.dataset.film || 'wide';
 
 const filmOnNow = () => root.classList.contains('film-on');
 const sceneOf = (n) => film.querySelector(`.scene[data-n="${n}"]`);
@@ -110,6 +122,8 @@ function scrubTo(p) {
   const t = (q / N) * D;
   if (t !== lastT) { lastT = t; for (const a of scrub) a.currentTime = t; }
   atlasRender(q);
+  cartRender(q);
+  legendUpdate(q);
 }
 
 // ---------- The atlas ----------
@@ -132,7 +146,8 @@ const clip = reach && reach.querySelector('.atlas__clip-path');
 const pins = field && field.querySelector('.atlas__pins');
 const mark = pins && pins.querySelector('.atlas__pin-mark');
 const stillPin = field && field.querySelector('.atlas__cell[data-pin]');
-const COLS = 12, MIN_CELL = 52, MAX_ROWS = 14, CART_GAP = 36;
+let COLS = 12, PIN = [0, 11]; // the field's columns and the pinned task's cell (set per mode by atlasLayout)
+const MIN_CELL = 52, MAX_ROWS = 14, CART_GAP = 36;
 // Of the field within reach at each scene. The frontier never takes in the whole field: the furthest tasks (inspection,
 // repair and craft) stay pale at the end, so the last frame reads as reach still advancing, never as a meter filled.
 const SHARE = [0.12, 0.5, 0.86];
@@ -143,9 +158,9 @@ let pinFrame = 0; // the pins' next frame (alignPins, at the end of this file)
 
 // Double plates: spread over the field by a fixed hash, never touching each other, the title block, the pinned task at
 // the top right or the frontier's origin; enough of them that the tasks rarely repeat, and at least four.
-function plates(rows, cc, cr, free) {
+function plates(rows, inCart, free) {
   const want = Math.max(4, Math.ceil((free - order.length) / 3));
-  const taken = (r, c) => (r < cr && c < cc) || (r === 0 && c === COLS - 1) || (r >= rows - 2 && c >= COLS - 2);
+  const taken = (r, c) => inCart(r, c) || (r === PIN[0] && c === PIN[1]) || (r >= rows - 2 && c >= COLS - 2);
   const cand = [];
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < COLS - 1; c++) cand.push([r, c, ((r * 2654435761) ^ (c * 40503 + 977)) >>> 0 & 1023]);
   cand.sort((x, y) => x[2] - y[2]);
@@ -199,46 +214,180 @@ function inkOf(tl, id, cell, gw, gh) {
   tl.pale = svg.querySelector('use.g-pale');
 }
 
+// A scene head's extent from the grid's top left corner: its layout boxes (wide), or its text itself (stack), measured
+// against the head's own box so the scrub's transforms cancel out.
+function headBox(sc, gridLeft, gridTop, tight) {
+  const m = sc.querySelector(':scope > .scene__main');
+  const mr = tight ? m.getBoundingClientRect() : null;
+  let w = 0, h = 0;
+  for (const el of m.children) {
+    let right, bottom;
+    if (tight) {
+      const rg = document.createRange();
+      rg.selectNodeContents(el);
+      const q = rg.getBoundingClientRect();
+      if (!q.width || !q.height) continue;
+      right = m.offsetLeft + q.right - mr.left; bottom = m.offsetTop + q.bottom - mr.top;
+    } else { right = m.offsetLeft + el.offsetLeft + el.offsetWidth; bottom = m.offsetTop + el.offsetTop + el.offsetHeight; }
+    w = Math.max(w, right - gridLeft); h = Math.max(h, bottom - gridTop);
+  }
+  return [w, h];
+}
+
+// The title blocks in play at p: a scene's block holds from its rest until its tiles have faded back in (halfway through
+// the step out), and the next one from the moment its tiles start to fade out, so the tiles and the frontier agree.
+let lastP = 0;
+function cartRender(p) {
+  lastP = p;
+  if (!A) return;
+  const k = Math.min(N - 1, Math.floor(p)), f = p >= N ? 1 : p - k, cov = (c, j) => c.cov[Math.min(N, Math.max(0, j))];
+  for (const c of A.cond) {
+    const a = cov(c, k), b = cov(c, k + 1);
+    // a head leaves over 6 to 28% of its step and the next arrives over 32 to 60%: tiles give way before a head
+    // arrives and come back once it has gone, so a head never sits on a drawing
+    const o = a === b ? (a ? 0 : 1) : a ? smooth((f - 0.28) / 0.22) : 1 - smooth((f - 0.1) / 0.22);
+    const v = Math.round(o * 50) / 50;
+    if (v === c.o) continue;
+    c.o = v;
+    c.el.style.opacity = v === 1 ? '' : String(v);
+    c.el.style.visibility = v === 0 ? 'hidden' : '';
+  }
+  const inPlay = [];
+  if (f < 0.5) inPlay.push(k);
+  if (f > 0.1) inPlay.push(Math.min(N, k + 1));
+  const blocks = inPlay.map((j) => A.carts[j]);
+  const ck = blocks.map((b) => b.join(',')).join(' ');
+  if (ck === A.clipKey) return;
+  A.clipKey = ck;
+  // the union of the blocks, each anchored at the top left: a staircase, cut from the frontier's layer
+  const f1 = (n) => n.toFixed(1);
+  let d = '', hMax = 0;
+  for (const [cc, cr] of blocks.filter(([cc, cr]) => cc > 0 && cr > 0).sort((x, y) => y[0] - x[0] || y[1] - x[1])) {
+    if (cr <= hMax) continue;
+    d += `H${f1(cc * A.cell)}V${f1(cr * A.cell)}`;
+    hMax = cr;
+  }
+  const [bc, br] = A.band;
+  const bandHole = bc && br ? ` M0 ${f1(A.gh - br * A.cell)}H${f1(bc * A.cell)}V${f1(A.gh)}H0Z` : '';
+  clip.setAttribute('d', `M0 0H${f1(A.gw)}V${f1(A.gh)}H0Z${d ? ` M0 0${d}H0Z` : ''}${bandHole}`);
+}
+
+// The legend's name line holds the longest task name's height, so the band never changes height as the names change
+// (stack and split: the band shares the stage with the field, which would shrink or grow under it mid-scroll).
+let longest = null;
+function legendFit() {
+  if (!LG) return;
+  LG.name.style.removeProperty('min-height');
+  if (modeOf() === 'wide' || !filmOnNow()) return;
+  longest = longest || [...document.querySelectorAll('symbol[data-name]')].map((x) => x.dataset.name).sort((p, q) => q.length - p.length).slice(0, 4);
+  const cur = LG.name.textContent;
+  let h = 0;
+  for (const nm of longest) { LG.name.textContent = nm; h = Math.max(h, LG.name.offsetHeight); }
+  LG.name.textContent = cur;
+  LG.name.style.minHeight = `${h}px`;
+}
+
 function atlasLayout() {
   if (!field) return false;
+  legendFit();
   const W = field.clientWidth, H = field.clientHeight;
   if (!W || !H) return false;
+  // Wide: 12 columns beside the headline's title block. Stack and split: as many columns as keep the glyphs legible
+  // (about 62px a cell), the head outside the field, the pinned task at the field's lower left (nearest the band).
+  const mode = modeOf(), wide = mode === 'wide';
+  COLS = wide ? 12 : Math.max(5, Math.min(mode === 'split' ? 15 : 11, Math.round(W / (mode === 'split' ? 66 : 62))));
   const c0 = W / COLS;
-  const rows = Math.min(MAX_ROWS, Math.max(6, Math.round(H / c0)));
+  const rows = wide ? Math.min(MAX_ROWS, Math.max(6, Math.round(H / c0))) : Math.min(12, Math.round(H / c0));
+  if (rows < 3) return false;
   const cell = Math.min(c0, H / rows);
-  if (cell < MIN_CELL) return false;
+  if (cell < (wide ? MIN_CELL : 40)) return false;
   const gw = COLS * cell, gh = rows * cell;
-  // The cartouche holds the largest scene head, measured to its text (layout boxes only, so the scrub's transforms never
-  // enter the sum), with a clear margin before the first task.
-  const gridLeft = field.offsetLeft + W - gw, gridTop = field.offsetTop;
-  let needW = 0, needH = 0;
-  scenes.forEach((sc) => {
-    const m = sc.querySelector(':scope > .scene__main');
-    [...m.children].forEach((el) => { needW = Math.max(needW, m.offsetLeft + el.offsetLeft + el.offsetWidth - gridLeft); needH = Math.max(needH, m.offsetTop + el.offsetTop + el.offsetHeight - gridTop); });
-  });
-  const cc = Math.min(COLS - 3, Math.ceil((needW + CART_GAP) / cell)), cr = Math.min(rows - 2, Math.ceil((needH + CART_GAP) / cell));
+  // The grid's top left corner (wide: the field's top right, beside the lane; stack and split: centred, on the band).
+  const gridLeft = field.offsetLeft + (wide ? W - gw : (W - gw) / 2), gridTop = field.offsetTop + (wide ? 0 : H - gh);
+  const heads = scenes.map((sc) => headBox(sc, gridLeft, gridTop, !wide));
+  // The band's block. On tablets held landscape the field runs the stage's full width and the dark band sits in its lower
+  // left corner, cut from the plate like an atlas's legend box (the head's title block is cut from the upper left), so
+  // the drawings fill the column between the two instead of a stretch of bare paper. Everywhere else the band lies
+  // outside the grid (beside it, below it) and the block is empty.
+  let band = [0, 0];
+  if (!wide && legendEl) {
+    const ln = scenes[0].querySelector(':scope > .scene__lane');
+    const bw = legendEl.offsetLeft + legendEl.offsetWidth - gridLeft, bh = gridTop + gh - ln.offsetTop;
+    if (bw > 0 && bh > 0 && legendEl.offsetLeft <= gridLeft) band = [Math.min(COLS - 3, Math.ceil((bw + 8) / cell)), Math.min(rows - 1, Math.ceil((bh + 8) / cell))];
+  }
+  // Same inputs, same layout: the browser's toolbars coming and going on a phone resize the window but not the stage
+  // (it is sized in svh), so nothing is re-dealt mid-scroll and a tapped task stays named.
+  const key = [mode, W, H, ...band, ...heads.flat().map(Math.round)].join(' ');
+  if (A && A.key === key) return true;
+  // The title block. Wide: one cartouche holds the largest scene head (layout boxes only, so the scrub's transforms never
+  // enter the sum), with a clear margin before the first task. Stack: the field runs up under the heads, and each scene
+  // has its own title block, measured to its text, so a short head never leaves a band of empty paper under it; the
+  // tiles between one scene's block and the next fade out before that head arrives and back in once it has gone.
+  let carts;
+  if (wide) {
+    const cc = Math.min(COLS - 3, Math.ceil((Math.max(0, ...heads.map((h) => h[0])) + CART_GAP) / cell));
+    const cr = Math.min(rows - 2, Math.ceil((Math.max(0, ...heads.map((h) => h[1])) + CART_GAP) / cell));
+    carts = heads.map(() => [cc, cr]);
+  } else {
+    const gap = Math.max(20, 0.35 * cell);
+    carts = heads.map(([w, h]) => (w > 0 && h > 0 ? [Math.min(COLS - 1, Math.ceil((w + gap) / cell)), Math.min(rows - 2, Math.ceil((h + gap) / cell))] : [0, 0]));
+  }
+  const inBand = (r, c) => r >= rows - band[1] && c < band[0];
+  const inCart = (j, r, c) => (r < carts[j][1] && c < carts[j][0]) || inBand(r, c);
+  const anyCart = (r, c) => carts.some((_, j) => inCart(j, r, c));
+  const allCart = (r, c) => carts.every((_, j) => inCart(j, r, c));
+  // The pinned task. Wide: the top right, where the lane note's leader starts. Stack and split: chosen once the tiles and
+  // the frontier's radii are known (below), so nothing is held for it here.
+  PIN = wide ? [0, COLS - 1] : [-1, -1];
   field.style.setProperty('--cell', `${cell.toFixed(3)}px`);
+  field.style.setProperty('--cols', String(COLS));
   field.style.setProperty('--rows', String(rows));
-  field.style.setProperty('--cc', String(cc));
-  field.style.setProperty('--cr', String(cr));
-  // The tiles: the plates first, then every free cell, each placed by hand on the grid.
-  const big = plates(rows, cc, cr, COLS * rows - cc * cr);
+  field.style.setProperty('--cc', String(Math.max(...carts.map((k) => k[0]))));
+  field.style.setProperty('--cr', String(Math.max(...carts.map((k) => k[1]))));
+  // The tiles: the plates first (never in a title block), then every cell some scene leaves free, placed by hand.
+  let free = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) if (!allCart(r, c)) free++;
+  const big = plates(rows, anyCart, free);
   const used = new Set();
   big.forEach(([r, c]) => [[r, c], [r + 1, c], [r, c + 1], [r + 1, c + 1]].forEach(([y, x]) => used.add(y * COLS + x)));
-  const tiles = big.map(([r, c]) => ({ r, c, s: 2 }));
-  for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) if (!(r < cr && c < cc) && !used.has(r * COLS + c)) tiles.push({ r, c, s: 1 });
+  const tiles = big.map(([r, c]) => ({ r, c, s: 2, cov: null }));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) {
+    if (allCart(r, c) || used.has(r * COLS + c)) continue;
+    tiles.push({ r, c, s: 1, cov: anyCart(r, c) ? carts.map((_, j) => inCart(j, r, c)) : null });
+  }
   const live = tiles.slice(0, cells.length).map((tl, i) => {
     const el = cells[i], x = (tl.c + tl.s / 2) * cell, y = (tl.r + tl.s / 2) * cell;
     el.style.gridArea = `${tl.r + 1} / ${tl.c + 1} / span ${tl.s} / span ${tl.s}`;
     el.classList.toggle('atlas__cell--big', tl.s === 2);
-    el.toggleAttribute('data-pin', tl.r === 0 && tl.c === COLS - 1);
-    return { el, x, y, s: tl.s, r: tl.r, c: tl.c, d: Math.hypot(gw - x, gh - y), t: -1 };
+    el.toggleAttribute('data-pin', tl.r === PIN[0] && tl.c === PIN[1]);
+    el.style.removeProperty('opacity');
+    el.style.removeProperty('visibility');
+    return { el, x, y, s: tl.s, r: tl.r, c: tl.c, d: Math.hypot(gw - x, gh - y), t: -1, cov: tl.cov, o: 1 };
   });
   cells.forEach((el, i) => el.toggleAttribute('hidden', i >= live.length));
   // Deal the tasks by distance from the origin, each once (a plate takes the next task drawn richly enough for its size).
   // Where the field holds more tiles than tasks, each extra tile takes the task (never one of the first ring) whose
   // nearest copy is furthest from it, so a repeat never sits near its twin and no run of tiles reads as a pattern.
   const byD = live.slice().sort((p, q) => p.d - q.d);
+  // The frontier: each scene's radius takes in its share of the field; the band is how far a tile's ink is spread.
+  const B = 1.05 * cell;
+  const reachOf = (tl) => tl.d + (tl.s * B) / 2;
+  const radius = (share) => reachOf(byD[Math.min(byD.length - 1, Math.max(0, Math.round(share * byD.length) - 1))]);
+  const R = SHARE.slice(0, N + 1).map(radius);
+  // Stack and split: the pinned task is a single tile the frontier has not reached in scene 2 (whose Detail A magnifies it
+  // as work that needs an expert) and has taken in by scene 3 (a tile is reached once the radius passes its centre), the
+  // highest such tile, nearest the right edge, so its ring clears the plate opened over the field's middle; never one a
+  // scene's head covers.
+  if (!wide) {
+    const ok = (tl) => tl.s === 1 && !tl.cov;
+    const r2 = R[Math.min(1, R.length - 1)], r3 = R.length > 2 ? R[2] : Infinity, m = 0.12 * cell;
+    const top = (p, q) => p.r - q.r || q.c - p.c;
+    const pick = live.filter((tl) => ok(tl) && tl.d > r2 + m && tl.d < r3 - m).sort(top)[0]
+      || live.filter((tl) => ok(tl) && tl.d > r2 + m).sort((p, q) => p.d - q.d)[0]
+      || byD.filter(ok).pop();
+    PIN = pick ? [pick.r, pick.c] : [rows - 1, 0];
+    live.forEach((tl) => tl.el.toggleAttribute('data-pin', tl === pick));
+  }
   const left = order.filter((g) => g !== pinnedTask);
   const placed = new Map();
   const spare = order.slice(firstRing);
@@ -263,14 +412,9 @@ function atlasLayout() {
     }
     inkOf(tl, id, cell, gw, gh);
   });
-  // The frontier: each scene's radius takes in its share of the field; the band is how far a tile's ink is spread.
-  const B = 1.05 * cell;
-  const reachOf = (tl) => tl.d + (tl.s * B) / 2;
-  const radius = (share) => reachOf(byD[Math.min(byD.length - 1, Math.max(0, Math.round(share * byD.length) - 1))]);
-  const R = SHARE.slice(0, N + 1).map(radius);
   const f1 = (n) => n.toFixed(1);
   reach.setAttribute('viewBox', `0 0 ${f1(gw)} ${f1(gh)}`);
-  clip.setAttribute('d', `M0 0H${f1(gw)}V${f1(gh)}H0Z M0 0H${f1(cc * cell)}V${f1(cr * cell)}H0Z`);
+  // The frontier is drawn under no title block (its clip is set per frame from the blocks in play, in cartRender).
   // The lane notes' pin: a marker on the top right task, its leader across the seam; each note sits level with it.
   const pinned = live.find((tl) => tl.el.hasAttribute('data-pin'));
   const py = cell / 2, px = gw - cell * 0.3, lane = parseFloat(getComputedStyle(scenes[0].querySelector('.scene__lane')).paddingLeft) || 40;
@@ -278,24 +422,45 @@ function atlasLayout() {
   pins.querySelector('.atlas__pin-halo').setAttribute('d', `M${f1(px)} ${f1(py)}H${f1(gw)}`);
   pins.querySelector('.atlas__pin-ink').setAttribute('d', `M${f1(px)} ${f1(py)}H${f1(gw)}`);
   pins.querySelector('.atlas__pin-lane').setAttribute('d', `M${f1(gw)} ${f1(py)}H${f1(gw + lane - 12)}`);
+  const ring = pins.querySelector('.atlas__detail-ring');
+  if (ring) { ring.setAttribute('cx', f1((PIN[1] + 0.5) * cell)); ring.setAttribute('cy', f1((PIN[0] + 0.5) * cell)); ring.setAttribute('r', f1(cell * 0.72)); }
   mark.setAttribute('x', f1(px - 3.5));
   mark.setAttribute('y', f1(py - 3.5));
   scenes.forEach((sc) => {
     const ln = sc.querySelector(':scope > .scene__lane'), note = ln && ln.querySelector('.note');
     if (!note) return;
+    if (!wide) { ln.style.removeProperty('--pin-dy'); return; }
     ln.style.setProperty('--pin-dy', '0px');
     const lh = parseFloat(getComputedStyle(note).lineHeight) || 28;
     ln.style.setProperty('--pin-dy', `${f1(Math.max(0, gridTop + py - lh / 2 - (ln.offsetTop + note.offsetTop)))}px`);
   });
-  A = { live, R, B, gw, gh, pinned };
+  A = { live, R, B, gw, gh, cell, pinned, nearest: byD[0], key, carts, band, cond: live.filter((tl) => tl.cov), clipKey: '' };
+  cartRender(lastP);
+  if (LG) {
+    LG.id = null; LG.k = -1; lookAt(null);
+    // Stack and split: Detail A opens as a plate over the field (the field dims behind it), centred on the grid.
+    if (!wide) {
+      // placed from the legend, its positioned container (it sits in the band, below or beside the field)
+      const lb = legendEl.getBoundingClientRect(), fb = field.getBoundingClientRect();
+      // centred on the field below scene 2's title block, so the plate never meets its head
+      // (and right of the band's block where the band sits in the field)
+      const x0 = band[0] * cell, y0 = (carts[1] && carts[1][0] > band[0] ? carts[1][1] : 0) * cell, fw = gw - x0, fh = gh - y0;
+      const gx = fb.left + (fb.width - gw) / 2 + x0, gy = fb.bottom - fh, w = Math.min(fw * 0.88, 560, ((fh * 0.92) * 112) / 70), h = (w * 70) / 112;
+      Object.assign(LG.detail.style, { left: `${(gx - lb.left + (fw - w) / 2).toFixed(1)}px`, top: `${(gy - lb.top + (fh - h) / 2).toFixed(1)}px`, width: `${w.toFixed(1)}px` });
+    } else ['left', 'top', 'width'].forEach((k) => LG.detail.style.removeProperty(k));
+  }
   lastR = -1;
   return true;
 }
 function atlasClear() {
   A = null;
   if (!field) return;
-  ['--cell', '--rows', '--cc', '--cr'].forEach((p) => field.style.removeProperty(p));
+  ['--cell', '--rows', '--cc', '--cr', '--cols', 'opacity'].forEach((p) => field.style.removeProperty(p));
+  if (LG) ['left', 'top', 'width', 'opacity'].forEach((k) => LG.detail.style.removeProperty(k));
+  if (LG) LG.name.style.removeProperty('min-height');
   cells.forEach((el) => {
+    el.style.removeProperty('opacity');
+    el.style.removeProperty('visibility');
     el.removeAttribute('hidden');
     if (el._ink) { el._ink.remove(); el._ink = null; el._inkId = null; }
     el.querySelector('use.g-pale')?.style.removeProperty('opacity');
@@ -346,6 +511,92 @@ function atlasRender(p) {
   }
 }
 
+// ---------- The plate legend and Detail A ----------
+// The legend names the task in view: by default the one the frontier has just reached (the furthest inked tile); a task
+// the visitor points at or taps instead; in scene 2, the pinned task, opened above it as Detail A with its three marks
+// arriving one by one (they match the numbered clauses of the scene's note).
+const legendEl = figure && figure.querySelector('.atlas-legend');
+const LG = legendEl && {
+  entry: legendEl.querySelector('.atlas-legend__entry'),
+  glyphSvg: legendEl.querySelector('.atlas-legend__glyph'),
+  glyph: legendEl.querySelector('.atlas-legend__glyph use'),
+  n: legendEl.querySelector('.atlas-legend__n'),
+  name: legendEl.querySelector('.atlas-legend__name'),
+  state: legendEl.querySelector('.atlas-legend__state'),
+  detail: legendEl.querySelector('.atlas-detail'),
+  marks: [...legendEl.querySelectorAll('.atlas-detail__mark')],
+  ring: pins && pins.querySelector('.atlas__detail-ring'),
+  hint: legendEl.querySelector('.atlas-legend__hint'), tapped: false,
+  id: null, reached: null, look: null, touch: false, touchP: 0, k: -1, p: 0,
+};
+function legendShow(id, reached) {
+  if (!id || (id === LG.id && reached === LG.reached)) return;
+  const sym = document.getElementById(`g-${id}`);
+  if (!sym) return;
+  const changed = id !== LG.id;
+  LG.id = id;
+  LG.reached = reached;
+  LG.glyph.setAttribute('href', `#g-${id}`);
+  LG.glyph.setAttribute('class', reached ? 'g-ink' : 'g-pale');
+  LG.glyphSvg.style.setProperty('--t', reached ? '1' : '0');
+  LG.n.textContent = sym.dataset.fig;
+  LG.name.textContent = sym.dataset.name;
+  LG.state.textContent = reached ? 'Within a machine\u2019s reach' : 'Needs an expert';
+  if (changed && LG.entry.animate) LG.entry.animate([{ opacity: 0.2, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+}
+function legendUpdate(p) {
+  if (!LG || !A) return;
+  LG.p = p;
+  // Detail A opens on the way into scene 2 and closes on the way out
+  const k = smooth((p - 0.5) / 0.32) * (1 - smooth((p - 1.32) / 0.26));
+  if (Math.abs(k - LG.k) > 0.003) {
+    LG.k = k;
+    LG.detail.style.opacity = k.toFixed(3);
+    LG.marks.forEach((m, i) => { m.style.opacity = clamp01((k - 0.35 - i * 0.18) / 0.22).toFixed(3); });
+    if (LG.ring) LG.ring.style.opacity = k.toFixed(3);
+    if (LG.hint && !LG.tapped) LG.hint.style.opacity = (1 - k).toFixed(3); // no tap to make while Detail A is open
+    if (modeOf() !== 'wide') field.style.opacity = (1 - 0.82 * k).toFixed(3); // the field dims behind the plate
+  }
+  if (LG.touch && Math.abs(p - LG.touchP) > 0.18) lookAt(null); // a tapped task gives way once the visitor scrolls on
+  if (k > 0.5) { if (LG.look) lookAt(null); legendShow(pinnedTask, !!(A.pinned && A.pinned.t >= 0.5)); return; }
+  if (LG.look) { legendShow(LG.look.el.dataset.g, LG.look.t >= 0.5); return; }
+  let at = null;
+  for (const c of A.live) if (c.t >= 0.5 && (!at || c.d > at.d)) at = c;
+  at = at || A.nearest;
+  if (at) legendShow(at.el.dataset.g, at.t >= 0.5);
+}
+function lookAt(el, touch = false) {
+  if (!LG) return;
+  const c = el && A ? A.live.find((x) => x.el === el) : null;
+  if (LG.look) LG.look.el.classList.remove('is-look');
+  LG.look = c;
+  LG.touch = !!c && touch;
+  LG.touchP = LG.p;
+  if (c && LG.k <= 0.5) c.el.classList.add('is-look');
+  if (A) legendUpdate(LG.p);
+}
+if (field && LG) {
+  field.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && filmOnNow()) lookAt(e.target.closest('.atlas__cell')); });
+  field.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') lookAt(null); });
+  // On touch there is no hover: a tap shows a task (a second tap on it, a tap anywhere else, or scrolling on lets the
+  // legend follow the frontier again). A swipe is a scroll, never a tap: the browser cancels its pointer instead.
+  field.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse' || !filmOnNow()) return;
+    const el = e.target.closest('.atlas__cell');
+    lookAt(el && (!LG.look || LG.look.el !== el) ? el : null, true);
+    // the first tap that names a drawing has learnt the gesture: the hint gives way
+    if (LG.look && !LG.tapped && LG.hint) {
+      LG.tapped = true;
+      const from = getComputedStyle(LG.hint).opacity;
+      LG.hint.style.opacity = '0';
+      if (LG.hint.animate) LG.hint.animate([{ opacity: from }, { opacity: 0 }], { duration: 200, easing: 'ease-out' });
+    }
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse' && LG.touch && !(e.target.closest && e.target.closest('.atlas__field'))) lookAt(null);
+  });
+}
+
 let raf = 0;
 function tick() {
   raf = 0;
@@ -394,13 +645,16 @@ function dropFilm() {
 // A re-fit draws in the same frame, so the ink never blinks out between the layout and the next scroll frame.
 const refit = () => { if (atlasLayout()) { lastT = -1; tick(); } else dropFilm(); };
 const sync = () => {
-  if (!wants.matches) { dropFilm(); return; }
-  if (filmOnNow()) { refit(); return; }
+  const mode = modeNow();
+  if (!mode) { if (filmOnNow()) dropFilm(); delete root.dataset.film; return; }
+  if (filmOnNow() && root.dataset.film === mode) { refit(); return; }
+  if (filmOnNow()) filmOff();
+  root.dataset.film = mode;
   filmOn();
 };
 if (film && stage && figure && steps.length) {
   sync();
-  wants.addEventListener('change', sync);
+  motionOK.addEventListener('change', sync);
   let t = 0;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(sync, 150); }, { passive: true });
   window.addEventListener('scroll', queueTick, { passive: true });
