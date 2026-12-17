@@ -5,6 +5,8 @@
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: E, sixty-nine small drawings at 60px must each read as a task; every glyph was drawn on one 64-unit grid in the drawing's own line weights and checked on a contact sheet at field size */
 /* Hallmark · revision (15 Dec 2026, client: "go all in on atlas") · the annotated atlas: a live plate legend in the lane names the task in view (the frontier's latest, or any glyph hovered or tapped); scene 2 opens the pinned task as Detail A with three marks that the note numbers · device modes: wide (laptops), stack (portrait phones and tablets: head, field, band), split (short landscape: head and band beside the field), still under reduced motion · cells contained (contain: strict): phone scrub at 4x CPU median 16.9ms */
 /* Hallmark · revision 2 (15 Dec 2026, client: "on a phone or tablet it won't be a hover, it'll be a click") · per-scene title blocks on portrait screens (the field runs up under each head, tiles beside and below it fade between scenes); tablets held landscape get the whole plate, the band cut from its lower left as a legend box; landscape phones get two-line heads and the index on its own row; a touch hint ("Tap any drawing to name it") until the first tap; taps away release; no tap flash or double-tap zoom wait; toolbar resizes never re-deal the field; the band holds one height; the pinned task is chosen by reach (needs an expert in scene 2, reached by scene 3) · 21 sizes clean, 50 touch checks, axe 0 */
+/* Hallmark · revision 3 (16 Dec 2026, client: "make this type of a thing for all the glyphs that I hover over") · the look plate: any task pointed at (laptops, in the lane) or tapped or clicked (phones and tablets, over a veiled field) opens large with its legend; within reach it runs on a loop (pencil, ink, tool onto the work, result, fade), out of reach it is inked and still, set up but not done · one CSS animation of the registered --t, 60fps at 4x CPU */
+/* Hallmark · revision 4 (17 Dec 2026, client: "put some vision type thing there") · heads: "An expert's judgement in every robot." (the destination), "Know-how that never retires." (what is kept), "The frontier moves one expert at a time." (how it moves); the earlier heads described the picture */
 /* Hallmark · waive 65 · cream paper with black ink and a serif display (Newsreader roman headlines), no clay accent · the client pinned black and cream as the brand colours and chose the serif headlines by name (option C of three rendered, 12 Dec 2026) after the generated-look risk was put to them; black ink and the engineering drawings move the clay axis */
 /* Hallmark · waive 77 · the vision section is the page's manifesto line set at the section size beside its lane note, and the process section is a five-station diagram across the track (numbered axis, glyphs, captions) that the detector reads as text · the atlas hero above them carries the page's picture; a second large picture in the vision band would compete with the field */
 /* Hallmark · dismissed 58 · the densest laptop screen holds 93 words: the vision head and lead with the five-stage captions, each eight words or fewer, under the 95-word ceiling */
@@ -398,7 +400,7 @@ section[id] { scroll-margin-top: var(--space-lg); }
 @property --g-w2 { syntax: "<number>"; inherits: true; initial-value: 1.05; }
 @property --g-w3 { syntax: "<number>"; inherits: true; initial-value: 2.8; }
 .atlas__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-.atlas__cell, .atlas-key__glyph, .atlas-legend__glyph {
+.atlas__cell, .atlas-key__glyph, .atlas-legend__glyph, .atlas-detail__run {
   --t: 1;
   --td: clamp(0, calc(var(--t) / 0.7), 1);
   --tf: clamp(0, calc((var(--t) - 0.4) / 0.42), 1);
@@ -552,13 +554,17 @@ html:not(.film-on) .atlas__cell:nth-of-type(n + 73) { display: none; }
 .atlas-legend__glyph { width: 56px; height: 56px; overflow: visible; }
 .atlas-legend .g-ink, .atlas-detail .g-ink { --g-s: var(--color-lane-ink); --g-s2: var(--color-lane-ink-2); --g-fw: var(--color-lane-rule); --g-fm: var(--color-lane); --g-fk: var(--color-lane-ink); }
 .atlas-legend .g-pale { --g-s: color-mix(in oklch, var(--color-lane-ink-2) 62%, var(--color-lane)); --g-s2: color-mix(in oklch, var(--color-lane-ink-2) 62%, var(--color-lane)); --g-fw: var(--color-lane); --g-fm: var(--color-lane); --g-fk: var(--color-lane); }
-.atlas-legend__text { display: grid; gap: var(--space-3xs); min-width: 0; }
+.atlas-legend__text { display: grid; gap: var(--space-3xs); align-content: start; min-width: 0; }
 .atlas-legend__fig { margin: 0; font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--color-lane-ink-2); }
 .atlas-legend__name { margin: 0; font-family: var(--font-outlier); font-style: italic; font-size: var(--text-xl); line-height: 1.2; text-wrap: balance; color: var(--color-lane-ink); }
 .atlas-legend__state { margin: 0; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.3; color: var(--color-lane-ink-2); }
 /* Touch: no pointer hovers over a drawing, so a tap names it, and the legend says so until the first tap (main.js). */
 .atlas-legend__hint { display: none; margin: var(--space-2xs) 0 0; font-family: var(--font-body); font-size: var(--text-xs); line-height: 1.3; color: var(--color-lane-ink-2); }
+/* shown on touch screens (every layout) and on phone and tablet layouts under a mouse, where a click opens the plate */
 @media (hover: none) { .film-on .atlas-legend__hint { display: block; } }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend__hint { display: block; }
+.atlas-legend__click { display: none; }
+@media (hover: hover) { .atlas-legend__tap { display: none; } .atlas-legend__click { display: inline; } }
 /* A tap on a drawing is a tap: no grey flash, no wait for a double tap to zoom (pinch zoom stays), no press and hold
    selecting the field; the tapped drawing's outline is the answer. */
 .film-on .atlas__field { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
@@ -569,6 +575,38 @@ html:not(.film-on) .atlas__cell:nth-of-type(n + 73) { display: none; }
 .atlas-detail__dot, .atlas-detail__badge { fill: var(--color-lane-ink); }
 .atlas-detail text { fill: var(--color-lane); font-family: var(--font-body); font-size: 6.2px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
 .atlas-detail__mark { opacity: 0; }
+/* The look plate: any task up close, opened by pointing at it (laptops) or tapping it (touch). A task within reach is
+   shown at work, on a loop, like a short film of the drawing: its pencil layout, the ink drawn on at a pen's pace, the
+   fills, the tool onto the work, the result, a hold, then the ink fades back to the pencil and it runs again. A task out
+   of reach is shown as large, inked and still, set up but not done: the tool held beside the work, no result (it needs
+   an expert). One number (--t) runs the whole drawing, so the loop is one CSS animation on the plate's group, with no
+   script per frame. */
+.atlas-detail--look { transform: translateY(4px); transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.atlas-legend.is-looking .atlas-detail--look { opacity: 1; transform: none; transition-duration: var(--dur-short); }
+.atlas-legend.is-looking .atlas-detail:not(.atlas-detail--look) { opacity: 0 !important; }
+.atlas-detail__pencil { --t: 0; --td: 0; --tf: 0; --ta0: 0; --ta: 0; --tr: 0; --tp: 0; opacity: 1; }
+.atlas-detail--look:not(.is-running) .atlas-detail__run { --t: 1; --td: 1; --tf: 1; --ta0: 0; --ta: 0; --tr: 0; --tp: 1; }
+.atlas-detail--look:not(.is-running) .atlas-detail__pencil { opacity: 0; }
+.atlas-detail--look.is-running .atlas-detail__run { animation: atlas-run 3400ms linear infinite; }
+.atlas-detail--look.is-running .atlas-detail__pencil { animation: atlas-pencil 3400ms linear infinite; }
+/* --t at a constant pace (the drawing carries its own easing: the tool's ease-out, the pen's even line); the pencil
+   gives way as the ink completes, as on the field, and returns as the ink fades. */
+@keyframes atlas-run {
+  0%, 8% { --t: 0; opacity: 1; }
+  64% { --t: 1; opacity: 1; }
+  88% { --t: 1; opacity: 1; animation-timing-function: var(--ease-out); }
+  100% { --t: 1; opacity: 0; }
+}
+@keyframes atlas-pencil {
+  0%, 36% { opacity: 1; }
+  64%, 88% { opacity: 0; animation-timing-function: var(--ease-out); }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-detail--look.is-running .atlas-detail__run { animation: none; }
+  .atlas-detail--look.is-running .atlas-detail__pencil { animation: none; opacity: 0; }
+  .atlas-detail--look { transform: none; }
+}
 /* Scene 2's note numbers its clauses to match the marks. */
 .atlas-n { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 0.28em; border-radius: var(--radius-pill); background: var(--color-lane-ink); color: var(--color-lane); font-family: var(--font-body); font-style: normal; font-size: 0.62em; font-weight: 600; line-height: 1; vertical-align: 0.18em; font-variant-numeric: tabular-nums; }
 .atlas-nb { white-space: nowrap; }
@@ -615,6 +653,11 @@ html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail .g-ink {
 html:is([data-film="stack"], [data-film="split"]).film-on :is(.atlas-detail__lead) { stroke: var(--color-ink); }
 html:is([data-film="stack"], [data-film="split"]).film-on :is(.atlas-detail__dot, .atlas-detail__badge) { fill: var(--color-ink); }
 html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail text { fill: var(--color-paper); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-detail .g-pale { --g-s: color-mix(in oklch, var(--color-rule) 50%, var(--color-muted)); --g-s2: color-mix(in oklch, var(--color-rule) 50%, var(--color-muted)); --g-fw: var(--color-paper); --g-fm: var(--color-paper); --g-fk: var(--color-paper); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas-legend.is-looking .atlas-detail--look { pointer-events: auto; }
+/* the field fades behind a tapped task's plate, the task itself ringed above the veil */
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas__field::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--color-paper); opacity: 0; pointer-events: none; transition: opacity var(--dur-micro) var(--ease-out); }
+html:is([data-film="stack"], [data-film="split"]).film-on .atlas__field.is-veiled::after { opacity: 0.8; transition-duration: var(--dur-short); }
 
 /* Stack: head, field, then the band (note over legend) */
 html[data-film="stack"].film-on .atlas .film__stage {
@@ -681,10 +724,10 @@ html[data-film="split"].film-on .atlas .scene h2 { max-width: 14ch; font-size: m
   html[data-film="stack"].film-on .atlas .film__stage::after { grid-row: note-start / index-end; }
 }
 /* and on touch the hint takes the free side of that row (narrow phones, landscape phones) */
-@media (hover: none) and (max-width: 26rem) {
+@media (max-width: 26rem) {
   html[data-film="stack"].film-on .atlas-legend__hint { position: absolute; top: 100%; left: calc(var(--gutter) + 44px + var(--space-sm)); right: calc(3 * 44px + var(--gutter)); min-height: 44px; display: flex; align-items: center; margin: 0; }
 }
-@media (hover: none) and (max-height: 30rem) {
+@media (max-height: 30rem) {
   html[data-film="split"].film-on .atlas-legend__hint { position: absolute; top: 100%; left: var(--gutter); right: calc(3 * 44px + var(--space-md)); min-height: 44px; display: flex; align-items: center; margin: 0; }
 }
 

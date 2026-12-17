@@ -272,19 +272,21 @@ function cartRender(p) {
   clip.setAttribute('d', `M0 0H${f1(A.gw)}V${f1(A.gh)}H0Z${d ? ` M0 0${d}H0Z` : ''}${bandHole}`);
 }
 
-// The legend's name line holds the longest task name's height, so the band never changes height as the names change
-// (stack and split: the band shares the stage with the field, which would shrink or grow under it mid-scroll).
+// The legend's text holds the height it takes with the longest task names, so the band never changes height as the
+// names change (stack and split: the band shares the stage with the field, which would shrink or grow under it
+// mid-scroll); the spare room sits under the text, never between the name and its state.
 let longest = null;
 function legendFit() {
   if (!LG) return;
-  LG.name.style.removeProperty('min-height');
+  const text = LG.name.parentElement;
+  text.style.removeProperty('min-height');
   if (modeOf() === 'wide' || !filmOnNow()) return;
   longest = longest || [...document.querySelectorAll('symbol[data-name]')].map((x) => x.dataset.name).sort((p, q) => q.length - p.length).slice(0, 4);
   const cur = LG.name.textContent;
   let h = 0;
-  for (const nm of longest) { LG.name.textContent = nm; h = Math.max(h, LG.name.offsetHeight); }
+  for (const nm of longest) { LG.name.textContent = nm; h = Math.max(h, text.offsetHeight); }
   LG.name.textContent = cur;
-  LG.name.style.minHeight = `${h}px`;
+  text.style.minHeight = `${h}px`;
 }
 
 function atlasLayout() {
@@ -457,7 +459,14 @@ function atlasClear() {
   if (!field) return;
   ['--cell', '--rows', '--cc', '--cr', '--cols', 'opacity'].forEach((p) => field.style.removeProperty(p));
   if (LG) ['left', 'top', 'width', 'opacity'].forEach((k) => LG.detail.style.removeProperty(k));
-  if (LG) LG.name.style.removeProperty('min-height');
+  if (LG) {
+    LG.name.parentElement.style.removeProperty('min-height');
+    legendEl.classList.remove('is-looking');
+    LG.plate.classList.remove('is-running');
+    ['left', 'top', 'width'].forEach((k) => LG.plate.style.removeProperty(k));
+    LG.plateId = null; LG.ringLook = false;
+  }
+  field.classList.remove('is-veiled');
   cells.forEach((el) => {
     el.style.removeProperty('opacity');
     el.style.removeProperty('visibility');
@@ -513,8 +522,9 @@ function atlasRender(p) {
 
 // ---------- The plate legend and Detail A ----------
 // The legend names the task in view: by default the one the frontier has just reached (the furthest inked tile); a task
-// the visitor points at or taps instead; in scene 2, the pinned task, opened above it as Detail A with its three marks
-// arriving one by one (they match the numbered clauses of the scene's note).
+// the visitor points at or taps instead, opened up close on the look plate (at work, on a loop, while within reach); in
+// scene 2, the pinned task, opened above it as Detail A with its three marks arriving one by one (they match the
+// numbered clauses of the scene's note).
 const legendEl = figure && figure.querySelector('.atlas-legend');
 const LG = legendEl && {
   entry: legendEl.querySelector('.atlas-legend__entry'),
@@ -524,11 +534,67 @@ const LG = legendEl && {
   name: legendEl.querySelector('.atlas-legend__name'),
   state: legendEl.querySelector('.atlas-legend__state'),
   detail: legendEl.querySelector('.atlas-detail'),
+  plate: legendEl.querySelector('.atlas-detail--look'), plateId: null, plateRun: null, ringLook: false,
   marks: [...legendEl.querySelectorAll('.atlas-detail__mark')],
   ring: pins && pins.querySelector('.atlas__detail-ring'),
   hint: legendEl.querySelector('.atlas-legend__hint'), tapped: false,
   id: null, reached: null, look: null, touch: false, touchP: 0, k: -1, p: 0,
 };
+if (LG) {
+  LG.pencil = LG.plate.querySelector('.atlas-detail__pencil');
+  LG.inkUse = LG.plate.querySelector('.atlas-detail__run use');
+}
+
+// The look plate: the task pointed at (laptops: in the lane, where Detail A opens) or tapped (any screen; on phones and
+// tablets over the field, which fades behind it, the task ringed). Moving from task to task swaps it at once; its loop
+// starts again from the pencil. The loop runs only while the task is within reach and the plate is open.
+function plateSync() {
+  const c = LG.look, wide = modeOf() === 'wide';
+  const open = !!c && !!A && (LG.touch || wide);
+  legendEl.classList.toggle('is-looking', open);
+  field.classList.toggle('is-veiled', open && !wide);
+  if (!open) { LG.plateId = null; ringHome(); return; }
+  const id = c.el.dataset.g, run = c.t >= 0.5;
+  if (id !== LG.plateId) {
+    LG.plateId = id;
+    LG.pencil.setAttribute('href', `#g-${id}`);
+    LG.inkUse.setAttribute('href', `#g-${id}`);
+    LG.plate.classList.toggle('is-running', run);
+    for (const a of LG.plate.getAnimations({ subtree: true })) a.currentTime = 0;
+    if (!wide) { placeLook(c); ringAt(c); }
+  } else if (run !== LG.plateRun) {
+    LG.plate.classList.toggle('is-running', run);
+    if (run) for (const a of LG.plate.getAnimations({ subtree: true })) a.currentTime = 0;
+  }
+  LG.plateRun = run;
+}
+// Phones and tablets: the plate opens over the field, clear of the band and the head, on the side away from the task
+// (where the field is too short for that, centred over it: the legend still names it).
+function placeLook(c) {
+  const { gw, gh, cell, band, carts } = A;
+  const lb = legendEl.getBoundingClientRect(), fb = field.getBoundingClientRect();
+  const n = Number(film.dataset.scene || 0);
+  const x0 = band[0] * cell, y0 = (carts[n] && carts[n][0] > band[0] ? carts[n][1] : 0) * cell, fw = gw - x0, fh = gh - y0;
+  const half = fh >= 360;
+  const w = Math.min(fw * 0.88, 560, ((fh * (half ? 0.46 : 0.92)) * 112) / 70), h = (w * 70) / 112;
+  const cy = !half ? y0 + fh / 2 : c.y < y0 + fh / 2 ? y0 + fh * 0.74 : y0 + fh * 0.26;
+  const top = Math.min(Math.max(cy - h / 2, y0 + 6), y0 + fh - h - 6);
+  const gx = fb.left + (fb.width - gw) / 2, gy = fb.bottom - gh;
+  Object.assign(LG.plate.style, { left: `${(gx + x0 + (fw - w) / 2 - lb.left).toFixed(1)}px`, top: `${(gy + top - lb.top).toFixed(1)}px`, width: `${w.toFixed(1)}px` });
+}
+function ringAt(c) {
+  if (!LG.ring) return;
+  LG.ringLook = true;
+  LG.ring.setAttribute('cx', c.x.toFixed(1)); LG.ring.setAttribute('cy', c.y.toFixed(1)); LG.ring.setAttribute('r', (A.cell * (0.5 * c.s + 0.22)).toFixed(1));
+  LG.ring.style.opacity = '1';
+}
+function ringHome() {
+  if (!LG.ring || !LG.ringLook || !A) return;
+  LG.ringLook = false;
+  LG.ring.setAttribute('cx', ((PIN[1] + 0.5) * A.cell).toFixed(1)); LG.ring.setAttribute('cy', ((PIN[0] + 0.5) * A.cell).toFixed(1)); LG.ring.setAttribute('r', (A.cell * 0.72).toFixed(1));
+  LG.ring.style.opacity = String(Math.max(0, LG.k));
+}
+
 function legendShow(id, reached) {
   if (!id || (id === LG.id && reached === LG.reached)) return;
   const sym = document.getElementById(`g-${id}`);
@@ -553,13 +619,14 @@ function legendUpdate(p) {
     LG.k = k;
     LG.detail.style.opacity = k.toFixed(3);
     LG.marks.forEach((m, i) => { m.style.opacity = clamp01((k - 0.35 - i * 0.18) / 0.22).toFixed(3); });
-    if (LG.ring) LG.ring.style.opacity = k.toFixed(3);
+    if (LG.ring && !LG.ringLook) LG.ring.style.opacity = k.toFixed(3);
     if (LG.hint && !LG.tapped) LG.hint.style.opacity = (1 - k).toFixed(3); // no tap to make while Detail A is open
     if (modeOf() !== 'wide') field.style.opacity = (1 - 0.82 * k).toFixed(3); // the field dims behind the plate
   }
   if (LG.touch && Math.abs(p - LG.touchP) > 0.18) lookAt(null); // a tapped task gives way once the visitor scrolls on
-  if (k > 0.5) { if (LG.look) lookAt(null); legendShow(pinnedTask, !!(A.pinned && A.pinned.t >= 0.5)); return; }
-  if (LG.look) { legendShow(LG.look.el.dataset.g, LG.look.t >= 0.5); return; }
+  // a task pointed at or tapped wins, even over Detail A (which returns when it is let go)
+  if (LG.look) { legendShow(LG.look.el.dataset.g, LG.look.t >= 0.5); plateSync(); return; }
+  if (k > 0.5) { legendShow(pinnedTask, !!(A.pinned && A.pinned.t >= 0.5)); return; }
   let at = null;
   for (const c of A.live) if (c.t >= 0.5 && (!at || c.d > at.d)) at = c;
   at = at || A.nearest;
@@ -572,18 +639,30 @@ function lookAt(el, touch = false) {
   LG.look = c;
   LG.touch = !!c && touch;
   LG.touchP = LG.p;
-  if (c && LG.k <= 0.5) c.el.classList.add('is-look');
+  if (c) c.el.classList.add('is-look');
   if (A) legendUpdate(LG.p);
+  if (!c && A) plateSync();
 }
 if (field && LG) {
-  field.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && filmOnNow()) lookAt(e.target.closest('.atlas__cell')); });
-  field.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') lookAt(null); });
-  // On touch there is no hover: a tap shows a task (a second tap on it, a tap anywhere else, or scrolling on lets the
-  // legend follow the frontier again). A swipe is a scroll, never a tap: the browser cancels its pointer instead.
+  // a pointer crossing a gap between drawings (or leaving the field for a moment) keeps the task for 140ms, so neither
+  // the plate nor the legend blinks on the way to the next one
+  let leaveT = 0;
+  const lookSoon = (el) => {
+    clearTimeout(leaveT);
+    if (LG.touch) return; // a plate opened by a tap or a click stays until it is let go
+    if (el) { if (!LG.look || LG.look.el !== el) lookAt(el); } else leaveT = setTimeout(() => lookAt(null), 140);
+  };
+  field.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && filmOnNow()) lookSoon(e.target.closest('.atlas__cell')); });
+  field.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') lookSoon(null); });
+  // On touch there is no hover: a tap shows a task up close (a second tap on it, a tap anywhere else, or scrolling on
+  // lets the legend follow the frontier again). A swipe is a scroll, never a tap: the browser cancels its pointer
+  // instead. On phone and tablet layouts a mouse click does the same (pointing only names the task there: the plate
+  // opens over the field, where it would cover what the pointer moves across).
   field.addEventListener('pointerup', (e) => {
-    if (e.pointerType === 'mouse' || !filmOnNow()) return;
+    if (!filmOnNow() || (e.pointerType === 'mouse' && (modeOf() === 'wide' || e.button !== 0))) return;
     const el = e.target.closest('.atlas__cell');
-    lookAt(el && (!LG.look || LG.look.el !== el) ? el : null, true);
+    const again = LG.touch && LG.look && LG.look.el === el; // only a plate a tap or a click opened is let go by one
+    lookAt(el && !again ? el : null, true);
     // the first tap that names a drawing has learnt the gesture: the hint gives way
     if (LG.look && !LG.tapped && LG.hint) {
       LG.tapped = true;
@@ -593,7 +672,7 @@ if (field && LG) {
     }
   });
   document.addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'mouse' && LG.touch && !(e.target.closest && e.target.closest('.atlas__field'))) lookAt(null);
+    if (LG.touch && !(e.target.closest && e.target.closest('.atlas__field'))) lookAt(null);
   });
 }
 
