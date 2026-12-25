@@ -64,6 +64,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .btn i { font-style: normal; transition: transform var(--dur-short) var(--ease-out); }
 .btn:hover i { transform: translateX(4px); }
 
+.weld .stage .scene--top .big { text-shadow: 0 2px 28px rgb(5 7 10 / 0.55); }
+
 /* Part labels in the exploded view */
 .lab { position: absolute; left: 0; top: 0; width: 300px; transform: translate3d(-9999px, 0, 0); }
 .lab b { display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); margin-bottom: 6px; font-weight: 500; }
