@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { buildAndroid } from './android.js?v=1c71e2c8';
-import { makeSparks } from './hd.js?v=969878f9';
+import { makeSparks } from './hd.js?v=5518154a';
 import { calm, glowTexture, noiseTexture, clamp, seg, sstep, eio } from './common.js?v=a53535b6';
 
 const HP = Math.PI / 2;
@@ -44,6 +44,10 @@ function particles(n, box, { streak = 0, speed = 9, color = [0.7, 0.8, 1.0], gai
   const o = streak ? new THREE.LineSegments(geo, mat) : new THREE.Points(geo, mat); o.frustumCulled = false;
   return { o, mat };
 }
+
+// The two indoor scenes can be relit with real-world light once it has loaded (see loadEnv in hd.js):
+// [how strongly the scene reflects it, which way the room faces]
+const RELIGHT = { engine: [0.16, 4.7], weld: [0.14, 4.7] };
 
 export function buildVignettes({ env, envSea }) {
   const grain = noiseTexture(256, 4, 9);
@@ -349,7 +353,7 @@ export function buildVignettes({ env, envSea }) {
     const rimC = new THREE.DirectionalLight(0x6fb6ff, 1.1); rimC.position.set(3, 5, -10); scene.add(rimC);
     const camera = cam([5.2, 2.5, 7.0], [-0.1, 3.0, 0.9], 29); const fade = shot(scene, camera); void fade;
     const STEPT = 2.4, PITCH = (Math.PI * 2) / NB, tgt = new THREE.Vector3();
-    list.push({ key: 'engine', scene, camera, update(t) {
+    list.push({ key: 'engine', scene, camera, relight(e) { scene.environment = e; scene.environmentIntensity = RELIGHT.engine[0]; scene.environmentRotation.y = RELIGHT.engine[1]; }, update(t) {
       const tt = calm ? 1.3 : t, n = Math.floor(tt / STEPT), f = (tt / STEPT) % 1;
       fan.rotation.z = (n + eio(seg(f, 0.78, 1))) * PITCH;
       // the probe runs out along the blade at nine o'clock, then comes back while the fan turns to the next one
@@ -403,7 +407,7 @@ export function buildVignettes({ env, envSea }) {
     const camera = cam([4.2, 2.4, 5.2], [0, 1.7, -0.5], 31); const fade = shot(scene, camera);
     const tip = new THREE.Vector3(), col = new THREE.Color(), cold = new THREE.Color(0.32, 0.34, 0.37);
     let last = -1;
-    list.push({ key: 'weld', scene, camera, update(t, dt) {
+    list.push({ key: 'weld', scene, camera, relight(e) { scene.environment = e; scene.environmentIntensity = RELIGHT.weld[0]; scene.environmentRotation.y = RELIGHT.weld[1]; }, update(t, dt) {
       const tt = calm ? 5 : t, LOOP = 10, u = (tt % LOOP) / LOOP; fade(u);
       const run = seg(u, 0.06, 0.9), x = X0 + run * (X1 - X0), on = u > 0.06 && u < 0.9 && !calm ? 1 : calm ? 1 : 0;
       // the wrist sits straight above the point being welded

@@ -11,12 +11,12 @@ import * as THREE from 'three';
 import { buildAndroid } from './android.js?v=1c71e2c8';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=3e475fe7';
-import { buildSea } from './sea.js?v=3be5493b';
+import { buildSea } from './sea.js?v=5b496583';
 import { buildDive } from './dive.js?v=3205d63a';
 import { buildMind } from './mind.js?v=20862906';
-import { buildVignettes } from './vignettes.js?v=86933b48';
+import { buildVignettes } from './vignettes.js?v=2e4162cc';
 import { buildMatrix } from './matrix.js?v=4ef950a8';
-import { makeHD, bakeEnv } from './hd.js?v=969878f9';
+import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=5518154a';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
@@ -134,6 +134,11 @@ function start() {
 
   // ---------- The matrix ----------
   const vignettes = buildVignettes({ env: envSpace, envSea });
+  // the indoor mission scenes take the light of a real machine shop once it has loaded; without it they keep their own.
+  // It is fetched only as the story nears the wall of screens, so the top of the page does not wait for it.
+  let realLight = null;
+  const wantLight = () => realLight || (realLight = loadEnv(hd.renderer, WORKSHOP).then((e) => { for (const vg of vignettes) if (vg.relight) vg.relight(e); }).catch(() => {}));
+  if (CAPTURE) wantLight();
   const matrix = buildMatrix({ renderer: hd.renderer, vignettes, small });
   orbit.add(matrix.group);
   const MC = new THREE.Vector3(0, 0.25, 0); // the centre of the wall
@@ -176,6 +181,7 @@ function start() {
 
   loop((dt, now) => {
     const s = clock.tick(dt);
+    if (!realLight && s > MIND[0]) wantLight();
     const t = now / 1000;
     const sm = narrow();
     pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
@@ -389,5 +395,5 @@ function start() {
     hd.render(dt, now);
   });
   // a recorder waits for the tile drawings before it takes its first frame
-  if (CAPTURE) { window.__ready = false; Promise.race([matrix.ready, new Promise((r) => setTimeout(r, 6000))]).then(() => { window.__ready = true; }); }
+  if (CAPTURE) { window.__ready = false; Promise.race([Promise.all([matrix.ready, wantLight()]), new Promise((r) => setTimeout(r, 6000))]).then(() => { window.__ready = true; }); }
 }

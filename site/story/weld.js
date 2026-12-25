@@ -9,8 +9,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from '../vendor/three-0.187/jsm/environments/RoomEnvironment.js';
-import { makeHD, makeSparks } from './hd.js?v=969878f9';
-import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, loop } from './common.js?v=a53535b6';
+import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=5518154a';
+import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, loop, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
 window.__story = true; root.classList.add('story-on');
@@ -73,6 +73,8 @@ function tableTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t;
 }
 
+const ENV_TURN = 4.7, ENV_GAIN = 2.2; // which way the machine shop faces, and how strongly the steel reflects it
+
 function start() {
   const canvas = stage.querySelector('canvas.gl');
   const scene = new THREE.Scene();
@@ -81,6 +83,10 @@ function start() {
   const hd = makeHD(canvas, scene, camera, { bloom: [0.3, 0.55, 1.0], exposure: 1.0 });
   { const pm = new THREE.PMREMGenerator(hd.renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
   scene.environmentIntensity = 0.3;
+  // what the steel reflects: a real machine shop, once its light has loaded; until then (or if it never does) the
+  // plain studio above stands in
+  let envGain = 1;
+  const realLight = loadEnv(hd.renderer, WORKSHOP).then((env) => { scene.environment = env; scene.environmentRotation.y = ENV_TURN; envGain = ENV_GAIN; }).catch(() => {});
   const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-5, 9, 6);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -5, near: 1, far: 30 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
   const rim = new THREE.DirectionalLight(0xff8a4a, 0.5); rim.position.set(6, 3, -6);
@@ -262,7 +268,7 @@ function start() {
     const fx = sm ? 0 : lerp(lerp(0.13, -0.15, kTrack), 0.2, kEnd) * Math.min(1, side);
     const fy = (sm ? lerp(lerp(-0.2, -0.17, kTrack), -0.2, kEnd) * Math.min(1, side) : 0) + kTop * (1 - kEnd) * (sm ? -0.04 : 0.07);
     camera.setViewOffset(W, H, -fx * W, -fy * H, W, H);
-    key.intensity = lerp(1.1, 0.5, kTop * (1 - kEnd)); scene.environmentIntensity = lerp(0.3, 0.16, kTop * (1 - kEnd));
+    key.intensity = lerp(1.1, 0.5, kTop * (1 - kEnd)); scene.environmentIntensity = lerp(0.3, 0.16, kTop * (1 - kEnd)) * envGain;
     heatU.uGain.value = 1;
 
     // ---------- Blueprint overlay: aligned to the plates, wiped by the pointer and the scroll ----------
@@ -311,4 +317,5 @@ function start() {
 
     hd.render(dt, now);
   });
+  if (CAPTURE) { window.__ready = false; Promise.race([realLight, new Promise((r) => setTimeout(r, 6000))]).then(() => { window.__ready = true; }); }
 }

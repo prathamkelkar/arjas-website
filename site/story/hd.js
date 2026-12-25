@@ -7,6 +7,7 @@ import { RenderPass } from '../vendor/three-0.187/jsm/postprocessing/RenderPass.
 import { UnrealBloomPass } from '../vendor/three-0.187/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/three-0.187/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from '../vendor/three-0.187/jsm/postprocessing/ShaderPass.js';
+import { HDRLoader } from '../vendor/three-0.187/jsm/loaders/HDRLoader.js';
 import { CAPTURE, glowTexture } from './common.js?v=a53535b6';
 
 const Finish = {
@@ -74,6 +75,20 @@ export function bakeEnv(renderer, build) {
   const tex = pm.fromScene(s, 0.03, 0.1, 400).texture;
   pm.dispose();
   return tex;
+}
+
+// Real-world light: a photograph of a real room that keeps the full brightness of every lamp and window (an HDRI),
+// turned into image-based light. Steel and glossy shells then reflect a real place. Resolves to the light, or rejects
+// if the file cannot be had, so each scene keeps the light it was built with.
+export const WORKSHOP = new URL('../assets/light/workshop.hdr', import.meta.url).href;
+export function loadEnv(renderer, url) {
+  return new HDRLoader().loadAsync(url).then((tex) => {
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    const pm = new THREE.PMREMGenerator(renderer);
+    const env = pm.fromEquirectangular(tex).texture;
+    pm.dispose(); tex.dispose();
+    return env;
+  });
 }
 
 // Sparks: a pool of bright streaks thrown from an emitter, falling under gravity (or drifting, under water).
