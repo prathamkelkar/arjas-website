@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { buildAndroid } from './android.js?v=476f6e4a';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=3e475fe7';
-import { buildSea } from './sea.js?v=24f1f687';
+import { buildSea } from './sea.js?v=569f6b98';
 import { buildDive } from './dive.js?v=3205d63a';
 import { buildMind } from './mind.js?v=7f3ea897';
 import { buildVignettes } from './vignettes.js?v=7746a8ef';
@@ -219,6 +219,7 @@ function start() {
       hd.bloomPass.strength = mode === 'sea' ? 0.26 : mode === 'air' ? 0.36 : 0.42;
       if (mode !== 'sea') scene.background.set(0x000000);
       hd.finish.uniforms.uWater.value = mode === 'sea' && !calm ? 1 : 0;
+      if (mode !== 'sea') sea.rest();
       if (mode !== 'orbit') { bot.setExplode(0); bot.setGhost(0); brain.group.visible = false; shock.visible = false; mind.update(t, 0, 0); }
       else brain.group.visible = true;
       rig.scale.setScalar(1); camera.up.set(0, 1, 0); scene.environmentIntensity = mode === 'sea' ? 0.5 : 1;

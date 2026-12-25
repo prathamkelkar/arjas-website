@@ -260,10 +260,20 @@ export function buildSea({ small = false } = {}) {
   // The torch: a handle held in the humanoid's fist, a guard, and the rod that carries the arc. It is fitted to the
   // robot's hand once (dress), along with the net of light on the robot's own shells.
   const TL = 0.62, torch = new THREE.Group(), torchTip = new THREE.Object3D(), TTIP = new THREE.Vector3();
+  // The other hand holds an inspection lamp on the bead just behind the arc: the weld is watched as it forms.
+  const lamp2 = new THREE.Group(), lampBeam = beamMat.clone(), lampSpot = new THREE.SpotLight(0xe6f4ff, 0, 3.2, 0.34, 0.7, 1.3);
   let HOLD = null, BRACE = null;
   function dress(bot) {
     HOLD = bot.arms[1]; BRACE = bot.arms[-1];
-    const sd = HOLD.side;
+    const sd = HOLD.side, ld = BRACE.side;
+    lamp2.position.copy(bot.GRIP); BRACE.wr.add(lamp2);
+    mesh(lamp2, new THREE.CylinderGeometry(0.043, 0.043, 0.3, 20), M.frame, [0, 0, 0], [0, 0, HP]);
+    mesh(lamp2, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20), M.foam, [ld * 0.165, 0, 0], [0, 0, HP]);
+    mesh(lamp2, new THREE.CylinderGeometry(0.06, 0.095, 0.17, 28), M.white, [ld * 0.265, 0, 0], [0, 0, ld * HP]);
+    mesh(lamp2, new THREE.CylinderGeometry(0.082, 0.082, 0.014, 28), M.led, [ld * 0.354, 0, 0], [0, 0, HP]);
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.5, 1.7, 40, 1, true), lampBeam); cone.rotation.z = ld * HP; cone.position.x = ld * (0.36 + 0.85); cone.renderOrder = 4; lamp2.add(cone);
+    lampSpot.position.set(ld * 0.36, 0, 0); lampSpot.target.position.set(ld * 3, 0, 0); lamp2.add(lampSpot, lampSpot.target);
+    lamp2.visible = false;
     torch.position.copy(bot.GRIP); HOLD.wr.add(torch);
     mesh(torch, new THREE.CylinderGeometry(0.043, 0.043, 0.32, 20), M.foam, [sd * 0.02, 0, 0], [0, 0, HP]);
     mesh(torch, new THREE.CylinderGeometry(0.075, 0.075, 0.02, 24), M.frame, [sd * 0.19, 0, 0], [0, 0, HP]);
@@ -334,6 +344,8 @@ export function buildSea({ small = false } = {}) {
 
   return {
     group, tip, dress,
+    // leaving the sea: the tools go away and the lamp goes out
+    rest() { torch.visible = false; lamp2.visible = false; lampSpot.intensity = 0; },
     // k: 0 at the surface, 1 at the end of the story
     update(t, dt, k, camera, { W, H, sm, pointer, hd, scene, fog, rig, bot }) {
       const tt = calm ? 0 : t;
@@ -370,8 +382,9 @@ export function buildSea({ small = false } = {}) {
       bot.poseAs('dive', 1 - arrive);
       bot.poseAs('hover', arrive);
       const kWork = sstep(seg(k, 0.3, 0.46));
-      torch.visible = arrive > 0.3;
-      bot.curl(HOLD, 1.25, 0.9);
+      torch.visible = lamp2.visible = arrive > 0.3;
+      bot.curl(HOLD, 1.25, 0.9); bot.curl(BRACE, 1.25, 0.9);
+      lampSpot.intensity = 5 * kWork; lampBeam.uniforms.uGain.value = 1.5 * kWork;
       if (kWork > 0) {
         const own = (x) => x.applyQuaternion(qi.copy(rig.quaternion).invert()); // a direction in the world, in the robot's own space
         rig.updateMatrixWorld(true);
@@ -379,11 +392,12 @@ export function buildSea({ small = false } = {}) {
         bot.fist(HOLD, own(v.set(-0.18, -0.8, -0.57)), own(w.set(1, 0, 0.15)));
         local.copy(target); local.y += (1 - sstep(seg(k, 0.72, 0.76))) * 0.07; bot.root.worldToLocal(local);
         bot.place(HOLD, local, pole.set(0.9, 0.3, -0.15), TTIP, kWork);
-        // the other hand, open, braced on the pipe a little way along from the weld
-        const BA = 0.5;
-        bot.aim(BRACE, own(v.set(0, -Math.cos(BA), -Math.sin(BA))), own(w.set(0.1, Math.sin(BA), -Math.cos(BA))));
-        local.set(target.x + 0.52, PY + (SR + 0.004) * Math.cos(BA), (SR + 0.004) * Math.sin(BA)); bot.root.worldToLocal(local);
-        bot.place(BRACE, local, pole.set(-0.9, 0.2, -0.2), bot.PALM, kWork); bot.curl(BRACE, 0.22 * kWork + 0.4 * (1 - kWork), 0.3);
+        // the other hand holds the lamp up beside the work and keeps its beam on the bead just behind the arc
+        palm.set(target.x + 0.5 + Math.sin(tt * 0.6) * 0.012, 1.52 + Math.sin(tt * 0.8) * 0.01, 0.3);
+        v.set(target.x + 0.17, target.y, 0).sub(palm).normalize();
+        bot.fist(BRACE, own(v), own(w.set(-1, -0.35, 0)));
+        local.copy(palm); bot.root.worldToLocal(local);
+        bot.place(BRACE, local, pole.set(-0.9, 0.15, -0.3), bot.GRIP, kWork);
         bot.head.rotation.set(0.5 * kWork, 0.1 * kWork, 0);
       }
       rig.updateMatrixWorld(true);
