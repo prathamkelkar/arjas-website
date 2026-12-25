@@ -8,7 +8,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --pad: clamp(20px, 4.6vw, 72px);
   --nav-h: 72px;
-  --stage-bg: var(--studio); --stage-ink: var(--ink);
+  --stage-bg: #000; --stage-ink: var(--paper);
 }
 html, body { background: var(--graphite); }
 body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-size: var(--text-md); -webkit-font-smoothing: antialiased; }
@@ -31,17 +31,27 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--stage-bg); color: var(--stage-ink); }
 .stage canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .stage .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.stage .wires line { stroke: currentColor; stroke-width: 1.25; }
+.stage .wires line { stroke: currentColor; stroke-width: 1; }
 .stage .wires circle { fill: currentColor; }
 .ui { position: absolute; inset: 0; pointer-events: none; }
 .ui a, .ui button { pointer-events: auto; }
 [data-win] { opacity: 0; visibility: hidden; will-change: opacity, transform; }
 .no-gl [data-win], .calm [data-win] { will-change: auto; }
 
+/* The veil: air, cloud and water between orbit and the sea. --k runs 0 to 1 across the crossing. */
+.veil { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in oklab, #eaf6ff calc((1 - var(--k, 0)) * 100%), #0a6fa6) 0%, color-mix(in oklab, #9fd4f5 calc((1 - var(--k, 0)) * 100%), #064a73) 55%, color-mix(in oklab, #5fb4e6 calc((1 - var(--k, 0)) * 100%), #032a44) 100%); }
+
 /* Scene type */
 .scene { position: absolute; left: var(--pad); right: var(--pad); max-width: 760px; }
 .scene--hero { bottom: clamp(48px, 9vh, 110px); }
 .scene--mid { top: 50%; transform: translateY(-50%); }
+.scene--lead { max-width: min(760px, 52vw); }
+/* a soft dark field behind each block of type, so it reads over lights and bright water */
+.scene--mid::before, .scene--lead::before, .scene--top::before { content: ""; position: absolute; inset: -18% -22% -18% -60%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(0 6 12 / 0.62), rgb(0 6 12 / 0.35) 55%, transparent); }
+.scene--center.scene--top::before, .scene--middle::before { display: none; }
+.scene--middle { top: 50%; transform: translate(-50%, -50%); }
+.scene--middle .big { text-shadow: 0 4px 60px rgb(0 0 0 / 0.5); }
 .scene--top { top: calc(var(--nav-h) + 4vh); }
 .scene--right { left: auto; right: var(--pad); max-width: 560px; text-align: left; }
 .scene--center { left: 50%; right: auto; transform: translateX(-50%); width: min(100% - 2 * var(--pad), 980px); max-width: none; text-align: center; }
@@ -68,10 +78,16 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 
 /* Part labels in the exploded view */
 .lab { position: absolute; left: 0; top: 0; width: 300px; transform: translate3d(-9999px, 0, 0); }
-.lab b { display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); margin-bottom: 6px; font-weight: 500; }
-.lab strong { display: block; font-size: clamp(1.15rem, 1.6vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.1; }
-.lab span { display: block; margin-top: 6px; font-size: var(--text-sm); line-height: 1.4; opacity: 0.72; }
-.lab--missing strong { color: var(--signal); }
+.lab b { display: block; font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); margin-bottom: 6px; font-weight: 500; }
+.lab strong { display: block; font-size: clamp(1rem, 1.25vw, 1.2rem); letter-spacing: -0.02em; line-height: 1.1; font-weight: 600; opacity: 0.86; }
+.lab--missing strong { font-size: clamp(1.5rem, 2.2vw, 2.1rem); opacity: 1; }
+.lab--missing b, .lab--missing strong { color: #7fd0ff; }
+.lab span { display: block; margin-top: 6px; font-size: 0.8125rem; line-height: 1.4; opacity: 0.55; }
+.lab--missing span { opacity: 0.78; font-size: var(--text-sm); }
+
+
+.weld .lab strong { font-size: clamp(1.1rem, 1.5vw, 1.4rem); opacity: 1; text-shadow: 0 2px 18px rgb(0 0 0 / 0.7); }
+.weld .lab span { opacity: 0.8; text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); }
 
 /* HUD: small system text in the corners */
 .hud { position: absolute; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.66; }
@@ -126,6 +142,9 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 /* ---------- Phones ---------- */
 @media (max-width: 52rem) {
   .scene--mid { top: auto; bottom: 9vh; transform: none; }
+  .scene--lead { max-width: none; }
+  .big--xl { font-size: clamp(2.5rem, 11.5vw, 4rem); }
+  .scene--lead .sub { font-size: 1rem; }
   .scene--right { left: var(--pad); right: var(--pad); }
   .scene--top { top: calc(var(--nav-h) + 2vh); }
   .lab { width: 190px; }

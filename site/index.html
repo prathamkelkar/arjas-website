@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arjas: expert reasoning for robots</title>
   <meta name="description" content="Arjas is building video datasets that give robots and AI models an expert’s reasoning: what to check, what to trust and when to stop.">
-  <meta name="theme-color" content="#e6e7e9">
+  <meta name="theme-color" content="#000000">
   <meta name="arjas-build" content="2026-12-25">
   <meta property="og:title" content="Arjas: expert reasoning for robots">
   <meta property="og:description" content="An expert’s judgement in every robot. Arjas is building the data that teaches machines to judge skilled, hands-on work.">
@@ -17,8 +17,8 @@
   <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="base.css?v=28631b34">
-  <link rel="stylesheet" href="story/story.css?v=a1fab5ca">
-  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="story/story.css?v=faee6571">
+  <script type="importmap">{ "imports": { "three": "./vendor/three-0.187/three.module.min.js" } }</script>
 </head>
 <body class="st">
   <a class="skip" href="#main">Skip to content</a>
@@ -36,50 +36,55 @@
   </header>
 
   <main id="main">
-    <section class="story" id="top" style="height: 900svh;" aria-label="Our vision, told as a scroll story">
+    <section class="story" id="top" style="height: 1100svh;" aria-label="Our vision, told as a scroll story">
       <div class="stage">
         <canvas class="gl" aria-hidden="true"></canvas>
+        <div class="veil" aria-hidden="true"></div>
         <svg class="wires" aria-hidden="true"></svg>
         <div class="ui">
-          <div class="scene scene--hero" data-win="-1,-0.5,0.05,0.1">
+          <div class="scene scene--mid scene--lead" data-win="-1,-0.5,0.05,0.085">
             <p class="eyebrow">Expert reasoning for physical AI</p>
             <h1 class="big big--xl" tabindex="-1">An expert’s judgement in every robot.</h1>
             <p class="sub">Robots are learning to see and to move. Arjas is building the data that teaches them to judge, drawn from the people who are best at skilled, hands-on work.</p>
             <div class="acts">
-              <a class="btn btn--solid textlink" href="#vision" data-to="0.28">See the vision <i aria-hidden="true">↓</i></a>
+              <a class="btn btn--solid textlink" href="#vision" data-to="0.26">See the vision <i aria-hidden="true">↓</i></a>
               <a class="btn" href="welding/">Robotic welding <i aria-hidden="true">→</i></a>
             </div>
           </div>
 
-          <div class="scene scene--top" id="vision" data-win="0.12,0.18,0.34,0.38">
+          <div class="scene scene--top" id="vision" data-win="0.12,0.17,0.31,0.35">
             <p class="eyebrow">The parts</p>
             <h2 class="big big--m">Robots have the parts.<br><em>One is still missing.</em></h2>
           </div>
+          <div class="lab lab--missing" data-anchor="brain"><b>Missing</b><strong>Judgement</strong><span>What to check, what to trust and when to stop. It lives in experts’ heads, and little of it is written down.</span></div>
           <div class="lab" data-anchor="eye"><b>Vision · VLMs</b><strong>Sees the work</strong><span>Vision language models look at images and video and describe them in words.</span></div>
-          <div class="lab lab--missing" data-anchor="socket"><b>Missing</b><strong>Judgement</strong><span>What to check, what to trust and when to stop. It lives in experts’ heads, and little of it is written down.</span></div>
+          <div class="lab" data-anchor="core"><b>Foresight · WAMs</b><strong>Predicts what happens next</strong><span>World action models predict how the world will change when the robot acts.</span></div>
           <div class="lab" data-anchor="hand"><b>Action · VLAs</b><strong>Moves the robot</strong><span>Vision-language-action models turn what they see, and an instruction, into movement.</span></div>
-          <div class="lab" data-anchor="fore"><b>Foresight · WAMs</b><strong>Predicts what happens next</strong><span>World action models predict how the world will change when the robot acts.</span></div>
 
-          <div class="scene scene--mid" data-win="0.45,0.49,0.55,0.59">
+          <div class="scene scene--mid" data-win="0.445,0.475,0.498,0.52">
             <p class="eyebrow">The missing part</p>
             <h2 class="big big--l">Expert <em>reasoning.</em></h2>
             <p class="sub">Arjas is building the data that gives robots an expert’s judgement: what to check, what to trust and when to stop.</p>
           </div>
 
-          <div class="scene scene--center scene--top" data-win="0.61,0.65,0.7,0.73">
-            <h2 class="big big--l">Every skilled trade runs on judgement.</h2>
+          <div class="scene scene--center scene--middle" data-win="0.528,0.55,0.582,0.6">
+            <h2 class="big big--xl">From orbit</h2>
           </div>
-          <div class="scene scene--center scene--top" data-win="0.73,0.76,0.8,0.83">
-            <h2 class="big big--l">Know-how that <em>never retires.</em></h2>
-            <p class="sub">When a master of their trade retires, decades of judgement usually leave with them. Captured as data, it can teach every robot that comes after.</p>
+          <div class="scene scene--center scene--middle" data-win="0.64,0.665,0.7,0.73">
+            <h2 class="big big--xl">to the ocean floor.</h2>
           </div>
-          <p class="passing" aria-hidden="true">Passing · <b></b></p>
 
-          <div class="scene scene--hero" data-win="0.89,0.94,2,3">
+          <div class="scene scene--mid" data-win="0.745,0.775,0.84,0.87">
+            <p class="eyebrow">Wherever skilled work is done</p>
+            <h2 class="big big--l">Know-how that <em>never retires.</em></h2>
+            <p class="sub">When a master of their trade retires, decades of judgement usually leave with them. Captured as data, it can teach every robot that comes after, wherever the work is.</p>
+          </div>
+
+          <div class="scene scene--mid" data-win="0.905,0.94,2,3">
             <p class="eyebrow">Dataset in planning</p>
-            <h2 class="big big--l">Next: robotic welding.</h2>
+            <h2 class="big big--l">Next: robotic <em>welding.</em></h2>
             <p class="sub">A planned dataset that teaches welding robots to judge a weld the way an expert welder does.</p>
-            <div class="acts"><a class="btn btn--ink" href="welding/">Enter robotic welding <i aria-hidden="true">→</i></a></div>
+            <div class="acts"><a class="btn btn--solid" href="welding/">Enter robotic welding <i aria-hidden="true">→</i></a></div>
           </div>
         </div>
         <div class="progress" aria-hidden="true"><i></i></div>
@@ -123,6 +128,6 @@
 
   <script src="analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="top.js?v=fa4b632c" defer></script>
-  <script type="module" src="story/home.js?v=7c19d887"></script>
+  <script type="module" src="story/home.js?v=a2e59642"></script>
 </body>
 </html>

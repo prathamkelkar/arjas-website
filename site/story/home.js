@@ -1,14 +1,17 @@
 // The home page story, one fixed stage scrubbed by the scroll:
-//   1 hero      the robot assembles out of a cloud of particles on a light studio floor
-//   2 parts     the page turns graphite, the arm opens into its parts, each labelled; one socket stays empty
-//   3 snap      the missing part (a glowing diamond: an expert's judgement) flies in and the arm snaps shut on it
-//   4 tunnel    the camera dives through a tunnel of skilled tasks (the atlas drawings)
-//   5 welding   the page floods signal orange and the robot is at the end of the tunnel, welding: next page
+//   1 orbit     a humanoid explorer robot floats above the Earth as the sun comes over the limb
+//   2 parts     the robot opens into its parts and fades to a faint schematic; a blue brain hologram hangs above it:
+//               the part that is still missing
+//   3 snap      the hologram sinks into the head, the robot closes and wakes
+//   4 the dive  the camera falls to the planet, through the air and into the sea
+//   5 seabed    maintenance robots work on a pipeline in their own lights; one starts to weld: the next page
 import * as THREE from 'three';
-import { MeshSurfaceSampler } from '../vendor/MeshSurfaceSampler.js?v=b674b923';
-import { buildRobot } from './robot.js?v=c17ce659';
-import { TASKS } from './tasks.js?v=bd7723d9';
-import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, colourTrack, makeRenderer, studioEnv, toScreen, makeSparks, glowTexture, glowBlend, loop } from './common.js?v=7251207b';
+import { buildAndroid } from './android.js?v=9c705b77';
+import { buildBrain } from './brain.js?v=fc5b1d32';
+import { buildSpace } from './space.js?v=871de13d';
+import { buildSea } from './sea.js?v=41989dbc';
+import { makeHD, bakeEnv } from './hd.js?v=a26bdaca';
+import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
 const track = document.querySelector('.story');
@@ -16,286 +19,190 @@ const stage = track.querySelector('.stage');
 const ui = stage.querySelector('.ui');
 const clock = storyClock(track);
 const windows = bindWindows(ui);
-const paint = colourTrack(stage, [
-  [0, '#e6e7e9', '#0d0f12'], [0.1, '#e6e7e9', '#0d0f12'], [0.19, '#0c0e12', '#f2f1ed'], [0.52, '#0c0e12', '#f2f1ed'],
-  [0.6, '#050609', '#f2f1ed'], [0.83, '#050609', '#f2f1ed'], [0.91, '#ff4f12', '#0d0f12'], [1, '#ff4f12', '#0d0f12'],
-]);
 const bar = stage.querySelector('.progress i');
-const passing = stage.querySelector('.passing');
-const passingName = passing && passing.querySelector('b');
+const veil = stage.querySelector('.veil');
 document.querySelectorAll('[data-to]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); clock.to(Number(a.dataset.to)); }));
 if (calm) root.classList.add('calm');
 
 if (!webglOK()) {
   root.classList.add('no-gl');
   stage.querySelector('canvas.gl').remove();
-  loop(() => { const s = clock.tick(16); windows(s); paint(s); if (bar) bar.style.width = `${s * 100}%`; });
+  loop((dt) => { const s = clock.tick(dt); windows(s); if (bar) bar.style.width = `${s * 100}%`; });
 } else start();
 
 function start() {
   const canvas = stage.querySelector('canvas.gl');
-  const renderer = makeRenderer(canvas);
   const scene = new THREE.Scene();
-  scene.environment = studioEnv(renderer);
-  scene.environmentIntensity = 0.9;
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(5, 9, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9fd4ff, 0.9); rim.position.set(-6, 4, -5); scene.add(rim);
+  scene.background = new THREE.Color(0x000000);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 1500);
+  const hd = makeHD(canvas, scene, camera, { bloom: [0.42, 0.7, 1.0], exposure: 1.0 });
+  const small = narrow();
 
-  // Floor: a soft contact shadow under the robot on the studio floor.
-  const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002;
+  // ---------- Orbit ----------
+  const orbit = new THREE.Group(); scene.add(orbit);
+  const EARTH = new THREE.Vector3(14, -63.5, -38), ER = 60;
+  const space = buildSpace({ radius: ER, small });
+  space.group.position.copy(EARTH);
+  space.group.rotation.set(-0.9, 2.2, 0.2);
+  orbit.add(space.group, space.stars, space.sunG);
+  const sunDir = new THREE.Vector3(0.4, -0.052, -0.915).normalize();
+  const envSpace = bakeEnv(hd.renderer, (s, glow) => {
+    glow(0xfff0dc, 60, new THREE.SphereGeometry(5, 24, 16), [sunDir.x * 100, sunDir.y * 100 + 6, sunDir.z * 100]);
+    glow(0x2a63ff, 0.5, new THREE.SphereGeometry(120, 32, 16), [20, -150, -40]);
+    glow(0xe2eaff, 1.5, new THREE.PlaneGeometry(90, 70), [-70, 30, 50]).lookAt(0, 0, 0);
+    glow(0xffffff, 0.7, new THREE.PlaneGeometry(60, 30), [10, 80, 30]).lookAt(0, 0, 0);
+  });
+  const sunLight = new THREE.DirectionalLight(0xfff0de, 5.2);
+  sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048);
+  Object.assign(sunLight.shadow.camera, { left: -4, right: 4, top: 4.5, bottom: -4.5, near: 1, far: 60 });
+  sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.03;
+  const fill = new THREE.DirectionalLight(0xe4ecff, 1.0); fill.position.set(-6, 3, 8);
+  const bounce = new THREE.HemisphereLight(0x05070c, 0x5f86ff, 0.3);
+  orbit.add(sunLight, sunLight.target, fill, bounce);
 
-  const bot = buildRobot();
-  const rig = new THREE.Group(); rig.add(bot.root, shadow); scene.add(rig);
-  scene.add(bot.core);
-  bot.halo.material.map = glowTexture('rgba(255,240,220,1)', 'rgba(255,106,42,0.5)'); glowBlend(bot.halo.material);
+  const bot = buildAndroid();
+  const rig = new THREE.Group(); rig.add(bot.root); orbit.add(rig);
+  const brain = buildBrain();
+  brain.group.scale.setScalar(0.52);
+  rig.add(brain.group);
+  const shock = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 128), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  rig.add(shock);
 
-  // ---------- 1. Particle cloud that assembles into the robot ----------
-  rig.updateMatrixWorld(true);
-  const N = narrow() ? 5000 : 9000;
-  const target = new Float32Array(N * 3), from = new Float32Array(N * 3), delay = new Float32Array(N);
-  {
-    const areas = bot.meshes.map((mesh) => { mesh.geometry.computeBoundingSphere(); return mesh.geometry.boundingSphere.radius ** 2; });
-    const total = areas.reduce((a, b) => a + b, 0);
-    const v = new THREE.Vector3();
-    let i = 0;
-    bot.meshes.forEach((mesh, k) => {
-      const n = k === bot.meshes.length - 1 ? N - i : Math.round((areas[k] / total) * N);
-      const sampler = new MeshSurfaceSampler(mesh).build();
-      for (let j = 0; j < n && i < N; j++, i++) {
-        sampler.sample(v); v.applyMatrix4(mesh.matrixWorld);
-        target.set([v.x, v.y, v.z], i * 3);
-        const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 9, h = (Math.random() - 0.3) * 9;
-        from.set([Math.cos(a) * r, 2.5 + h, Math.sin(a) * r * 0.6], i * 3);
-        delay[i] = Math.random() * 0.7 + (v.y / 7) * 0.35;
-      }
-    });
-  }
-  const cloudGeo = new THREE.BufferGeometry();
-  const cloudPos = new Float32Array(from);
-  cloudGeo.setAttribute('position', new THREE.BufferAttribute(cloudPos, 3));
-  const cloud = new THREE.Points(cloudGeo, new THREE.PointsMaterial({ color: 0x111318, size: 0.032, transparent: true, opacity: 0.85, depthWrite: false }));
-  cloud.frustumCulled = false;
-  rig.add(cloud);
-  const shells = [bot.mats.shell, bot.mats.joint, bot.mats.metal, bot.mats.glass, bot.mats.lens];
-  shells.forEach((mt) => { mt.transparent = true; });
-  const t0 = performance.now();
-  const INTRO = calm ? 0 : 3.0;
+  // ---------- Seabed ----------
+  const sea = buildSea({ small });
+  sea.group.visible = false; scene.add(sea.group);
+  const envSea = bakeEnv(hd.renderer, (s, glow) => {
+    glow(0x0f4f73, 0.9, new THREE.PlaneGeometry(300, 300), [0, 90, 0]).lookAt(0, 0, 0);
+    glow(0xdff6ff, 14, new THREE.SphereGeometry(4, 16, 12), [-10, 14, 40]);
+    glow(0xdff6ff, 10, new THREE.SphereGeometry(3, 16, 12), [30, 10, 30]);
+    glow(0x06202e, 1, new THREE.SphereGeometry(200, 16, 12), [0, 0, 0]);
+  });
+  const seaFog = new THREE.FogExp2(0x02202e, 0.04);
 
-  // ---------- 4. Tunnel of skilled tasks ----------
-  const tunnel = new THREE.Group(); scene.add(tunnel);
-  const R = 3.1, RING = 6, GAP = 2.3, TZ = 1.5, TY = 2.6;
-  const cards = [];
-  const cardMat = (task, n) => {
-    const c = document.createElement('canvas'); c.width = 320; c.height = 360;
-    const g = c.getContext('2d');
-    g.fillStyle = '#111318'; g.fillRect(0, 0, 320, 360);
-    g.strokeStyle = 'rgba(242,241,237,0.18)'; g.lineWidth = 2; g.strokeRect(1, 1, 318, 358);
-    g.fillStyle = '#ff4f12'; g.font = '500 15px ui-monospace, Menlo, monospace'; g.fillText(`FIG. ${String(n + 1).padStart(2, '0')}`, 20, 34);
-    g.fillStyle = 'rgba(242,241,237,0.85)'; g.font = '600 17px "Schibsted Grotesk", system-ui, sans-serif';
-    const words = task.name.split(' '); let line = '', y = 316; const lines = [];
-    words.forEach((w) => { if (g.measureText(line + w).width > 280) { lines.push(line.trim()); line = ''; } line += w + ' '; }); lines.push(line.trim());
-    lines.slice(-2).forEach((l, k, arr) => g.fillText(l, 20, y - (arr.length - 1 - k) * 22));
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${task.vb}" width="240" height="240"><style>
-      *{stroke-linejoin:round;stroke-linecap:round}.w{fill:#1d2129;stroke:#f2f1ed;stroke-width:1.6}.m{fill:#111318;stroke:#f2f1ed;stroke-width:1.6}
-      .k{fill:#f2f1ed;stroke:#f2f1ed;stroke-width:1.6}.l{fill:none;stroke:#f2f1ed;stroke-width:1.6}.t{fill:none;stroke:#9aa1ab;stroke-width:1}
-      .arm{fill:none;stroke:#f2f1ed;stroke-width:2.6}.tube-o{fill:none;stroke:#f2f1ed}.tube-i{fill:none;stroke:#1d2129}.tw{fill:none;stroke:#111318;stroke-width:.9}
-      .c{fill:none;stroke:#9aa1ab;stroke-width:.75;stroke-dasharray:9 2.4 2 2.4}.h{fill:none;stroke:#9aa1ab;stroke-width:.9;stroke-dasharray:2.6 2}.x{fill:none;stroke:#9aa1ab;stroke-width:.7}
-      .a{fill:none;stroke:#f2f1ed;stroke-width:1.05}.ah{fill:#f2f1ed}.band{fill:none;stroke:#f2f1ed;stroke-width:2.6}
-      .act .l,.act .w,.act .k,.act .arm,.act .m{stroke:#ff6a2a}</style>${task.body}</svg>`;
-    const img = new Image();
-    img.onload = () => { g.drawImage(img, 40, 46, 240, 240); tex.needsUpdate = true; };
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true });
-  };
-  const rings = Math.ceil(TASKS.length / RING) + 1;
-  for (let r = 0; r < rings; r++) {
-    const ring = new THREE.Group(); ring.position.set(0, TY, TZ - r * GAP); ring.userData.spin = (r % 2 ? 1 : -1) * 0.05; tunnel.add(ring);
-    for (let k = 0; k < RING; k++) {
-      const n = (r * RING + k) % TASKS.length;
-      const a = (k / RING) * Math.PI * 2 + r * 0.5;
-      const card = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.63), cardMat(TASKS[n], n));
-      card.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
-      card.lookAt(0, 0, 0);
-      card.userData.name = TASKS[n].name;
-      ring.add(card); cards.push(card);
-    }
-  }
-  tunnel.visible = false;
-  const tunnelEnd = TZ - (rings - 1) * GAP;
-
-  // ---------- 5. Sparks for the welding finale ----------
-  const sparks = makeSparks(1400, 0.13);
-  const flare = new THREE.Sprite(glowBlend(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,255,255,1)', 'rgba(150,210,255,0.6)') })));
-  flare.scale.setScalar(1.4); scene.add(flare);
-  scene.add(sparks.points);
-  const arc = new THREE.PointLight(0xa8dcff, 0, 6, 2); scene.add(arc);
-  const workpiece = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 1.2), new THREE.MeshStandardMaterial({ color: 0x8e949c, metalness: 0.9, roughness: 0.42 }));
-  scene.add(workpiece); workpiece.visible = false;
-  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1, 0.7), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.6, roughness: 0.5 }));
-  scene.add(stand); stand.visible = false;
-
-  // ---------- Labels and leader lines ----------
+  // ---------- Labels ----------
   const labs = [...ui.querySelectorAll('.lab')].map((el) => ({ el, a: el.dataset.anchor, line: null, dot: null }));
   const wires = stage.querySelector('.wires');
   labs.forEach((l) => {
     l.line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); l.dot.setAttribute('r', '3.5');
+    l.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); l.dot.setAttribute('r', '3');
     wires.append(l.line, l.dot);
   });
-  const anchorOf = { eye: bot.anchors.eye, hand: bot.anchors.hand, fore: bot.anchors.fore, socket: bot.anchors.socket };
+  const brainAnchor = new THREE.Object3D(); brain.group.add(brainAnchor); brainAnchor.position.set(-0.85, 0.1, 0);
+  const anchorOf = { eye: bot.anchors.eye, hand: bot.anchors.hand, core: bot.anchors.core, brain: brainAnchor };
 
-  // ---------- Size ----------
   let W = 1, H = 1;
-  const size = () => {
-    W = stage.clientWidth; H = stage.clientHeight;
-    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
-    wires.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  };
+  const size = () => { W = stage.clientWidth; H = stage.clientHeight; hd.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); wires.setAttribute('viewBox', `0 0 ${W} ${H}`); };
   size(); addEventListener('resize', size);
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
 
-  const camPos = new THREE.Vector3(), camAt = new THREE.Vector3(), v = new THREE.Vector3(), w2 = new THREE.Vector3();
-  const coreHome = new THREE.Vector3();
-  const L = (a, b, t) => lerp(a, b, t);
-  let sparkClock = 0;
+  const cp = new THREE.Vector3(), ca = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3(), headW = new THREE.Vector3();
+  const L = lerp;
+  const diveTo = new THREE.Vector3();
+  // build the seabed's shaders now, behind the opening scene, so the crossing into the water does not stutter
+  scene.environment = envSea; sea.group.visible = true; hd.renderer.compile(scene, camera); sea.group.visible = false; scene.environment = envSpace;
+  let mode = 'orbit';
 
   loop((dt, now) => {
     const s = clock.tick(dt);
-    const t = (now - t0) / 1000;
+    const t = now / 1000;
     const sm = narrow();
     pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
-    windows(s); const bg = paint(s);
+    windows(s);
     if (bar) bar.style.width = `${(s * 100).toFixed(2)}%`;
 
-    // Scene weights
-    const kEx = eio(seg(s, 0.1, 0.22)) * (1 - eio(seg(s, 0.42, 0.5)));     // arm opens
-    const kOpen = eio(seg(s, 0.12, 0.24)) * (1 - eio(seg(s, 0.43, 0.48))); // head opens
-    const kFly = eio(seg(s, 0.35, 0.44));                                   // core flies in
-    const kGone = eio(seg(s, 0.55, 0.62));                                  // robot leaves for the tunnel
-    const kTun = seg(s, 0.58, 0.86);                                        // travel through the tunnel
-    const kEnd = eio(seg(s, 0.82, 0.92));                                   // finale at the tunnel's end
+    // ---------- Story weights ----------
+    const intro = calm ? 1 : eout(clamp(t / 2.6));
+    const kSplit = eio(seg(s, 0.09, 0.2)) * (1 - eio(seg(s, 0.37, 0.45)));
+    const kHolo = sstep(seg(s, 0.13, 0.2)) * (1 - sstep(seg(s, 0.425, 0.455)));
+    const kDrop = eio(seg(s, 0.34, 0.445));
+    const boot = sstep(seg(s, 0.435, 0.47));
+    const kBust = eio(seg(s, 0.41, 0.5)) * (1 - eio(seg(s, 0.505, 0.555)));
+    const kDive = eio(seg(s, 0.515, 0.62));
+    const under = s >= 0.625;
+    const veilO = sstep(seg(s, 0.602, 0.625)) * (1 - sstep(seg(s, 0.627, 0.665)));
+    if (veil) { veil.style.opacity = veilO.toFixed(3); veil.style.visibility = veilO < 0.005 ? 'hidden' : 'visible'; veil.style.setProperty('--k', sstep(seg(s, 0.602, 0.665)).toFixed(3)); }
 
-    // Intro: particles gather into the robot, then the solid robot fades in over them.
-    const intro = INTRO ? clamp(t / INTRO) : 1;
-    if (intro < 1 || cloud.visible) {
-      for (let i = 0; i < N; i++) {
-        const u = INTRO ? eout(clamp((t - delay[i]) / 1.7)) : 1;
-        const j = i * 3;
-        cloudPos[j] = L(from[j], target[j], u); cloudPos[j + 1] = L(from[j + 1], target[j + 1], u); cloudPos[j + 2] = L(from[j + 2], target[j + 2], u);
-      }
-      cloudGeo.attributes.position.needsUpdate = true;
-    }
-    const solid = INTRO ? sstep(seg(t, 1.7, 2.6)) : 1;
-    cloud.material.opacity = 0.85 * (1 - sstep(seg(t, 2.1, 3.0))) * (1 - seg(s, 0, 0.05));
-    cloud.visible = cloud.material.opacity > 0.01;
-    shells.forEach((mt) => { mt.opacity = solid; mt.transparent = solid < 1; mt.depthWrite = solid > 0.5; });
+    // ---------- Switch worlds behind the veil ----------
+    if (under && mode !== 'sea') { mode = 'sea'; orbit.visible = false; sea.group.visible = true; scene.environment = envSea; scene.fog = seaFog; hd.bloomPass.strength = 0.5; }
+    if (!under && mode !== 'orbit') { mode = 'orbit'; orbit.visible = true; sea.group.visible = false; scene.fog = null; hd.bloomPass.strength = 0.42; }
+    if (mode === 'orbit' && scene.environment !== envSpace) { scene.environment = envSpace; scene.background.set(0x000000); }
 
-    // Pose: rest (hero) → straight up (parts) → rest (snap) → bent over the workpiece (finale)
-    const wobble = calm ? 0 : Math.sin(t * 0.6) * 0.04;
-    const yawHero = -0.35 + pointer.x * 0.5 + (calm ? 0 : Math.sin(t * 0.25) * 0.15);
-    const yaw = L(L(yawHero, -0.55, kEx), -0.45, kEnd);
-    const sh = L(L(bot.rest.sh + wobble, 0, kEx), -0.6, kEnd);
-    const el = L(L(bot.rest.el - wobble, 0, kEx), -1.6 + (calm ? 0 : Math.sin(t * 1.3) * 0.05), kEnd);
-    const wr = L(L(bot.rest.wr, 0, kEx), -0.94, kEnd);
-    const grip = kEnd;
-    bot.apply({ yaw, sh, el, wr, explode: kEx, open: kOpen, grip });
+    if (mode === 'orbit') {
+      // The robot: floating pose, straightening and opening for the parts view
+      bot.pose(calm ? 0 : t, kSplit, pointer);
+      bot.setExplode(kSplit);
+      bot.setGhost(kSplit);
+      const pulse = 0.85 + 0.15 * Math.sin(t * 2.2);
+      bot.setGlow((0.9 + boot * 2.2) * pulse * (1 - kSplit * 0.75) * intro, (1.0 + boot * 2.6) * pulse * (1 - kSplit * 0.7) * intro, kDive * 1.6 + (calm ? 0 : Math.max(0, Math.sin(t * 0.9)) ** 12 * 0.9));
+      rig.rotation.set(L(0.08, 0, kSplit) + (calm ? 0 : Math.sin(t * 0.21) * 0.03) * (1 - kSplit), L(-0.52 + (calm ? 0 : Math.sin(t * 0.17) * 0.1), -0.38, kSplit) + L(0, 0.25, kBust), L(-0.12 + (calm ? 0 : Math.sin(t * 0.13) * 0.03), 0, kSplit));
+      rig.position.set(0, (calm ? 0 : Math.sin(t * 0.4) * 0.06) * (1 - kSplit) - (1 - intro) * 0.9, 0);
 
-    // Where the rig is: on the studio floor, then away down the tunnel, then at its end for the finale
-    rig.position.set(0, 0, L(0, tunnelEnd - 6, kEnd));
-    rig.scale.setScalar(L(1, 0.2, kGone * (1 - kEnd)) || 0.0001);
-    rig.visible = !(kGone > 0.99 && kEnd < 0.01);
-    shadow.material.opacity = (1 - kEx) * (1 - kGone) * 0.9;
+      // The hologram: above the head, then down into it
+      bot.anchors.crown.getWorldPosition(headW); rig.worldToLocal(headW);
+      const hover = 1.18 + (calm ? 0 : Math.sin(t * 0.8) * 0.04);
+      brain.group.position.set(headW.x, headW.y + L(hover, -0.38, kDrop), headW.z);
+      brain.group.scale.setScalar(L(0.82, 0.3, kDrop));
+      brain.group.rotation.y = (calm ? 0.5 : t * 0.25) + s * 6;
+      brain.update(t, kHolo, hd.dpr, L(1.35, 0.6, kDrop));
+      // the pulse of light when it lands
+      const ring = seg(s, 0.44, 0.5);
+      shock.visible = ring > 0 && ring < 1;
+      shock.position.set(headW.x, headW.y - 0.38, headW.z); shock.rotation.x = Math.PI / 2;
+      shock.scale.setScalar(0.2 + eout(ring) * 3.4);
+      shock.material.color.setRGB(0.3 * (1 - ring) * 3, 0.8 * (1 - ring) * 3, 1.0 * (1 - ring) * 3);
 
-    // The core: hidden at first, floating beside the open head, then flown into the socket; it then glows in the head
-    bot.socket.material.opacity = kOpen * (1 - kFly) * (0.6 + 0.4 * Math.sin(t * 4));
-    bot.root.updateMatrixWorld(true);
-    bot.socket.getWorldPosition(coreHome);
-    const flyFrom = w2.set(coreHome.x + 5, coreHome.y + 1.2, coreHome.z + 6);
-    bot.core.visible = kFly > 0.001 && rig.visible;
-    bot.core.position.lerpVectors(flyFrom, coreHome, eout(kFly));
-    bot.core.scale.set(1, 1.35, 1).multiplyScalar(L(2.2, 1, kFly) * rig.scale.x);
-    bot.core.rotation.y = t * (calm ? 0 : 1.6) + (1 - kFly) * 6;
-    const lit = sstep(seg(s, 0.43, 0.48));
-    bot.mats.core.emissiveIntensity = 1.2 + lit * 2.2;
-    bot.coreLight.intensity = lit * 6 * (1 - kGone);
-    bot.mats.seam.opacity = lit;
-    bot.halo.material.opacity = (0.35 + lit * 0.65) * (1 - kGone);
-    bot.mats.joint.color.setRGB(L(1, 0.11, kEnd), L(0.31, 0.12, kEnd), L(0.07, 0.15, kEnd));
+      // Light: the sun rises over the limb as the page opens
+      const rise = L(-0.075, -0.018, intro);
+      v.set(sunDir.x, rise, sunDir.z).normalize();
+      // on the way down the daylight comes round, so the fall is into a bright blue planet
+      space.uniforms.uSun.value.copy(v).lerp(w.copy(camera.position).sub(EARTH).normalize(), eio(seg(s, 0.515, 0.565)) * 0.8).normalize();
+      space.sunG.position.copy(v).multiplyScalar(420).add(camera.position);
+      space.stars.position.copy(camera.position);
+      sunLight.position.copy(v).multiplyScalar(30); sunLight.intensity = 5.2 * intro * (1 - kSplit * 0.45);
+      fill.intensity = 1.0 * (0.4 + 0.6 * intro);
+      space.uniforms.uHaze.value = sstep(seg(s, 0.598, 0.624));
+      space.uniforms.uAir.value = 1 - sstep(seg(s, 0.53, 0.57));
+      space.starMat.uniforms.uFade.value = 1 - sstep(seg(s, 0.54, 0.58));
+      space.update(t, hd.dpr);
 
-    // Camera path
-    const exX = sm ? 0 : -1.4;
-    if (sm) {
-      camPos.set(0, L(2.8, 4.6, kEx), L(23, 25, kEx)); camAt.set(0, L(2.6, 4.3, kEx), 0);
+      // Camera: beside the robot, back for the parts, close for the wake, then down to the planet
+      if (sm) { cp.set(0, 0.2, 18.5); ca.set(0, 0.2, 0); } else { cp.set(-0.5, 0.5, 8.4); ca.set(-0.5, 0.42, 0); }
+      cp.lerp(v.set(sm ? 0 : -0.4, 1.0, sm ? 23 : 14.6), kSplit); ca.lerp(w.set(sm ? 0 : -0.4, 1.0, 0), kSplit);
+      cp.lerp(v.set(sm ? 0 : -0.9, 1.25, sm ? 8.2 : 5.6), kBust); ca.lerp(w.set(sm ? 0 : -0.5, 1.1, 0), kBust);
+      diveTo.copy(cp).sub(EARTH).normalize().multiplyScalar(ER + 13).add(EARTH);
+      cp.lerp(diveTo, kDive); ca.lerp(EARTH, eio(seg(s, 0.515, 0.565)));
+      camera.up.set(Math.sin(kDive * 0.5), Math.cos(kDive * 0.5), 0);
+      camera.position.copy(cp); camera.lookAt(ca);
+      camera.position.x += pointer.x * 0.3 * (1 - kDive); camera.position.y -= pointer.y * 0.2 * (1 - kDive);
+      // where the robot sits in the frame: right of the copy on wide screens, above it on phones
+      const fx = sm ? 0 : L(L(0.2, 0.19, kSplit), 0.16, kBust) * (1 - kDive);
+      const fy = sm ? L(L(-0.27, 0.03, kSplit), -0.16, kBust) * (1 - kDive) : 0;
+      camera.setViewOffset(W, H, -fx * W, -fy * H, W, H);
+      hd.finish.uniforms.uFade.value = L(0.0, 1, sstep(clamp(t / 1.4)));
     } else {
-      camPos.set(L(0, -1.2, kEx), L(2.6, 4.9, kEx), L(12.5, 21.5, kEx));
-      camAt.set(L(-1.6, -3.4, kEx), L(2.2, 4.5, kEx), 0);
+      camera.up.set(0, 1, 0);
+      const k = seg(s, 0.625, 1);
+      sea.update(t, dt / 1000, k, camera, { W, H, sm, pointer, hd, scene, fog: seaFog });
+      hd.finish.uniforms.uFade.value = 1;
     }
-    const snapIn = eio(seg(s, 0.44, 0.52)) * (1 - kGone);
-    camPos.lerp(v.set(sm ? 0 : 1.2, 4.0, sm ? 19 : 10.5), snapIn * 0.8);
-    camAt.lerp(w2.set(sm ? 0 : -1.6, sm ? 4.2 : 3.4, 0), snapIn * 0.8);
-    // Into and through the tunnel
-    const dive = eio(seg(s, 0.55, 0.62));
-    if (dive > 0) {
-      const z = L(TZ + 9, tunnelEnd + 2.5, sstep(kTun));
-      camPos.lerp(v.set(0, TY, z), dive);
-      camAt.lerp(w2.set(0, TY, z - 10), dive);
-    }
-    if (kEnd > 0) {
-      const ez = tunnelEnd - 6;
-      camPos.lerp(v.set(sm ? 1.5 : 1.0, 3.4, ez + (sm ? 21 : 11)), kEnd);
-      camAt.lerp(w2.set(sm ? 1.2 : -0.6, sm ? 2.6 : 2.0, ez), kEnd);
-    }
-    camera.position.copy(camPos); camera.lookAt(camAt);
-    // Phones: slide the picture up or sideways so the type below or beside it never sits on the robot
-    const shY = sm ? L(L(L(L(0.26, -0.03, kEx), 0.2, snapIn), 0, dive), 0.24, kEnd) : 0;
-    const shX = sm ? L(0, 0.2, kEx) * (1 - snapIn) * (1 - dive) : 0;
-    camera.setViewOffset(W, H, -shX * W, shY * H, W, H);
-    camera.position.x += pointer.x * 0.25 * (1 - dive); camera.position.y -= pointer.y * 0.15 * (1 - dive);
 
-    // Tunnel: visible while we pass through it, rings turning gently
-    tunnel.visible = s > 0.5 && s < 0.95;
-    if (tunnel.visible) {
-      tunnel.children.forEach((ring, i) => { ring.rotation.z = (calm ? 0 : t * ring.userData.spin) + s * (i % 2 ? 2 : -2); });
-      let best = null, bd = Infinity;
-      for (const c of cards) { c.getWorldPosition(v); const d = camera.position.z - v.z; if (d > 0.8 && d < bd) { bd = d; best = c; } c.material.opacity = clamp((camera.position.z - v.z + 1) / 3) * clamp((v.z - camera.position.z + 26) / 8); }
-      if (passingName && best) passingName.textContent = best.userData.name;
-    }
-    if (passing) { const o = sstep(seg(s, 0.6, 0.64)) * (1 - sstep(seg(s, 0.8, 0.84))); passing.style.opacity = o; passing.style.visibility = o < 0.01 ? 'hidden' : 'visible'; }
-
-    // Finale: the robot welds a seam on a plate; the arc lights it blue-white; sparks fly
-    workpiece.visible = kEnd > 0.01;
-    bot.tipPoint.getWorldPosition(v);
-    workpiece.position.set(v.x, v.y - 0.1, v.z);
-    stand.position.set(v.x, (v.y - 0.19) / 2, v.z); stand.scale.y = Math.max(0.01, v.y - 0.19); stand.visible = workpiece.visible;
-    const welding = kEnd > 0.6 && rig.visible;
-    arc.position.copy(v);
-    flare.position.copy(v); flare.visible = welding; flare.scale.setScalar(1.1 + Math.random() * 0.6);
-    arc.intensity = welding ? 4 + Math.random() * 3 : 0;
-    sparkClock += dt;
-    if (welding && !calm) sparks.emit(v, 16 + (Math.random() * 14 | 0), 1.1);
-    sparks.step(dt / 1000, workpiece.position.y + 0.09);
-
-    // Labels follow their parts in the open view
-    const show = sstep(seg(s, 0.17, 0.23)) * (1 - sstep(seg(s, 0.34, 0.39)));
+    // ---------- Labels ----------
+    const show = sstep(seg(s, 0.165, 0.215)) * (1 - sstep(seg(s, 0.3, 0.34)));
     labs.forEach((l, i) => {
-      const o = show * sstep(seg(s, 0.17 + i * 0.012, 0.21 + i * 0.012));
-      if (o < 0.01) { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
+      const o = show * sstep(seg(s, 0.165 + i * 0.012, 0.205 + i * 0.012));
+      if (o < 0.01 || mode !== 'orbit') { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
       anchorOf[l.a].getWorldPosition(v);
       const p = toScreen(v, camera, W, H);
       const lw = l.el.offsetWidth;
-      const x = sm ? 16 : W * 0.36, y = (sm ? [0.3, 0.44, 0.58, 0.72] : [0.31, 0.46, 0.61, 0.76])[i] * H;
+      const x = sm ? 16 : W * 0.046, y = (sm ? [0.29, 0.47, 0.6, 0.73] : [0.36, 0.55, 0.68, 0.81])[i] * H;
       l.el.style.visibility = 'visible'; l.el.style.opacity = o;
       l.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      l.line.setAttribute('x1', p.x); l.line.setAttribute('y1', p.y); l.line.setAttribute('x2', x + lw + 10); l.line.setAttribute('y2', y + 10);
+      l.line.setAttribute('x1', p.x); l.line.setAttribute('y1', p.y); l.line.setAttribute('x2', Math.min(x + lw + 14, p.x - 6)); l.line.setAttribute('y2', y + 12);
       l.dot.setAttribute('cx', p.x); l.dot.setAttribute('cy', p.y);
-      l.line.style.opacity = o; l.dot.style.opacity = o;
+      l.line.style.opacity = o * 0.7; l.dot.style.opacity = o;
     });
 
-    renderer.render(scene, camera);
+    hd.render(dt, now);
   });
 }
