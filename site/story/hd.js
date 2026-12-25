@@ -11,16 +11,18 @@ import { HDRLoader } from '../vendor/three-0.187/jsm/loaders/HDRLoader.js';
 import { CAPTURE, glowTexture } from './common.js?v=a53535b6';
 
 const Finish = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.028 }, uFringe: { value: 0.0012 }, uFade: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.028 }, uFringe: { value: 0.0012 }, uFade: { value: 1 }, uWater: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uTime, uVig, uGrain, uFringe, uFade; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uTime, uVig, uGrain, uFringe, uFade, uWater; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
       vec2 d = vUv - 0.5; float r2 = dot(d, d);
-      vec2 off = d * r2 * uFringe * 4.0;
-      vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
-      c *= 1.0 - uVig * smoothstep(0.12, 0.62, r2);
+      // under water the picture swims a little, most at the edges, and the fringing is stronger
+      vec2 uv = vUv + uWater * (0.0011 + r2 * 0.006) * vec2(sin(vUv.y * 21.0 + uTime * 1.6), cos(vUv.x * 17.0 + uTime * 1.25));
+      vec2 off = d * r2 * uFringe * 4.0 * (1.0 + uWater * 1.6);
+      vec3 c = vec3(texture2D(tDiffuse, uv + off).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - off).b);
+      c *= 1.0 - uVig * smoothstep(0.12, 0.62, r2) * (1.0 + uWater * 0.35);
       c += (h(gl_FragCoord.xy + fract(uTime) * 91.7) - 0.5) * uGrain;
       gl_FragColor = vec4(c * uFade, 1.0);
     }`,

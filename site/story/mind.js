@@ -50,6 +50,7 @@ export function buildMind(bot, rig) {
 
   const blue = new THREE.Color(0.3, 0.68, 1.0), red = new THREE.Color(1.0, 0.22, 0.12), green = new THREE.Color(0.35, 1.0, 0.7);
   const tgt = new THREE.Vector3(), eye = new THREE.Vector3(), elb = new THREE.Vector3(), mid = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+  const down = new THREE.Vector3(0, -1, 0), into = face.clone().negate();
   const state = { judged: [0, 0, 0], phase: 0 };
 
   return {
@@ -66,14 +67,15 @@ export function buildMind(bot, rig) {
       ring.material.color.setRGB(0.5 * (1 + 0.4 * Math.sin(tt * 3)), 1.6, 2.6);
       const act = eio(seg(k, 0.78, 0.95));
       // the real arm waits at the robot's side while the futures are weighed
-      { const A = bot.arms[1], r = on; A.sh.rotation.set(A.sh.rotation.x + (0.1 - A.sh.rotation.x) * r, A.sh.rotation.y * (1 - r), A.sh.rotation.z + (0.16 - A.sh.rotation.z) * r); A.el.rotation.set(A.el.rotation.x + (-0.32 - A.el.rotation.x) * r, A.el.rotation.y * (1 - r), A.el.rotation.z * (1 - r)); A.wr.rotation.set(A.wr.rotation.x * (1 - r), A.wr.rotation.y * (1 - r), A.wr.rotation.z * (1 - r)); }
+      { const A = bot.arms[1], r = on; A.sh.rotation.set(A.sh.rotation.x + (0.1 - A.sh.rotation.x) * r, A.sh.rotation.y * (1 - r), A.sh.rotation.z + (0.16 - A.sh.rotation.z) * r); A.el.rotation.set(A.el.rotation.x + (-0.32 - A.el.rotation.x) * r, A.el.rotation.y * (1 - r), A.el.rotation.z * (1 - r)); A.wr.rotation.set(A.wr.rotation.x * (1 - r), A.wr.rotation.y + (-1.25 - A.wr.rotation.y) * r, A.wr.rotation.z * (1 - r)); }
       const fail = [sstep(seg(k, 0.46, 0.56)), sstep(seg(k, 0.58, 0.68)), 0], pass = sstep(seg(k, 0.68, 0.76));
       futures.forEach((f, i) => {
         const appear = sstep(seg(k, 0.1 + i * 0.07, 0.22 + i * 0.07));
         // every future starts as the resting arm and grows out to its own reach
-        f.arm.sh.rotation.copy(bot.arms[1].sh.rotation); f.arm.el.rotation.copy(bot.arms[1].el.rotation);
-        tgt.copy(port).addScaledVector(face, 0.13).add(f.miss);
-        bot.reach(f.arm, tgt, f.pole, eio(appear));
+        f.arm.sh.rotation.copy(bot.arms[1].sh.rotation); f.arm.el.rotation.copy(bot.arms[1].el.rotation); f.arm.wr.rotation.copy(bot.arms[1].wr.rotation);
+        // an open hand, palm down, fingertips going in to the port
+        tgt.copy(port).addScaledVector(face, 0.085).add(f.miss);
+        bot.aim(f.arm, down, into); bot.place(f.arm, tgt, f.pole, bot.TIPS, eio(appear)); bot.curl(f.arm, 0.14, 0.2);
         f.mat.uniforms.uTime.value = tt;
         const c = f.mat.uniforms.uColor.value;
         if (f.good) { c.copy(blue).lerp(green, pass); f.mat.uniforms.uOpacity.value = appear * on * (1 + pass * 0.6) * (1 - act); f.mat.uniforms.uBurn.value = 0; }
@@ -81,8 +83,8 @@ export function buildMind(bot, rig) {
         state.judged[i] = f.good ? pass : fail[i];
       });
       // the real arm takes the future that held
-      tgt.copy(port).addScaledVector(face, 0.13);
-      if (act > 0) bot.reach(bot.arms[1], tgt, futures[2].pole, act * on);
+      tgt.copy(port).addScaledVector(face, 0.085);
+      if (act > 0) { bot.aim(bot.arms[1], down, into); bot.place(bot.arms[1], tgt, futures[2].pole, bot.TIPS, act * on); }
       // line of sight: to each future in turn while it is being judged
       const which = k < 0.57 ? 0 : k < 0.68 ? 1 : 2;
       const look = which === 0 ? sstep(seg(k, 0.42, 0.47)) * (1 - sstep(seg(k, 0.55, 0.58))) : which === 1 ? sstep(seg(k, 0.575, 0.6)) * (1 - sstep(seg(k, 0.665, 0.69))) : sstep(seg(k, 0.68, 0.7)) * (1 - sstep(seg(k, 0.76, 0.8)));

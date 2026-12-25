@@ -8,15 +8,15 @@
 //   6 the dive  the robot tips over and falls: glowing air, cloud, the ocean coming up, the splash
 //   7 seabed    it swims down to a pipeline lit by a maintenance vehicle and starts to weld: the next page
 import * as THREE from 'three';
-import { buildAndroid } from './android.js?v=1c71e2c8';
+import { buildAndroid } from './android.js?v=476f6e4a';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=3e475fe7';
-import { buildSea } from './sea.js?v=5b496583';
+import { buildSea } from './sea.js?v=24f1f687';
 import { buildDive } from './dive.js?v=3205d63a';
-import { buildMind } from './mind.js?v=20862906';
-import { buildVignettes } from './vignettes.js?v=2e4162cc';
+import { buildMind } from './mind.js?v=7f3ea897';
+import { buildVignettes } from './vignettes.js?v=7746a8ef';
 import { buildMatrix } from './matrix.js?v=4ef950a8';
-import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=5518154a';
+import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=11a8e2fe';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
@@ -124,6 +124,7 @@ function start() {
   });
   const sea = buildSea({ small });
   sea.group.visible = false; scene.add(sea.group);
+  sea.dress(bot);
   const envSea = bakeEnv(hd.renderer, (s, glow) => {
     glow(0x0f4f73, 0.9, new THREE.PlaneGeometry(300, 300), [0, 90, 0]).lookAt(0, 0, 0);
     glow(0xdff6ff, 14, new THREE.SphereGeometry(4, 16, 12), [-10, 14, 40]);
@@ -217,6 +218,7 @@ function start() {
       scene.fog = mode === 'sea' ? seaFog : null;
       hd.bloomPass.strength = mode === 'sea' ? 0.26 : mode === 'air' ? 0.36 : 0.42;
       if (mode !== 'sea') scene.background.set(0x000000);
+      hd.finish.uniforms.uWater.value = mode === 'sea' && !calm ? 1 : 0;
       if (mode !== 'orbit') { bot.setExplode(0); bot.setGhost(0); brain.group.visible = false; shock.visible = false; mind.update(t, 0, 0); }
       else brain.group.visible = true;
       rig.scale.setScalar(1); camera.up.set(0, 1, 0); scene.environmentIntensity = mode === 'sea' ? 0.5 : 1;

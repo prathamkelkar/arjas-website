@@ -172,17 +172,6 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .for { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-l); }
 .for li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--line-l); font-weight: 600; letter-spacing: -0.025em; font-size: clamp(1.4rem, 2.8vw, 2.5rem); line-height: 1.1; }
 .for li::before { content: ""; width: 12px; height: 12px; background: var(--signal); transform: rotate(45deg) translateY(-4px); }
-.call { text-align: center; }
-.call .big { max-width: 14ch; margin-inline: auto; }
-.call .sub { margin-inline: auto; }
-.call .acts { justify-content: center; }
-.foot { border-top: 1px solid var(--line-l); padding: 48px var(--pad) 28px; color: var(--paper); background: var(--graphite); }
-.foot__row { display: flex; flex-wrap: wrap; gap: 20px 32px; justify-content: space-between; align-items: center; }
-.foot__links { display: flex; flex-wrap: wrap; gap: 24px; list-style: none; padding: 0; margin: 0; }
-.foot__links a, .foot__legal a { color: inherit; text-decoration: none; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.72; }
-.foot__links a:hover { opacity: 1; }
-.foot__legal { font-size: var(--text-xs); opacity: 0.6; }
-.foot__mark { display: block; width: 100%; height: auto; margin-top: 40px; color: rgb(242 241 237 / 0.07); }
 
 /* ---------- Phones ---------- */
 @media (max-width: 52rem) {
@@ -253,6 +242,67 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
    after another. The class story-on is set in the page's head and removed if the script fails to load. */
 html:not(.story-on) .story { height: auto !important; }
 html:not(.story-on) .stage { position: static; height: auto; overflow: visible; padding: calc(var(--nav-h) + 8vh) 0 8vh; background: #05070a; color: var(--paper); }
+/* ---------- The end of every page: the call to action above the edge of a planet at sunrise, then the foot on its
+   dark ground. The story begins in orbit and ends here, looking at the same horizon. ---------- */
+.call { position: relative; isolation: isolate; overflow: clip; text-align: center; border-top: 0; display: grid; align-content: center; min-height: min(104svh, 1040px); padding-block: clamp(120px, 15vw, 220px) calc(var(--ground) + clamp(72px, 9vw, 150px)); --ground: clamp(120px, 17vw, 270px); }
+.call .big { max-width: 14ch; margin-inline: auto; }
+.call .sub { margin-inline: auto; }
+.call .acts { justify-content: center; margin-top: 36px; }
+.call .btn--solid { height: 64px; padding: 0 34px; font-size: 1.0625rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 18px 60px -14px rgb(255 79 18 / 0.8); }
+.call .btn--solid:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 22px 70px -10px rgb(255 79 18 / 0.95); }
+.horizon { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; --lift: calc(var(--ground) * (0.5 + 0.5 * var(--p, 1))); }
+.horizon i { position: absolute; display: block; }
+.horizon__stars { inset: 0; opacity: 0.75; -webkit-mask-image: linear-gradient(#000 35%, transparent 86%); mask-image: linear-gradient(#000 35%, transparent 86%); background-image:
+  radial-gradient(1.3px 1.3px at 31px 47px, rgb(255 255 255 / 0.95) 50%, transparent 52%), radial-gradient(1px 1px at 163px 121px, rgb(210 230 255 / 0.9) 50%, transparent 52%),
+  radial-gradient(1.6px 1.6px at 97px 201px, rgb(255 240 220 / 0.9) 50%, transparent 52%), radial-gradient(1px 1px at 259px 63px, rgb(255 255 255 / 0.7) 50%, transparent 52%),
+  radial-gradient(1px 1px at 211px 263px, rgb(200 220 255 / 0.8) 50%, transparent 52%);
+  background-size: 197px 173px, 251px 229px, 313px 281px, 379px 337px, 443px 401px; }
+/* the sun sits on the edge, half behind the planet; a thin streak of lens flare crosses it */
+.horizon__sun { left: 73%; top: calc(100% - var(--lift) + 2.25vw); width: clamp(300px, 54vw, 900px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: calc(0.25 + 0.75 * var(--p, 1)); scale: calc(0.7 + 0.3 * var(--p, 1));
+  background: radial-gradient(closest-side, #fff 0, #fff 2.2%, rgb(255 236 205 / 0.95) 4.5%, rgb(255 170 90 / 0.55) 11%, rgb(255 96 30 / 0.24) 28%, rgb(255 80 20 / 0.08) 50%, transparent 72%); }
+.horizon__sun::after { content: ""; position: absolute; left: -45%; right: -45%; top: 50%; height: 2px; translate: 0 -50%; background: linear-gradient(90deg, transparent, rgb(255 190 130 / 0.55) 35%, #fff 50%, rgb(255 190 130 / 0.55) 65%, transparent); filter: blur(0.6px); }
+.horizon__planet { left: 50%; top: calc(100% - var(--lift)); width: 240vw; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, #06080c 0, #06080c 98.4%, #0b1830 99.5%, #123a7a 100%);
+  box-shadow: 0 0 0 1px rgb(160 205 255 / 0.4), 0 -3px 22px 1px rgb(90 160 255 / 0.5), 0 -24px 120px 6px rgb(50 100 235 / 0.26), inset 0 70px 150px -70px rgb(70 135 255 / 0.3); }
+/* where the sun meets the edge the rim burns white, then orange */
+.horizon__rim { left: 73%; top: calc(100% - var(--lift) + 2.25vw); width: clamp(90px, 13vw, 240px); height: 3px; translate: -50% -50%; rotate: 11deg; border-radius: 3px; opacity: var(--p, 1);
+  background: linear-gradient(90deg, transparent, rgb(255 140 60 / 0.9) 30%, #fff 50%, rgb(255 140 60 / 0.9) 70%, transparent); box-shadow: 0 0 18px 3px rgb(255 150 70 / 0.7); }
+
+.foot { position: relative; z-index: 2; overflow: clip; background: #06080c; color: var(--paper); padding: clamp(36px, 5vw, 72px) var(--pad) 26px; }
+.foot__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr)); gap: 44px var(--pad); max-width: 1440px; margin: 0 auto; align-items: start; }
+.foot__logo { display: inline-block; color: var(--paper); }
+.foot__logo svg { display: block; width: 138px; height: auto; }
+.foot__tag { margin: 20px 0 0; max-width: 18ch; font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; font-size: clamp(1.5rem, 2.6vw, 2.375rem); }
+.foot__tag em { font-style: normal; color: var(--signal); }
+.foot__h { margin: 6px 0 12px; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--signal); }
+.end__col ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.end__col a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; text-decoration: none; font-size: 1.0625rem; opacity: 0.74; transition: opacity var(--dur-short) ease, transform var(--dur-short) var(--ease-out); }
+.end__col a::after { content: "→"; color: var(--signal); opacity: 0; transform: translateX(-8px); transition: opacity var(--dur-short) ease, transform var(--dur-short) var(--ease-out); }
+.end__col a:hover, .end__col a:focus-visible { opacity: 1; transform: translateX(4px); }
+.end__col a:hover::after, .end__col a:focus-visible::after { opacity: 1; transform: none; }
+.end__col a[aria-current] { opacity: 1; }
+/* the name, the full width of the page: faint, and lit from left to right as the page reaches its end */
+.foot__word { position: relative; max-width: 1440px; margin: clamp(36px, 6vw, 84px) auto 0; }
+.foot__mark { display: block; width: 100%; height: auto; margin: 0; color: rgb(242 241 237 / 0.07); }
+.foot__mark--lit { position: absolute; inset: 0; color: rgb(242 241 237 / 0.86); -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--p, 1) * 135% - 35%), transparent calc(var(--p, 1) * 135% - 4%)); mask-image: linear-gradient(100deg, #000 calc(var(--p, 1) * 135% - 35%), transparent calc(var(--p, 1) * 135% - 4%)); }
+.foot__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1440px; margin: clamp(24px, 3vw, 40px) auto 0; padding-top: 18px; border-top: 1px solid var(--line-l); }
+.foot__legal { margin: 0; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
+.end__top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.74; transition: opacity var(--dur-short) ease; }
+.end__top:hover { opacity: 1; }
+.end__top i { font-style: normal; display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line-l); border-radius: 50%; transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) ease; }
+.end__top:hover i { transform: translateY(-3px); border-color: var(--signal); }
+/* a page with no call to action above its foot (the contact page) gets the planet's edge as the top of the foot */
+.foot--edge { padding-top: clamp(90px, 12vw, 170px); }
+.foot--edge::before { content: ""; position: absolute; left: 50%; top: clamp(26px, 4vw, 56px); width: 240vw; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #06080c 0, #06080c 98.4%, #0b1830 99.5%, #123a7a 100%); box-shadow: 0 0 0 1px rgb(160 205 255 / 0.4), 0 -3px 22px 1px rgb(90 160 255 / 0.5), 0 -24px 120px 6px rgb(50 100 235 / 0.26); }
+.foot--edge { background: #020306; }
+.foot--edge > * { position: relative; }
+@media (max-width: 52rem) {
+  .foot__grid { grid-template-columns: 1fr 1fr; }
+  .foot__brand { grid-column: 1 / -1; }
+  .call .btn--solid { height: 58px; padding: 0 28px; }
+}
+
 @media (max-width: 52rem) { .wipe-hint { display: none; } } /* on a phone the scroll wipes the blueprint, and the notes need the room */
 
 /* ---------- Scroll motion below the story (after.js). Each piece carries --p: 0 as it comes onto the screen, 1 once it
@@ -278,8 +328,6 @@ html:not(.story-on) .stage { position: static; height: auto; overflow: visible; 
 .dg .scan { stroke: rgb(120 200 255 / 0.9); }
 .dg .arm1 { transform-box: view-box; transform-origin: 177px 70px; }
 .dg .arm2 { transform-box: view-box; transform-origin: 200px 40px; }
-.call { position: relative; isolation: isolate; }
-.call::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(980px, 130vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(255 90 28 / 0.2), rgb(255 90 28 / 0.05) 55%, transparent 72%); }
 .rv [data-rv] { --p: 0; }
 .rv [data-rv="rise"] { opacity: var(--p); transform: translate3d(0, calc((1 - var(--p)) * 48px), 0); }
 .rv [data-rv="card"] { opacity: min(1, calc(var(--p) * 1.5)); transform: perspective(1000px) translate3d(0, calc((1 - var(--p)) * 96px), 0) rotateX(calc((1 - var(--p)) * 14deg)); transform-origin: 50% 100%; }
@@ -290,8 +338,6 @@ html:not(.story-on) .stage { position: static; height: auto; overflow: visible; 
 .rv .seam b { left: calc(var(--p) * 100%); opacity: calc(clamp(0, calc(var(--p) * 12), 1) * clamp(0, calc((1 - var(--p)) * 12), 1)); }
 .rv .dg .dr { stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc(var(--p) * 2.4 - var(--d, 0)), 1)); }
 .rv .dg .dot, .rv .dg .scan { opacity: clamp(0, calc(var(--p) * 2.4 - 1.2), 1); }
-.rv .call::before { opacity: var(--p); scale: calc(0.45 + 0.55 * var(--p)); }
-.rv .foot__mark[data-rv] { opacity: var(--p); transform: translate3d(0, calc((1 - var(--p)) * 60px), 0); }
 @keyframes dg-scan { from { transform: translateY(0); } to { transform: translateY(68px); } }
 @keyframes dg-swing1 { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 @keyframes dg-swing2 { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }

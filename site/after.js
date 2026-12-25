@@ -30,7 +30,12 @@
 
   // where each element sits on the page, measured from its layout box so its own movement never feeds back
   const top = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
-  const measure = () => { items.forEach((it) => { it.y = top(it.el); it.h = it.el.offsetHeight; }); };
+  // An element close to the end of the page can never be scrolled far enough to arrive, so its journey is shortened
+  // to end where the page does.
+  const measure = () => {
+    const vh = innerHeight, max = Math.max(0, root.scrollHeight - vh);
+    items.forEach((it) => { it.y = top(it.el); it.h = it.el.offsetHeight; it.cap = Math.min(1, Math.max(0.15, (max + vh * 0.94 - it.y) / (vh * it.span) - it.delay)); });
+  };
   root.classList.add('rv');
   measure();
   addEventListener('resize', measure);
@@ -44,7 +49,7 @@
     const dt = Math.min(64, now - (last || now)); last = now;
     const k = 1 - Math.exp(-dt / 130), vh = innerHeight, sy = scrollY;
     for (const it of items) {
-      const raw = (sy + vh * 0.94 - it.y) / (vh * it.span) - it.delay;
+      const raw = ((sy + vh * 0.94 - it.y) / (vh * it.span) - it.delay) / it.cap;
       const goal = raw < 0 ? 0 : raw > 1 ? 1 : raw;
       it.cur += (goal - it.cur) * k;
       if (Math.abs(goal - it.cur) < 0.0006) it.cur = goal;

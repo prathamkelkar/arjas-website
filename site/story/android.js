@@ -130,6 +130,7 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
   // ---------- Arms ----------
   // One arm, hanging from its shoulder. With "only" set, every piece takes that one material (used for the faint
   // "possible future" arms) and nothing is registered for the exploded view.
+  const HAND = 1.4;
   function makeArm(side, parent, only) {
     const m = (mat) => only || mat;
     const put = (par, geo, mat, pos, rot, scl) => { const x = mesh(par, geo, m(mat), pos, rot, scl); if (only) { x.castShadow = false; x.receiveShadow = false; x.renderOrder = 6; } return x; };
@@ -151,23 +152,32 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
     }
     const wr = group(el, [0, -0.63, 0]);
     put(wr, new THREE.CylinderGeometry(0.072, 0.066, 0.06, S(40)), M.metal);
-    put(wr, rbox(0.13, 0.15, 0.062, 0.028), M.graphite, [0, -0.11, 0]);
-    if (!only) put(wr, rbox(0.1, 0.07, 0.012, 0.006), M.ceramic, [0, -0.1, -0.034]);
+    // the hand, a little larger than life so it reads at a distance: a palm with a plate on its back, four fingers
+    // of two joints each, and a thumb. The fingers run along -y, the palm faces +z.
+    const hd = group(wr); hd.scale.setScalar(HAND);
+    put(hd, rbox(0.13, 0.15, 0.058, 0.026), M.graphite, [0, -0.11, 0]);
+    if (!only) { put(hd, rbox(0.1, 0.085, 0.012, 0.006), M.ceramic, [0, -0.1, -0.032]); put(hd, rbox(0.105, 0.02, 0.05, 0.008), M.metal, [0, -0.182, 0]); }
     const fingers = [];
     for (let i = 0; i < 4; i++) {
-      const f = group(wr, [-0.047 + i * 0.031, -0.19, 0]);
-      put(f, new THREE.CapsuleGeometry(0.0165, 0.05, S(8), S(20)), M.graphite, [0, -0.03, 0]);
-      const f2 = group(f, [0, -0.07, 0]);
-      put(f2, new THREE.CapsuleGeometry(0.015, 0.04, S(8), S(20)), M.graphite, [0, -0.026, 0]);
-      if (!only) put(f2, new THREE.SphereGeometry(0.016, S(16), S(12)), M.metal, [0, -0.052, 0]);
+      const len = [0.92, 1.02, 1.0, 0.86][side === 1 ? 3 - i : i]; // index to little finger, from the thumb side
+      const f = group(hd, [-0.047 + i * 0.031, -0.19, 0]);
+      put(f, new THREE.CapsuleGeometry(0.0155, 0.05 * len, S(8), S(20)), M.graphite, [0, -0.03 * len, 0]);
+      const f2 = group(f, [0, -0.068 * len, 0]);
+      put(f2, new THREE.SphereGeometry(0.0165, S(14), S(10)), M.metal);
+      put(f2, new THREE.CapsuleGeometry(0.014, 0.042 * len, S(8), S(20)), M.graphite, [0, -0.028 * len, 0]);
+      if (!only) put(f2, new THREE.SphereGeometry(0.0155, S(16), S(12)), M.metal, [0, -0.054 * len, 0]);
       fingers.push([f, f2]);
     }
-    const th = group(wr, [-side * 0.072, -0.1, 0.012]);
-    th.rotation.z = -side * 0.7;
-    put(th, new THREE.CapsuleGeometry(0.018, 0.05, S(8), S(20)), M.graphite, [0, -0.04, 0]);
+    // the thumb is on the outer edge of the hand when the palm faces forward, as on a person's hand
+    const th = group(hd, [side * 0.066, -0.07, 0.016]);
+    th.rotation.set(-0.3, 0, side * 0.75);
+    put(th, new THREE.CapsuleGeometry(0.018, 0.045, S(8), S(20)), M.graphite, [0, -0.036, 0]);
+    const th2 = group(th, [0, -0.074, 0]);
+    put(th2, new THREE.CapsuleGeometry(0.016, 0.034, S(8), S(20)), M.graphite, [0, -0.026, 0]);
+    if (!only) put(th2, new THREE.SphereGeometry(0.0165, S(16), S(12)), M.metal, [0, -0.048, 0]);
     const palm = new THREE.Object3D(); palm.position.set(0, -0.2, 0.05); wr.add(palm);
     if (!only) { part(wr, [0, -0.12, 0]); part(el, [0, -0.14, 0]); part(sh, [side * 0.42, 0.04, 0]); }
-    return { sh, el, wr, fingers, palm, side, l1: 0.68, l2: 0.83 };
+    return { sh, el, wr, hd, fingers, th, th2, palm, side, l1: 0.68, l2: 0.83, want: new THREE.Quaternion() };
   }
   const arms = { [-1]: makeArm(-1, root), 1: makeArm(1, root) };
 
@@ -217,6 +227,7 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
     M.core.color.setRGB(0.5 * core, 1.5 * core, 2.6 * core);
     M.jet.color.setRGB(0.7 * jet, 1.3 * jet, 2.6 * jet);
   }
+  const REST = 1.25; // how far a relaxed wrist is rolled in: the palm faces the body and the thumb points forward
   // A floating pose: t in seconds; k 0..1 straightens the body (for the open view); look = pointer x,y
   function pose(t, k = 0, look = { x: 0, y: 0 }) {
     const w = (f, p = 0) => Math.sin(t * f + p);
@@ -226,10 +237,11 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
     const A = arms, G = legs;
     A[1].sh.rotation.set(L(-0.95 + w(0.45) * 0.05, 0), 0, L(0.2, 0.16));
     A[1].el.rotation.set(L(-0.75 + w(0.6, 1) * 0.06, 0), 0, 0);
-    A[1].wr.rotation.set(L(-0.2 + w(0.9) * 0.08, 0), L(0.5, 0), 0);
+    A[1].wr.rotation.set(L(-0.15 + w(0.9) * 0.06, 0), L(-1.0, -REST, k), 0);
     A[-1].sh.rotation.set(L(0.12 + w(0.4, 2) * 0.04, 0), 0, L(-0.3, -0.16));
     A[-1].el.rotation.set(L(-0.42 + w(0.5, 3) * 0.05, 0), 0, 0);
-    A[-1].wr.rotation.set(0, 0, 0);
+    A[-1].wr.rotation.set(0, L(1.05, REST, k), 0);
+    for (const s of [-1, 1]) { A[s].th.rotation.set(-0.3, 0, s * 0.75); A[s].th2.rotation.x = -0.2; }
     for (const s of [-1, 1]) A[s].fingers.forEach(([f, f2], i) => { const c = L(s === 1 ? 0.25 + i * 0.05 + w(1.1, i) * 0.06 : 0.5 + i * 0.06, 0.12); f.rotation.x = -c; f2.rotation.x = -c * 1.2; });
     G[1].hip.rotation.set(L(-0.42 + w(0.35) * 0.03, 0), 0, L(0.06, 0.03));
     G[1].kn.rotation.set(L(0.85 + w(0.4, 1) * 0.04, 0), 0, 0);
@@ -280,12 +292,48 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
     const P = POSES[name]; if (!P || w <= 0) return;
     mixE(head, P.head[0], P.head[1], P.head[2], w);
     waist.rotation.y *= 1 - w;
-    mixE(arms[1].sh, ...P.shR, w); mixE(arms[1].el, P.elR, 0, 0, w); mixE(arms[1].wr, 0, 0, 0, w);
-    mixE(arms[-1].sh, ...P.shL, w); mixE(arms[-1].el, P.elL, 0, 0, w); mixE(arms[-1].wr, 0, 0, 0, w);
+    mixE(arms[1].sh, ...P.shR, w); mixE(arms[1].el, P.elR, 0, 0, w); mixE(arms[1].wr, 0, -REST, 0, w);
+    mixE(arms[-1].sh, ...P.shL, w); mixE(arms[-1].el, P.elL, 0, 0, w); mixE(arms[-1].wr, 0, REST, 0, w);
     mixE(legs[1].hip, P.hipR[0], 0, P.hipR[1], w); mixE(legs[1].kn, P.knR, 0, 0, w);
     mixE(legs[-1].hip, P.hipL[0], 0, P.hipL[1], w); mixE(legs[-1].kn, P.knL, 0, 0, w);
     for (const sd of [-1, 1]) { mixE(legs[sd].an, P.an, 0, 0, w); arms[sd].fingers.forEach(([f, f2]) => { f.rotation.x += (-P.curl - f.rotation.x) * w; f2.rotation.x += (-P.curl * 1.2 - f2.rotation.x) * w; }); }
   }
+  // ---------- Hands ----------
+  // Directions and points are in the robot's own space. A hand's own axes: the fingers run along -y, the palm faces
+  // +z, and the thumb is on the +x edge of one hand and the -x edge of the other (arm.side).
+  const _hx = new THREE.Vector3(), _hy = new THREE.Vector3(), _hz = new THREE.Vector3(), _hm = new THREE.Matrix4(), _hq = new THREE.Quaternion(), _ht = new THREE.Vector3();
+  const PALM = new THREE.Vector3(0, -0.11, 0.04).multiplyScalar(HAND), TIPS = new THREE.Vector3(0, -0.33, 0.01).multiplyScalar(HAND), GRIP = new THREE.Vector3(0, -0.2, 0.062).multiplyScalar(HAND);
+  // an open hand: the palm faces palmDir and the fingers point along fingerDir
+  function aim(arm, palmDir, fingerDir) {
+    _hy.copy(fingerDir).normalize().negate();
+    _hz.copy(palmDir).addScaledVector(_hy, -palmDir.dot(_hy)).normalize();
+    _hx.crossVectors(_hy, _hz);
+    arm.want.setFromRotationMatrix(_hm.makeBasis(_hx, _hy, _hz));
+  }
+  // a fist round a handle: the handle leaves the thumb side of the fist along toolDir, and the palm faces palmDir
+  function fist(arm, toolDir, palmDir) {
+    _hx.copy(toolDir).normalize().multiplyScalar(arm.side);
+    _hz.copy(palmDir).addScaledVector(_hx, -palmDir.dot(_hx)).normalize();
+    _hy.crossVectors(_hz, _hx);
+    arm.want.setFromRotationMatrix(_hm.makeBasis(_hx, _hy, _hz));
+  }
+  // turn the wrist to the orientation asked for by aim() or fist(), with the arm where it is
+  function turnHand(arm, w = 1) {
+    _hq.copy(arm.sh.quaternion).multiply(arm.el.quaternion).invert().multiply(arm.want);
+    arm.wr.quaternion.slerp(_hq, w);
+  }
+  // bring a point of the hand (in the hand's own space: PALM, TIPS or GRIP) to a target, hand turned as asked
+  function place(arm, target, pole, point = PALM, w = 1) {
+    _ht.copy(point).applyQuaternion(arm.want).negate().add(target);
+    const l2 = arm.l2; arm.l2 = 0.63; reach(arm, _ht, pole, w); arm.l2 = l2;
+    turnHand(arm, w);
+  }
+  // close the fingers (0 flat, about 1.3 a fist) and the thumb
+  function curl(arm, c, thumb = c) {
+    arm.fingers.forEach(([f, f2], i) => { f.rotation.x = -c * (1 + i * 0.03); f2.rotation.x = -c * 1.15; });
+    arm.th.rotation.set(-0.3 - thumb * 0.55, 0, arm.side * (0.75 - thumb * 0.5)); arm.th2.rotation.x = -0.2 - thumb * 0.7;
+  }
+
   // ---------- Standing: bend a hip and knee so the ankle lands on a point (in the robot's own space) ----------
   // lean is how far the body is pitched forward, so the foot can stay flat on the ground
   const TH = 0.84, SN = 0.82;
@@ -304,5 +352,5 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
 
   setGlow(1, 1, 0);
   pose(0);
-  return { root, M, parts, anchors, head, visor, chest, arms, legs, setExplode, setGhost, setGlow, pose, poseAs, reach, plant, futureArm, jets };
+  return { root, M, parts, anchors, head, visor, chest, arms, legs, setExplode, setGhost, setGlow, pose, poseAs, reach, plant, aim, fist, turnHand, place, curl, PALM, TIPS, GRIP, futureArm, jets };
 }

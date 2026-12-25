@@ -14,7 +14,7 @@
   <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="../base.css?v=28631b34">
-  <link rel="stylesheet" href="../story/story.css?v=1c9abf59">
+  <link rel="stylesheet" href="../story/story.css?v=189e570e">
 </head>
 <body class="st body-studio">
   <a class="skip" href="#main">Skip to content</a>
@@ -74,19 +74,33 @@
       </section>
     </main>
 
-    <footer class="foot">
-    <div class="foot__row">
-      <ul class="foot__links">
-        <li><a href="../#top">Vision</a></li>
-        <li><a href="../#models">Models</a></li>
-        <li><a href="../welding/">Robotic welding</a></li>
-      </ul>
-      <p class="foot__legal">© 2026 Arjas. Expert reasoning for physical AI. <a class="end__top" href="#top">Back to top ↑</a></p>
+  <footer class="foot foot--edge">
+    <div class="foot__grid" data-rv="rise" data-rv-span="0.35">
+      <div class="foot__brand">
+        <a class="foot__logo" href="#top" aria-label="Arjas, back to the top"><svg viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg></a>
+        <p class="foot__tag">Expert reasoning for <em>physical AI.</em></p>
+      </div>
+      <nav class="end__col" aria-label="Pages">
+        <p class="foot__h">Explore</p>
+        <ul><li><a href="../#top">Vision</a></li><li><a href="../#models">Models</a></li><li><a href="../welding/">Robotic welding</a></li></ul>
+      </nav>
+      <nav class="end__col" aria-label="Contact">
+        <p class="foot__h">Contact</p>
+        <ul><li><a href="./" aria-current="page">Talk to us</a></li></ul>
+      </nav>
     </div>
-    <svg class="foot__mark" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+    <div class="foot__word" data-rv="mark" data-rv-span="0.45">
+      <svg class="foot__mark" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+      <svg class="foot__mark foot__mark--lit" viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+    </div>
+    <div class="foot__bar">
+      <p class="foot__legal">© 2026 Arjas</p>
+      <a class="end__top" href="#top">Back to top <i aria-hidden="true">↑</i></a>
+    </div>
   </footer>
   <script src="../analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="../top.js?v=fa4b632c" defer></script>
+  <script src="../after.js?v=6dd3b876" defer></script>
   <script src="../contact.js?v=87d17d74" defer></script>
 </body>
 </html>

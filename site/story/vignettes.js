@@ -7,8 +7,9 @@
 //   seabed   a maintenance vehicle lighting a pipeline in deep water
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
-import { buildAndroid } from './android.js?v=1c71e2c8';
-import { makeSparks } from './hd.js?v=5518154a';
+import { buildAndroid } from './android.js?v=476f6e4a';
+import { makeSparks } from './hd.js?v=11a8e2fe';
+import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=ea85fc50';
 import { calm, glowTexture, noiseTexture, clamp, seg, sstep, eio } from './common.js?v=a53535b6';
 
 const HP = Math.PI / 2;
@@ -28,7 +29,8 @@ function lightCone(parent, pos, aim, len, spread, mat) {
   return g;
 }
 // falling streaks (rain) or drifting specks (snow in water), wrapped around the camera
-function particles(n, box, { streak = 0, speed = 9, color = [0.7, 0.8, 1.0], gain = 0.5, size = 2 } = {}) {
+// (ring: draw each one as a bubble, a bright rim with a highlight, instead of a soft speck)
+function particles(n, box, { streak = 0, speed = 9, color = [0.7, 0.8, 1.0], gain = 0.5, size = 2, sway = 0.3, ring = false } = {}) {
   const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * (streak ? 6 : 3)), end = new Float32Array(n * (streak ? 2 : 1));
   for (let i = 0; i < n; i++) { const p = [Math.random() * box[0], Math.random() * box[1], Math.random() * box[2]]; if (streak) { pos.set([...p, ...p], i * 6); end.set([0, 1], i * 2); } else pos.set(p, i * 3); }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
@@ -36,10 +38,11 @@ function particles(n, box, { streak = 0, speed = 9, color = [0.7, 0.8, 1.0], gai
     uniforms: { uTime: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute float aEnd; uniform float uTime; varying float vA;
       void main(){ vec3 box = vec3(${box[0].toFixed(1)}, ${box[1].toFixed(1)}, ${box[2].toFixed(1)});
-        vec3 p = position; p.y -= uTime * ${speed.toFixed(2)} * (0.7 + 0.6 * fract(position.x * 7.3)); p.x += ${streak ? '0.0' : 'sin(uTime * 0.3 + position.z) * 0.3'};
+        vec3 p = position; p.y -= uTime * ${speed.toFixed(2)} * (0.7 + 0.6 * fract(position.x * 7.3)); p.x += ${streak ? '0.0' : `sin(uTime * ${ring ? '2.6' : '0.3'} + position.z * 40.0) * ${sway.toFixed(2)}`};
         p = mod(p, box) - box * 0.5; p.y += box.y * 0.5 + aEnd * ${streak.toFixed(2)};
-        vec4 mv = modelViewMatrix * vec4(p, 1.0); vA = 1.0 - aEnd * 0.9; gl_PointSize = ${size.toFixed(1)} * clamp(8.0 / -mv.z, 0.4, 3.0); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(vec3(${color.join(', ')}) * vA * ${gain.toFixed(3)}, 1.0); }`,
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); vA = 1.0 - aEnd * 0.9; gl_PointSize = ${size.toFixed(1)} * (0.6 + 0.8 * fract(position.z * 91.7)) * clamp(8.0 / -mv.z, 0.4, 3.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: streak ? `varying float vA; void main(){ gl_FragColor = vec4(vec3(${color.join(', ')}) * vA * ${gain.toFixed(3)}, 1.0); }`
+      : `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = ${ring ? '(1.0 - smoothstep(0.82, 1.0, d)) * (0.16 + 0.84 * smoothstep(0.5, 0.92, d)) * 0.5 + (1.0 - smoothstep(0.0, 0.34, length(gl_PointCoord - vec2(0.36, 0.34)) * 2.0)) * 0.8' : '1.0 - smoothstep(0.2, 1.0, d)'}; gl_FragColor = vec4(vec3(${color.join(', ')}) * a * vA * ${gain.toFixed(3)}, 1.0); }`,
   });
   const o = streak ? new THREE.LineSegments(geo, mat) : new THREE.Points(geo, mat); o.frustumCulled = false;
   return { o, mat };
@@ -78,11 +81,13 @@ export function buildVignettes({ env, envSea }) {
   const shot = (scene, camera) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
     m.position.z = -0.5; m.renderOrder = 99; m.frustumCulled = false; camera.add(m); scene.add(camera);
-    return (u, e = 0.04) => { const o = calm ? 0 : 1 - Math.min(1, u / e, (1 - u) / e); m.material.opacity = o * o; m.visible = o > 0.001; };
+    return (u, e = 0.04, cuts = []) => { let o = 1 - Math.min(1, u / e, (1 - u) / e); for (const c of cuts) o = Math.max(o, 1 - Math.min(1, Math.abs(u - c) / e)); if (calm) o = 0; m.material.opacity = o * o; m.visible = o > 0.001; };
   };
   const glowMap = glowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.35)');
   const halo = (parent, pos, rgb, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: new THREE.Color(...rgb), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sp.position.set(...pos); sp.scale.setScalar(size); parent.add(sp); return sp; };
-  const W = new THREE.Vector3(), POLE = new THREE.Vector3();
+  const W = new THREE.Vector3(), POLE = new THREE.Vector3(), DA = new THREE.Vector3(), DB = new THREE.Vector3(), QI = new THREE.Quaternion();
+  // a direction given in the world, turned into a robot's own space (the robot stands in the scene with no parent turning it)
+  const toOwn = (bot, v) => v.applyQuaternion(QI.copy(bot.root.quaternion).invert());
 
   // ---------- 1. Search and rescue: a robot raises a fallen slab at night, in the rain ----------
   {
@@ -117,7 +122,6 @@ export function buildVignettes({ env, envSea }) {
     put(scene, rbox(0.9, 0.3, 0.6, 0.04), M.concrete, [2.2, 0.14, 0.5], [0.1, 0.6, 0.2]);
     // the robot
     const bot = robot(); bot.root.rotation.order = 'YXZ'; scene.add(bot.root);
-    for (const sd of [-1, 1]) bot.arms[sd].l2 = 0.63; // the wrist, not the palm, goes to the target: the hand lies flat against the slab
     const FEET = { 1: [-0.98, -0.28, 0.56, 0.8], [-1]: [-0.04, 0.78, 0.24, 0.48] }; // each foot: where it starts, where it ends, and when in the lift it steps
     const lamp = new THREE.SpotLight(0xdcefff, 24, 16, 0.55, 0.8, 1.6); scene.add(lamp, lamp.target);
     // lights: a warm floodlight from the front, emergency lights behind, a cold rim from the sky
@@ -153,10 +157,11 @@ export function buildVignettes({ env, envSea }) {
       for (const sd of [-1, 1]) {
         const [x0, x1, s0, s1] = FEET[sd], st = seg(lift, s0, s1), e = sstep(st);
         bot.plant(bot.legs[sd], bot.root.worldToLocal(W.set(x0 + (x1 - x0) * e, 0.177 + Math.sin(Math.PI * st) * 0.16, -sd * 0.3)), lean);
-        bot.root.worldToLocal(W.set(hx, hy - 0.075, -sd * 0.46));
-        bot.reach(bot.arms[sd], W, POLE.set(sd * 1.0, -0.7, -0.35), 1);
-        bot.arms[sd].wr.rotation.set(1.45 - lean * 0.5, 0, 0);
-        bot.arms[sd].fingers.forEach(([f, f2]) => { f.rotation.x = -0.12; f2.rotation.x = -0.1; });
+        // open palms flat on the underside of the slab, fingers pointing back up its slope, wrists bent back
+        bot.root.worldToLocal(W.set(hx, hy - 0.012, -sd * 0.46));
+        bot.aim(bot.arms[sd], toOwn(bot, DA.set(Math.sin(th), Math.cos(th), 0)), toOwn(bot, DB.set(-Math.cos(th), Math.sin(th), sd * 0.12)));
+        bot.place(bot.arms[sd], W, POLE.set(sd * 1.0, -0.7, -0.35), bot.PALM, 1);
+        bot.curl(bot.arms[sd], 0.06, 0.15);
       }
       bot.head.rotation.set(-0.62 + 0.25 * k, 0.5, 0);
       bot.head.getWorldPosition(W); lamp.position.copy(W).add(aim.set(0.3, 0.5, 0)); lamp.target.position.set(2.7, 0.3, -0.3);
@@ -263,30 +268,59 @@ export function buildVignettes({ env, envSea }) {
     put(heli, rbox(0.3, 0.5, 0.2, 0.05), M.graphite, [0, -0.6, 1.72]);
     const screenM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.15, 0.8, 1.3) }), screenA = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.55, 0.12) });
     for (const [x, m] of [[-0.3, screenM], [0, screenA], [0.3, screenM]]) put(heli, rbox(0.25, 0.17, 0.012, 0.008), m, [x, -0.27, 1.722], [-0.3, 0, 0]);
-    put(heli, new THREE.CylinderGeometry(0.014, 0.014, 0.44, 8), M.metal, [0.33, -0.5, 1.34], [0.18, 0, 0]); put(heli, new THREE.SphereGeometry(0.035, 10, 8), M.graphite, [0.33, -0.27, 1.38]);
-    put(heli, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 8), M.metal, [0.03, -0.52, 1.02], [1.1, 0, 0]);
-    const bot = robot(); bot.root.scale.setScalar(0.4); bot.root.position.set(0.33, -0.3, 0.93); heli.add(bot.root);
-    const toBot = (x, y, z) => W.set((x - 0.33) / 0.4, (y + 0.3) / 0.4, (z - 0.93) / 0.4);
-    const cabin = new THREE.PointLight(0xbfe6ff, 5, 3.4, 1.6); cabin.position.set(0.1, 0.15, 1.75); heli.add(cabin);
+    // the flight controls: the cyclic stick between the pilot's knees (tilts the rotor), the collective lever at its
+    // left hand (more or less lift), and two pedals (which way the nose points)
+    const cyclic = grp(heli, [0.33, -0.7, 1.27]);
+    put(heli, new THREE.CylinderGeometry(0.06, 0.08, 0.06, 20), M.graphite, [0.33, -0.7, 1.27]);
+    put(cyclic, new THREE.CylinderGeometry(0.013, 0.02, 0.44, 12), M.metal, [0, 0.22, 0]);
+    put(cyclic, new THREE.CylinderGeometry(0.019, 0.019, 0.19, 16), M.orange, [0, 0.52, 0]); // a grip the size of the robot's hand
+    put(cyclic, new THREE.TorusGeometry(0.021, 0.006, 8, 20), M.metal, [0, 0.425, 0], [HP, 0, 0]);
+    put(cyclic, new THREE.SphereGeometry(0.014, 10, 8), M.red, [0, 0.62, 0.006]);
+    const coll = grp(heli, [0.64, -0.5, 0.72]);
+    put(heli, rbox(0.1, 0.1, 0.14, 0.03), M.graphite, [0.64, -0.52, 0.72]);
+    put(coll, new THREE.CylinderGeometry(0.013, 0.018, 0.36, 12), M.metal, [0, 0.18, 0]);
+    put(coll, new THREE.CylinderGeometry(0.019, 0.019, 0.2, 16), M.orange, [0, 0.44, 0]);
+    for (const y of [0.33, 0.55]) put(coll, new THREE.TorusGeometry(0.021, 0.006, 8, 20), M.metal, [0, y, 0], [HP, 0, 0]);
+    const pedals = [-1, 1].map((sx) => { const g = grp(heli, [0.33 + sx * 0.13, -0.6, 1.56]); put(g, rbox(0.11, 0.17, 0.022, 0.01), M.metal, null, [-0.5, 0, 0]); put(g, new THREE.CylinderGeometry(0.012, 0.012, 0.2, 8), M.graphite, [0, -0.08, 0.06], [0.5, 0, 0]); return g; });
+    const bot = robot(); bot.root.scale.setScalar(0.4); bot.root.position.set(0.33, -0.34, 0.93); heli.add(bot.root);
+    const toBot = (v) => v.sub(bot.root.position).multiplyScalar(1 / 0.4);
+    const EU = new THREE.Vector3(), GP = new THREE.Vector3(), CL = new THREE.Vector3(), CA = new THREE.Vector3();
+    const cabin = new THREE.PointLight(0xbfe6ff, 1.5, 3.4, 1.6); cabin.position.set(0.0, 0.3, 1.7); heli.add(cabin);
     const sun = new THREE.DirectionalLight(0xff9a50, 3.0); sun.position.copy(SUN).multiplyScalar(30).setY(2.5); scene.add(sun);
     scene.add(new THREE.HemisphereLight(0x39478c, 0x1a1626, 0.75));
     const fill = new THREE.DirectionalLight(0xa9bcff, 0.75); fill.position.set(6, 5, 9); scene.add(fill);
-    const camera = cam([8, 1, 9], [0, 0.1, -1.2], 30); const fade = shot(scene, camera); void fade;
+    const camera = cam([8, 1, 9], [0, 0.1, -1.2], 30); const fade = shot(scene, camera);
     list.push({ key: 'flight', scene, camera, update(t, dt) {
-      const tt = calm ? 2 : t;
+      const tt = calm ? 2 : t, LOOP = 13, u = (tt % LOOP) / LOOP, CUT = 0.56; fade(u, 0.035, [CUT]);
       cloudU.uTime.value = tt;
       rotor.rotation.y = tt * 17; blur.rotation.z = -tt * 17 + tt * 2.2; tail.rotation.z = tt * 9;
+      // what the pilot asks for, and the aircraft answering a moment later
+      const rollIn = Math.sin(tt * 0.45 + 0.7) * 0.13, pitchIn = Math.sin(tt * 0.62 + 0.5) * 0.07, lift = Math.sin(tt * 0.8 + 1.0) * 0.07, yawIn = Math.sin(tt * 0.5) * 0.03;
       const bank = 0.1 + Math.sin(tt * 0.45) * 0.13;
       heli.position.set(Math.sin(tt * 0.45 + 1.2) * 0.5, Math.sin(tt * 0.8) * 0.22, 0); heli.rotation.set(0.075 + Math.sin(tt * 0.6) * 0.02, -bank * 0.5, -bank);
+      cyclic.rotation.set(-0.2 + pitchIn, 0, -rollIn * 1.4); coll.rotation.x = 1.05 - lift;
+      pedals.forEach((g, i) => { g.position.z = 1.56 + (i ? 1 : -1) * yawIn; });
+      // the pilot: right hand closed round the cyclic, left hand on the collective, a foot on each pedal
       bot.pose(0); bot.poseAs('pilot', 1);
-      bot.reach(bot.arms[-1], toBot(0.33 + Math.sin(tt * 0.45) * 0.03, -0.27, 1.38 + Math.sin(tt * 0.6) * 0.02), POLE.set(-0.5, -1, -0.3), 1);
-      bot.reach(bot.arms[1], toBot(0.07, -0.42, 1.2), POLE.set(0.8, -1, -0.4), 1);
-      for (const sd of [-1, 1]) bot.arms[sd].fingers.forEach(([f, f2]) => { f.rotation.x = -1.0; f2.rotation.x = -1.2; });
-      bot.head.rotation.set(0.04, Math.sin(tt * 0.35) * 0.35 - 0.1, 0);
+      EU.set(0, 1, 0).applyEuler(cyclic.rotation); GP.set(0, 0.52, 0).applyEuler(cyclic.rotation).add(cyclic.position);
+      bot.fist(bot.arms[-1], EU, DA.set(1, 0, 0.25)); bot.place(bot.arms[-1], toBot(GP), POLE.set(-0.9, -0.8, -0.2), bot.GRIP, 1); bot.curl(bot.arms[-1], 1.25, 0.9);
+      EU.set(0, 1, 0).applyEuler(coll.rotation); GP.set(0, 0.44, 0).applyEuler(coll.rotation).add(coll.position);
+      bot.fist(bot.arms[1], EU, DA.set(-0.35, -1, 0)); bot.place(bot.arms[1], toBot(GP), POLE.set(0.9, -0.3, -0.7), bot.GRIP, 1); bot.curl(bot.arms[1], 1.25, 0.9);
+      pedals.forEach((g, i) => { const sd = i ? 1 : -1; bot.plant(bot.legs[sd], toBot(W.set(g.position.x, g.position.y + 0.07, g.position.z - 0.07)), 0.45); });
+      bot.head.rotation.set(0.05 + Math.sin(tt * 0.9) * 0.05, -rollIn * 2.2 + Math.sin(tt * 0.33) * 0.18, 0);
       strobe.material.opacity = (tt * 0.9) % 1 < 0.06 ? 1 : 0.04;
       for (const sp of wisps) { const d = sp.userData; sp.position.set(d.x, d.y, 70 - ((d.z + tt * d.v) % 140)); }
-      const az = 0.66 + Math.sin(tt * 0.26) * 0.36, d = 9.6 - Math.cos(tt * 0.26) * 0.7;
-      camera.position.set(Math.sin(az) * d, 0.5 + Math.sin(tt * 0.26 + 1) * 0.7, Math.cos(az) * d); camera.lookAt(0, 0.1, -0.35);
+      heli.updateMatrixWorld(true);
+      if (u < CUT) {
+        // in the cockpit: the camera rides with the aircraft, looking in through the canopy at the hands on the controls
+        const k = u / CUT;
+        const a = 0.55 + k * 0.75, r = 2.75 - k * 0.35; // swings from the front quarter round to the pilot's side
+        camera.position.copy(heli.localToWorld(CL.set(0.33 + Math.sin(a) * r, 0.2 - k * 0.12, 1.15 + Math.cos(a) * r)));
+        heli.localToWorld(CA.set(0.34, -0.17, 1.17)); camera.up.set(0, 1, 0).applyQuaternion(heli.quaternion); camera.lookAt(CA);
+      } else {
+        const k = (u - CUT) / (1 - CUT), az = 0.95 - k * 0.5, d = 9.4;
+        camera.up.set(0, 1, 0); camera.position.set(Math.sin(az) * d, 0.3 + k * 0.9, Math.cos(az) * d); camera.lookAt(0, 0.1, -0.35);
+      }
       void dt;
     } });
   }
@@ -340,10 +374,14 @@ export function buildVignettes({ env, envSea }) {
     // the robot, its lamp and its probe
     const bot = robot(); bot.root.scale.setScalar(0.62); bot.root.rotation.order = 'YXZ'; scene.add(bot.root);
     const FEET = { 1: new THREE.Vector3(-1.5, 1.405 + 0.177 * 0.62, 2.1), [-1]: new THREE.Vector3(-0.98, 1.405 + 0.177 * 0.62, 1.86) };
-    const probe = grp(bot.arms[1].wr, [0, -0.2, 0.03]);
-    put(probe, new THREE.CylinderGeometry(0.022, 0.022, 0.75, 10), M.metal, [0, -0.3, 0]); put(probe, new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12), M.orange, [0, 0, 0]);
-    const tipM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.6, 3.6) }); put(probe, new THREE.SphereGeometry(0.03, 12, 8), tipM, [0, -0.69, 0]);
-    const scan = halo(scene, [0, 0, 0], [0.2, 0.9, 1.3], 0.5), scanL = new THREE.PointLight(0x66e0ff, 2, 3.5, 1.8); scene.add(scanL);
+    // the probe: a handle held in the fist, the rod leaving the thumb side of the hand, a lit tip
+    // (it is in the hand on the camera's side, so the work can be seen)
+    const PL = 0.86, HOLD = bot.arms[-1], REST = bot.arms[1], probe = grp(HOLD.wr, [bot.GRIP.x, bot.GRIP.y, bot.GRIP.z]);
+    put(probe, new THREE.CylinderGeometry(0.04, 0.04, 0.3, 14), M.orange, [HOLD.side * 0.02, 0, 0], [0, 0, HP]);
+    put(probe, new THREE.CylinderGeometry(0.016, 0.02, PL - 0.1, 10), M.metal, [HOLD.side * (PL / 2 + 0.05), 0, 0], [0, 0, HOLD.side * HP]);
+    const tipM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.6, 3.6) }); put(probe, new THREE.SphereGeometry(0.03, 12, 8), tipM, [HOLD.side * PL, 0, 0]);
+    const PTIP = new THREE.Vector3(bot.GRIP.x + HOLD.side * PL, bot.GRIP.y, bot.GRIP.z);
+    const scan = halo(scene, [0, 0, 0], [0.2, 0.9, 1.3], 0.32), scanL = new THREE.PointLight(0x66e0ff, 2, 3.5, 1.8); scene.add(scanL);
     // the blade being checked lights up along its length
     const mark = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.05), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 1.8, 2.6), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); eng.add(mark);
     const headL = new THREE.SpotLight(0xe4f2ff, 7, 9, 0.42, 0.8, 1.6); scene.add(headL, headL.target);
@@ -362,10 +400,13 @@ export function buildVignettes({ env, envSea }) {
       scan.position.copy(tgt); scanL.position.copy(tgt).add(W.set(-0.1, 0.1, 0.3)); const on = f < 0.7 ? 1 : 0.25; scan.material.opacity = on * (0.8 + 0.2 * Math.sin(tt * 30)); scanL.intensity = 2.2 * on;
       mark.position.set(-0.5 - 0.95 * run * 0.5, 0.03, 0.26); mark.scale.x = Math.max(0.02, run * 0.73); mark.material.opacity = f < 0.7 ? 0.8 : 0.8 * (1 - seg(f, 0.7, 0.8));
       const lean = 0.2 + run * 0.14;
-      bot.pose(0); bot.poseAs('work', 1); bot.root.position.set(-1.2 + run * 0.06, 1.405 + 1.93 * 0.62, 1.95); bot.root.rotation.set(lean, 2.5, 0); bot.root.updateMatrixWorld(true);
+      bot.pose(0); bot.poseAs('work', 1); bot.root.position.set(-1.25 + run * 0.06, 1.405 + 1.93 * 0.62, 2.0); bot.root.rotation.set(lean, 2.75, 0); bot.root.updateMatrixWorld(true);
       for (const sd of [-1, 1]) bot.plant(bot.legs[sd], bot.root.worldToLocal(W.copy(FEET[sd])), lean);
-      bot.root.worldToLocal(W.copy(tgt).add(POLE.set(-0.34, 0.12, 0.42))); bot.reach(bot.arms[1], W, POLE.set(0.7, -0.8, -0.3), 1); bot.arms[1].wr.rotation.set(-0.25, 0, 0);
-      bot.root.worldToLocal(W.set(-1.02, 2.72, 1.42)); bot.reach(bot.arms[-1], W, POLE.set(-0.8, -0.9, -0.2), 1);
+      // one hand holds the probe like a torch and puts its tip on the blade; the other rests open on the inlet lip
+      bot.fist(HOLD, toOwn(bot, DA.set(0.35, 0.04, -0.94)), toOwn(bot, DB.set(-0.2, -1, 0.1)));
+      bot.place(HOLD, bot.root.worldToLocal(W.copy(tgt)), POLE.set(-0.8, -0.7, -0.2), PTIP, 1); bot.curl(HOLD, 1.25, 0.9);
+      bot.aim(REST, toOwn(bot, DA.set(0.45, -0.25, -0.86)), toOwn(bot, DB.set(0.25, 0.8, -0.55)));
+      bot.place(REST, bot.root.worldToLocal(W.set(-1.0, 2.74, 1.44)), POLE.set(0.8, -0.9, -0.2), bot.PALM, 1); bot.curl(REST, 0.25, 0.3);
       bot.head.rotation.set(0.16, 0.1 - run * 0.12, 0);
       bot.head.getWorldPosition(W); headL.position.copy(W).add(POLE.set(0, 0.3, 0)); headL.target.position.copy(tgt);
       const a = tt * 0.21; camera.position.set(6.6 + Math.sin(a) * 1.0, 2.3 + Math.sin(a * 1.3) * 0.25, 9.6 - Math.sin(a) * 0.6); camera.lookAt(0.0, 3.1, 0.6);
@@ -425,31 +466,79 @@ export function buildVignettes({ env, envSea }) {
     } });
   }
 
-  // ---------- 5. Seabed ----------
+  // ---------- 5. Subsea repair: a robot welding a seam along the crown of a pipe on the seabed ----------
   {
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03202f); scene.fog = new THREE.FogExp2(0x03202f, 0.042); scene.environment = envSea; scene.environmentIntensity = 0.7;
-    put(scene, new THREE.PlaneGeometry(120, 120, 1, 1).rotateX(-HP), new THREE.MeshStandardMaterial({ color: 0x7d8a90, roughness: 1, bumpMap: grain, bumpScale: 4 }));
-    put(scene, new THREE.CylinderGeometry(0.6, 0.6, 60, 48), new THREE.MeshStandardMaterial({ color: 0x2a3136, roughness: 0.7, metalness: 0.3 }), [0, 0.62, 0], [0, 0, HP]);
-    for (const x of [-9, -3, 0.2, 3, 9]) put(scene, new THREE.CylinderGeometry(0.7, 0.7, x === 0.2 ? 0.22 : 0.5, 48), M.steel, [x, 0.62, 0], [0, 0, HP]);
-    const v = grp(scene, [2.9, 2.5, 2.2]); v.rotation.y = -2.2; v.rotation.x = 0.1;
-    put(v, rbox(1.5, 0.5, 2.4, 0.2), M.white, [0, 0.5, 0]); for (const sx of [-1, 1]) put(v, rbox(0.03, 0.12, 2.0, 0.01), M.orange, [sx * 0.76, 0.52, 0]);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x052838); scene.fog = new THREE.FogExp2(0x052838, 0.042); scene.environment = envSea; scene.environmentIntensity = 0.7;
+    const CAUS = makeCaustics(0.5); CAUS.uCausGain.value = 0.55;
+    const wet = (m, k = 1) => addCaustics(m, CAUS, k);
+    const dome = makeWaterDome(120); scene.add(dome.mesh);
+    const shafts = makeShafts(10, 30, 30); shafts.uniforms.uGain.value = 0.55; scene.add(shafts.group);
+    put(scene, new THREE.PlaneGeometry(140, 140, 1, 1).rotateX(-HP), wet(new THREE.MeshStandardMaterial({ color: 0x7d8a90, roughness: 1, bumpMap: grain, bumpScale: 4 }), 1.3));
+    const PR = 0.6, PY = 0.62, pipeM = wet(new THREE.MeshStandardMaterial({ color: 0x2a3136, roughness: 0.7, metalness: 0.3 })), steelM = wet(M.steel.clone()), metalM = wet(M.metal.clone(), 0.6);
+    put(scene, new THREE.CylinderGeometry(PR, PR, 60, 48), pipeM, [0, PY, 0], [0, 0, HP]);
+    for (const x of [-9, 9]) put(scene, new THREE.CylinderGeometry(PR + 0.1, PR + 0.1, 0.5, 48), steelM, [x, PY, 0], [0, 0, HP]);
+    // the sleeve being welded on, with its clamps
+    const SR = PR + 0.05, XA = 0.85, XB = -0.75, SY = PY + SR + 0.012;
+    put(scene, new THREE.CylinderGeometry(SR, SR, 2.3, 56, 1, true), steelM, [0.05, PY, 0], [0, 0, HP]);
+    for (const x of [-1.1, 1.2]) { put(scene, new THREE.TorusGeometry(SR, 0.025, 10, 56), steelM, [x, PY, 0], [0, HP, 0]); put(scene, new THREE.CylinderGeometry(SR + 0.025, SR + 0.025, 0.1, 56), metalM, [x - Math.sign(x) * 0.16, PY, 0], [0, 0, HP]); }
+    put(scene, rbox(Math.abs(XB - XA) + 0.14, 0.005, 0.03, 0.002), M.graphite, [(XA + XB) / 2, PY + SR + 0.001, 0]);
+    // a support vehicle holding station behind, its lamps on the site
+    const v = grp(scene, [1.6, 2.9, 3.4]); v.rotation.set(0.32, Math.PI + 0.25, 0);
+    const white = wet(M.white.clone(), 0.8);
+    put(v, rbox(1.5, 0.5, 2.4, 0.2), white, [0, 0.5, 0]); for (const sx of [-1, 1]) put(v, rbox(0.03, 0.12, 2.0, 0.01), M.orange, [sx * 0.76, 0.52, 0]);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(v, rbox(0.07, 1.0, 0.07, 0.02), M.graphite, [sx * 0.7, -0.2, sz * 1.1]);
     for (const sx of [-1, 1]) put(v, new THREE.CapsuleGeometry(0.04, 2.2, 6, 12), M.graphite, [sx * 0.7, -0.68, 0], [HP, 0, 0]);
     put(v, rbox(0.5, 0.3, 1.2, 0.05), M.graphite, [0, -0.35, 0]); put(v, new THREE.SphereGeometry(0.15, 32, 20), new THREE.MeshPhysicalMaterial({ color: 0x06090d, roughness: 0.05, metalness: 0.9 }), [0, 0, 1.16]);
-    for (const sx of [-1, 1]) { put(v, new THREE.CylinderGeometry(0.07, 0.07, 0.04, 24), M.lamp, [sx * 0.5, 0.22, 1.25], [HP, 0, 0]); lightCone(v, [sx * 0.5, 0.22, 1.25], [sx * 0.4, -1.6, 5], 5.5, 1.2, beamMat(0.55, 0.8, 1.0, 0.07)); }
-    const sp = new THREE.SpotLight(0xdff2ff, 70, 26, 0.6, 0.8, 1.6); sp.position.set(0, 0.2, 1.3); sp.target.position.set(0, -1.6, 5); v.add(sp, sp.target);
-    // the humanoid at the joint
-    const bot = robot(); bot.root.scale.setScalar(0.5); bot.root.position.set(0.1, 1.5, 1.25); bot.root.rotation.set(0.3, Math.PI - 0.2, 0); scene.add(bot.root); bot.pose(0); bot.poseAs('hover', 1);
-    bot.reach(bot.arms[1], new THREE.Vector3(0.5, 0.4, 0.95), new THREE.Vector3(0.6, -1, -0.2), 1); bot.root.updateMatrixWorld(true);
-    const tip = new THREE.Vector3(); bot.arms[1].palm.getWorldPosition(tip);
-    const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,255,255,1)', 'rgba(150,205,255,0.6)'), color: new THREE.Color(2.2, 2.6, 3.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flare.position.copy(tip); scene.add(flare);
-    const arcL = new THREE.PointLight(0xa8dcff, 8, 7, 1.6); arcL.position.copy(tip); scene.add(arcL);
-    const sparks = makeSparks(260, 0.05, { gravity: 2.2, drag: 3 }); scene.add(sparks.points);
-    scene.add(new THREE.HemisphereLight(0x3a9ac4, 0x04121a, 1.5));
-    const top = new THREE.DirectionalLight(0x5ab4dc, 1.2); top.position.set(3, 12, 4); scene.add(top);
-    const snow = particles(900, [24, 12, 24], { speed: 0.25, gain: 0.5, size: 2.5 }); scene.add(snow.o);
-    const camera = cam([-3.6, 2.2, 6.4], [0.7, 1.35, 0.7], 32);
-    list.push({ key: 'seabed', scene, camera, update(t, dt) { const tt = calm ? 0 : t; snow.mat.uniforms.uTime.value = tt; v.position.y = 2.5 + Math.sin(tt * 0.8) * 0.08; v.rotation.z = Math.sin(tt * 0.6) * 0.02; const f = calm ? 1 : 0.7 + Math.random() * 0.6; flare.scale.setScalar(0.55 * f); arcL.intensity = 8 * f; if (!calm) sparks.emit(tip, 3, 0.8, { x: 0, y: 1, z: 0.3 }, 0.3); sparks.step(dt); camera.position.x = -3.6 + Math.sin(tt * 0.2) * 0.4; camera.lookAt(0.7, 1.35, 0.7); } });
+    for (const sx of [-1, 1]) { put(v, new THREE.CylinderGeometry(0.07, 0.07, 0.04, 24), M.lamp, [sx * 0.5, 0.22, 1.25], [HP, 0, 0]); lightCone(v, [sx * 0.5, 0.22, 1.25], [sx * 0.4, -1.6, 5], 6, 1.3, beamMat(0.55, 0.8, 1.0, 0.06)); }
+    const sp = new THREE.SpotLight(0xdff2ff, 60, 26, 0.6, 0.8, 1.6); sp.position.set(0, 0.2, 1.3); sp.target.position.set(0, -1.6, 5); v.add(sp, sp.target);
+    // the robot, with the net of light on its shells and a welding torch in its fist
+    const bot = robot(); bot.root.scale.setScalar(0.5); scene.add(bot.root);
+    for (const k of ['ceramic', 'graphite', 'metal', 'accent']) wet(bot.M[k], k === 'ceramic' ? 0.8 : 0.5);
+    const HOLD = bot.arms[1], BRACE = bot.arms[-1], TL = 0.62, torch = grp(HOLD.wr, [bot.GRIP.x, bot.GRIP.y, bot.GRIP.z]), tipO = new THREE.Object3D();
+    put(torch, new THREE.CylinderGeometry(0.043, 0.043, 0.32, 16), M.orange, [HOLD.side * 0.02, 0, 0], [0, 0, HP]);
+    put(torch, new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), M.graphite, [HOLD.side * 0.19, 0, 0], [0, 0, HP]);
+    put(torch, new THREE.CylinderGeometry(0.013, 0.013, TL - 0.2, 10), M.metal, [HOLD.side * (0.2 + (TL - 0.2) / 2), 0, 0], [0, 0, HP]);
+    tipO.position.set(HOLD.side * TL, 0, 0); torch.add(tipO);
+    const TTIP = new THREE.Vector3(bot.GRIP.x + HOLD.side * TL, bot.GRIP.y, bot.GRIP.z);
+    // the bead, the arc, sparks and a column of bubbles
+    const NBEAD = 110, bead = new THREE.InstancedMesh(new THREE.SphereGeometry(0.034, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.7 }), NBEAD);
+    { const m = new THREE.Matrix4(); for (let i = 0; i < NBEAD; i++) { m.makeScale(1.2, 0.6, 1.35).setPosition(XA + (i / (NBEAD - 1)) * (XB - XA), SY, 0); bead.setMatrixAt(i, m); bead.setColorAt(i, new THREE.Color(0, 0, 0)); } }
+    bead.frustumCulled = false; scene.add(bead);
+    const flare = halo(scene, [0, 0, 0], [1.2, 1.6, 2.4], 0.3), hot = halo(scene, [0, 0, 0], [2.4, 0.9, 0.2], 0.5);
+    const arcL = new THREE.PointLight(0xa8dcff, 2, 4, 1.9); scene.add(arcL);
+    const sparks = makeSparks(200, 0.045, { gravity: 2.2, drag: 3.2 }); scene.add(sparks.points);
+    const bub = particles(170, [0.5, 5, 0.5], { speed: -1.5, gain: 0.9, size: 7, color: [0.7, 0.9, 1.0], sway: 0.04, ring: true }); scene.add(bub.o);
+    const snow = particles(900, [24, 12, 24], { speed: 0.25, gain: 0.45, size: 2.5 }); scene.add(snow.o);
+    scene.add(new THREE.HemisphereLight(0x3a9ac4, 0x04121a, 1.6));
+    const top = new THREE.DirectionalLight(0x5ab4dc, 1.3); top.position.set(3, 12, 4); scene.add(top);
+    const camera = cam([1.4, 2.3, -3.6], [0, 1.5, 0.1], 31); const fade = shot(scene, camera);
+    const tip = new THREE.Vector3(), tgt = new THREE.Vector3(), col = new THREE.Color(), cold = new THREE.Color(0.3, 0.33, 0.36);
+    list.push({ key: 'seabed', scene, camera, update(t, dt) {
+      const tt = calm ? 6 : t, LOOP = 11, u = (tt % LOOP) / LOOP; fade(u);
+      const run = seg(u, 0.07, 0.93), sx = XA + run * (XB - XA), on = (u > 0.07 && u < 0.93) || calm ? 1 : 0;
+      dome.set(0.72, tt, camera, null); CAUS.uCausTime.value = tt; shafts.uniforms.uTime.value = tt;
+      snow.mat.uniforms.uTime.value = tt; bub.mat.uniforms.uTime.value = tt;
+      v.position.y = 2.9 + Math.sin(tt * 0.8) * 0.08; v.rotation.z = Math.sin(tt * 0.6) * 0.02;
+      // the robot holds station over the crown of the pipe and drifts along with the weld
+      bot.pose(tt); bot.poseAs('hover', 1);
+      bot.root.position.set(sx + 0.14 + Math.sin(tt * 0.7) * 0.01, 1.72 + Math.sin(tt * 0.9) * 0.015, 0.9); bot.root.rotation.set(-0.98, Math.PI, 0); bot.root.updateMatrixWorld(true);
+      tgt.set(sx, SY + 0.012, 0);
+      bot.fist(HOLD, toOwn(bot, DA.set(-0.18, -0.8, -0.57)), toOwn(bot, DB.set(1, 0, 0.15)));
+      bot.place(HOLD, bot.root.worldToLocal(W.copy(tgt)), POLE.set(0.9, 0.3, -0.15), TTIP, 1); bot.curl(HOLD, 1.25, 0.9);
+      bot.aim(BRACE, toOwn(bot, DA.set(0, -Math.cos(0.5), -Math.sin(0.5))), toOwn(bot, DB.set(0.1, Math.sin(0.5), -Math.cos(0.5))));
+      bot.place(BRACE, bot.root.worldToLocal(W.set(sx + 0.58, PY + (SR + 0.005) * Math.cos(0.5), (SR + 0.005) * Math.sin(0.5))), POLE.set(-0.9, 0.2, -0.2), bot.PALM, 1); bot.curl(BRACE, 0.22, 0.3);
+      bot.head.rotation.set(0.5, 0.1, 0);
+      bot.root.updateMatrixWorld(true); tipO.getWorldPosition(tip);
+      const f = calm ? 1 : 0.7 + Math.random() * 0.6;
+      flare.position.copy(tip); flare.scale.setScalar(0.17 * f * on + 0.001); hot.position.copy(tip); hot.scale.setScalar(0.36 * on + 0.001);
+      arcL.position.copy(tip).y += 0.2; arcL.intensity = 0.7 * f * on;
+      if (on && !calm) sparks.emit(tip, 3, 0.8, { x: 0, y: 0.8, z: -0.2 }, 0.26); sparks.step(Math.min(dt, 0.05));
+      bub.o.position.copy(tip); bub.o.visible = on > 0;
+      const head = Math.floor(run * (NBEAD - 1));
+      for (let i = 0; i < NBEAD; i++) { if (i > head) col.setRGB(0, 0, 0); else { const h = Math.exp(-((head - i) / NBEAD) * 12); col.setRGB(cold.r + 7 * h, cold.g + 2.6 * h * h, cold.b + 0.7 * h * h * h); } bead.setColorAt(i, col); }
+      bead.instanceColor.needsUpdate = true; bead.count = Math.max(1, head + 1);
+      const a = tt * 0.19; camera.position.set(1.3 + Math.sin(a) * 0.5, 2.3 + Math.sin(a * 1.3) * 0.15, -3.5 + Math.cos(a) * 0.2); camera.lookAt(sx * 0.6 + 0.05, 1.5, 0.15);
+    } });
   }
   return list;
 }
