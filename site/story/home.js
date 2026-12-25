@@ -8,15 +8,15 @@
 //   6 the dive  the robot tips over and falls: glowing air, cloud, the ocean coming up, the splash
 //   7 seabed    it swims down to a pipeline lit by a maintenance vehicle and starts to weld: the next page
 import * as THREE from 'three';
-import { buildAndroid } from './android.js?v=476f6e4a';
+import { buildAndroid } from './android.js?v=a5f46901';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=3e475fe7';
-import { buildSea } from './sea.js?v=569f6b98';
+import { buildSea } from './sea.js?v=1410cde2';
 import { buildDive } from './dive.js?v=3205d63a';
 import { buildMind } from './mind.js?v=7f3ea897';
-import { buildVignettes } from './vignettes.js?v=7746a8ef';
-import { buildMatrix } from './matrix.js?v=4ef950a8';
-import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=11a8e2fe';
+import { buildVignettes } from './vignettes.js?v=6e223709';
+import { buildMatrix } from './matrix.js?v=c5bc101e';
+import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=82ecff45';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
@@ -134,12 +134,12 @@ function start() {
   const seaFog = new THREE.FogExp2(0x02202e, 0.04);
 
   // ---------- The matrix ----------
-  const vignettes = buildVignettes({ env: envSpace, envSea });
+  const vignettes = buildVignettes({ env: envSpace, envSea, renderer: hd.renderer });
   // the indoor mission scenes take the light of a real machine shop once it has loaded; without it they keep their own.
   // It is fetched only as the story nears the wall of screens, so the top of the page does not wait for it.
   let realLight = null;
   const wantLight = () => realLight || (realLight = loadEnv(hd.renderer, WORKSHOP).then((e) => { for (const vg of vignettes) if (vg.relight) vg.relight(e); }).catch(() => {}));
-  if (CAPTURE) wantLight();
+  if (CAPTURE) wantLight(); else setTimeout(wantLight, 2600); // while the visitor is still reading the opening
   const matrix = buildMatrix({ renderer: hd.renderer, vignettes, small });
   orbit.add(matrix.group);
   const MC = new THREE.Vector3(0, 0.25, 0); // the centre of the wall

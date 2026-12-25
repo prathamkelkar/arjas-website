@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from '../vendor/three-0.187/jsm/environments/RoomEnvironment.js';
-import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=11a8e2fe';
+import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=82ecff45';
 import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, loop, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
@@ -302,13 +302,17 @@ function start() {
 
     // ---------- Notes pinned to the bead (blueprint view): one row of cards under the plates ----------
     const show = sstep(seg(s, 0.64, 0.7)) * (1 - sstep(seg(s, 0.79, 0.83)));
+    // On a narrow screen the cards stack. Each one sits under the one before it, whatever its height, and the whole
+    // stack moves up if it would otherwise run off the bottom of the screen.
+    let stack = 0, top0 = 0;
+    if (sm && show > 0.01) { const total = labs.reduce((a, l) => a + l.el.offsetHeight + 8, -8); top0 = Math.min(P(0, TOP, PW + GAP).y + 22, H - 16 - total); }
     labs.forEach((l, i) => {
       const o = show * sstep(seg(s, 0.64 + i * 0.02, 0.69 + i * 0.02));
       if (o < 0.01) { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
       const p = P(l.x * (sm ? 0.5 : 1), TOP + 0.05, 0);
       const lw = l.el.offsetWidth, lh = l.el.offsetHeight;
       let x, y;
-      if (sm) { x = (W - lw) / 2; y = P(0, TOP, PW + GAP).y + 22 + i * (lh + 10); } else { x = W / 2 + (i - 1) * (lw + 22) - lw / 2; y = p.y + 58; }
+      if (sm) { x = (W - lw) / 2; y = top0 + stack; stack += lh + 8; } else { x = W / 2 + (i - 1) * (lw + 22) - lw / 2; y = p.y + 58; }
       l.el.style.visibility = 'visible'; l.el.style.opacity = o; l.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       setLine(l.line, p, sm ? { x: p.x, y: y }  : { x: clamp(p.x, x + 16, x + lw - 16), y });
       l.dot.setAttribute('cx', p.x.toFixed(1)); l.dot.setAttribute('cy', p.y.toFixed(1));

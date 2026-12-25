@@ -328,6 +328,30 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
     const l2 = arm.l2; arm.l2 = 0.63; reach(arm, _ht, pole, w); arm.l2 = l2;
     turnHand(arm, w);
   }
+  // A hand closed round a handle and brought to a target, the natural way: the handle leaves the thumb side of the
+  // fist along toolDir, and the hand is turned about the handle until it lines up with its own forearm, so the wrist
+  // bends as little as the pose allows. point is the part of the hand or tool that lands on the target (GRIP, or a
+  // tool's tip given in the hand's own space).
+  const _f = new THREE.Vector3(), _s0 = new THREE.Quaternion(), _e0 = new THREE.Quaternion(), _w0 = new THREE.Quaternion();
+  function hold(arm, target, toolDir, pole, w = 1, point = GRIP) {
+    _s0.copy(arm.sh.quaternion); _e0.copy(arm.el.quaternion); _w0.copy(arm.wr.quaternion);
+    _hx.copy(toolDir).normalize().multiplyScalar(arm.side);
+    _f.copy(target).sub(arm.sh.position).normalize(); // first guess: the forearm points from the shoulder at the target
+    const l2 = arm.l2; arm.l2 = 0.63;
+    for (let i = 0; i < 3; i++) {
+      _hy.copy(_f).negate(); _hy.addScaledVector(_hx, -_hy.dot(_hx));
+      if (_hy.lengthSq() < 1e-4) _hy.set(0, 1, 0).addScaledVector(_hx, -_hx.y);
+      _hy.normalize(); _hz.crossVectors(_hx, _hy);
+      arm.want.setFromRotationMatrix(_hm.makeBasis(_hx, _hy, _hz));
+      _ht.copy(point).applyQuaternion(arm.want).negate().add(target);
+      arm.sh.quaternion.copy(_s0); arm.el.quaternion.copy(_e0);
+      reach(arm, _ht, pole, 1);
+      _f.set(0, -1, 0).applyQuaternion(_hq.copy(arm.sh.quaternion).multiply(arm.el.quaternion)); // where the forearm points now
+    }
+    arm.sh.quaternion.copy(_s0); arm.el.quaternion.copy(_e0); arm.wr.quaternion.copy(_w0);
+    reach(arm, _ht, pole, w); arm.l2 = l2;
+    turnHand(arm, w);
+  }
   // close the fingers (0 flat, about 1.3 a fist) and the thumb
   function curl(arm, c, thumb = c) {
     arm.fingers.forEach(([f, f2], i) => { f.rotation.x = -c * (1 + i * 0.03); f2.rotation.x = -c * 1.15; });
@@ -352,5 +376,5 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
 
   setGlow(1, 1, 0);
   pose(0);
-  return { root, M, parts, anchors, head, visor, chest, arms, legs, setExplode, setGhost, setGlow, pose, poseAs, reach, plant, aim, fist, turnHand, place, curl, PALM, TIPS, GRIP, futureArm, jets };
+  return { root, M, parts, anchors, head, visor, chest, arms, legs, setExplode, setGhost, setGlow, pose, poseAs, reach, plant, aim, fist, turnHand, place, hold, curl, PALM, TIPS, GRIP, futureArm, jets };
 }

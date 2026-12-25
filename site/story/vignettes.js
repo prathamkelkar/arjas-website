@@ -7,9 +7,9 @@
 //   seabed   a maintenance vehicle lighting a pipeline in deep water
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
-import { buildAndroid } from './android.js?v=476f6e4a';
-import { makeSparks } from './hd.js?v=11a8e2fe';
-import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=ea85fc50';
+import { buildAndroid } from './android.js?v=a5f46901';
+import { makeSparks } from './hd.js?v=82ecff45';
+import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=e00986a4';
 import { calm, glowTexture, noiseTexture, clamp, seg, sstep, eio } from './common.js?v=a53535b6';
 
 const HP = Math.PI / 2;
@@ -52,7 +52,7 @@ function particles(n, box, { streak = 0, speed = 9, color = [0.7, 0.8, 1.0], gai
 // [how strongly the scene reflects it, which way the room faces]
 const RELIGHT = { engine: [0.16, 4.7], weld: [0.14, 4.7] };
 
-export function buildVignettes({ env, envSea }) {
+export function buildVignettes({ env, envSea, renderer }) {
   const grain = noiseTexture(256, 4, 9);
   const M = {
     white: new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14 }),
@@ -516,15 +516,14 @@ export function buildVignettes({ env, envSea }) {
     list.push({ key: 'seabed', scene, camera, update(t, dt) {
       const tt = calm ? 6 : t, LOOP = 11, u = (tt % LOOP) / LOOP; fade(u);
       const run = seg(u, 0.07, 0.93), sx = XA + run * (XB - XA), on = (u > 0.07 && u < 0.93) || calm ? 1 : 0;
-      dome.set(0.72, tt, camera, null); CAUS.uCausTime.value = tt; shafts.uniforms.uTime.value = tt;
+      dome.set(0.72, tt, camera, null); CAUS.draw(renderer, tt); shafts.uniforms.uTime.value = tt;
       snow.mat.uniforms.uTime.value = tt; bub.mat.uniforms.uTime.value = tt;
       v.position.y = 2.9 + Math.sin(tt * 0.8) * 0.08; v.rotation.z = Math.sin(tt * 0.6) * 0.02;
       // the robot holds station over the crown of the pipe and drifts along with the weld
       bot.pose(tt); bot.poseAs('hover', 1);
       bot.root.position.set(sx + 0.14 + Math.sin(tt * 0.7) * 0.01, 1.72 + Math.sin(tt * 0.9) * 0.015, 0.9); bot.root.rotation.set(-0.98, Math.PI, 0); bot.root.updateMatrixWorld(true);
       tgt.set(sx, SY + 0.012, 0);
-      bot.fist(HOLD, toOwn(bot, DA.set(-0.18, -0.8, -0.57)), toOwn(bot, DB.set(1, 0, 0.15)));
-      bot.place(HOLD, bot.root.worldToLocal(W.copy(tgt)), POLE.set(0.9, 0.3, -0.15), TTIP, 1); bot.curl(HOLD, 1.25, 0.9);
+      bot.hold(HOLD, bot.root.worldToLocal(W.copy(tgt)), toOwn(bot, DA.set(-0.18, -0.8, -0.57)), POLE.set(0.9, 0.3, -0.15), 1, TTIP); bot.curl(HOLD, 1.25, 0.9);
       bot.aim(BRACE, toOwn(bot, DA.set(0, -Math.cos(0.5), -Math.sin(0.5))), toOwn(bot, DB.set(0.1, Math.sin(0.5), -Math.cos(0.5))));
       bot.place(BRACE, bot.root.worldToLocal(W.set(sx + 0.58, PY + (SR + 0.005) * Math.cos(0.5), (SR + 0.005) * Math.sin(0.5))), POLE.set(-0.9, 0.2, -0.2), bot.PALM, 1); bot.curl(BRACE, 0.22, 0.3);
       bot.head.rotation.set(0.5, 0.1, 0);

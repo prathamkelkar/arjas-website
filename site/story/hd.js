@@ -1,19 +1,21 @@
-// The high-definition picture: a linear HDR render with 4x multisampling, soft shadows, bloom on anything brighter
-// than white, filmic tone mapping, then a light finish (vignette, a little grain, a trace of lens fringing).
-// The sharpness adapts: it starts at up to 2 device pixels per CSS pixel and steps down only if frames run slow.
+// The high-definition picture: a linear HDR render with multisampling, soft shadows, bloom on anything brighter
+// than white, then one finishing pass (filmic tone mapping, vignette, a little grain, a trace of lens fringing).
+// Looks come first: the picture is drawn at the screen's full sharpness (up to two device pixels per CSS pixel).
+// Only if a machine cannot hold about 55 frames a second does it give up some sharpness, a step at a time, and it
+// takes it back when there is time to spare.
 import * as THREE from 'three';
 import { EffectComposer } from '../vendor/three-0.187/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from '../vendor/three-0.187/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/three-0.187/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from '../vendor/three-0.187/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from '../vendor/three-0.187/jsm/postprocessing/ShaderPass.js';
+import { Pass, FullScreenQuad } from '../vendor/three-0.187/jsm/postprocessing/Pass.js';
 import { HDRLoader } from '../vendor/three-0.187/jsm/loaders/HDRLoader.js';
 import { CAPTURE, glowTexture } from './common.js?v=a53535b6';
 
 const Finish = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.028 }, uFringe: { value: 0.0012 }, uFade: { value: 1 }, uWater: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.028 }, uFringe: { value: 0.0012 }, uFade: { value: 1 }, uWater: { value: 0 }, toneMappingExposure: { value: 1 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
+    #include <tonemapping_pars_fragment>
     uniform sampler2D tDiffuse; uniform float uTime, uVig, uGrain, uFringe, uFade, uWater; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
@@ -22,11 +24,34 @@ const Finish = {
       vec2 uv = vUv + uWater * (0.0011 + r2 * 0.006) * vec2(sin(vUv.y * 21.0 + uTime * 1.6), cos(vUv.x * 17.0 + uTime * 1.25));
       vec2 off = d * r2 * uFringe * 4.0 * (1.0 + uWater * 1.6);
       vec3 c = vec3(texture2D(tDiffuse, uv + off).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - off).b);
+      // from light as it is to light as a screen shows it: filmic tone mapping, then the sRGB curve
+      c = ACESFilmicToneMapping(max(c, vec3(0.0)));
+      c = sRGBTransferOETF(vec4(c, 1.0)).rgb;
       c *= 1.0 - uVig * smoothstep(0.12, 0.62, r2) * (1.0 + uWater * 0.35);
       c += (h(gl_FragCoord.xy + fract(uTime) * 91.7) - 0.5) * uGrain;
       gl_FragColor = vec4(c * uFade, 1.0);
     }`,
 };
+
+// Draws the scene once into its own multisampled picture, then hands a plain copy to the passes that follow, so the
+// costly step of resolving the multisampling happens once a frame and not after every pass.
+class ScenePass extends Pass {
+  constructor(scene, camera, samples) {
+    super();
+    this.scene = scene; this.camera = camera; this.needsSwap = false;
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples });
+    this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: this.rt.texture } }, depthTest: false, depthWrite: false, toneMapped: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tDiffuse, vUv); }',
+    }));
+  }
+  setSize(w, h) { this.rt.setSize(w, h); }
+  render(renderer, writeBuffer, readBuffer) {
+    renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(this.scene, this.camera);
+    renderer.setRenderTarget(this.renderToScreen ? null : readBuffer); this.quad.render(renderer);
+  }
+}
 
 export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], exposure = 1.0 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
@@ -36,20 +61,26 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const small = innerWidth <= 832;
-  const forced = Number(new URLSearchParams(location.search).get('dpr')) || 0;
-  let dpr = forced || Math.min(devicePixelRatio || 1, small ? 2 : 2);
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
+  const q = new URLSearchParams(location.search);
+  const forced = Number(q.get('dpr')) || 0;
+  const CAP = Math.min(devicePixelRatio || 1, 2), FLOOR = small ? 1 : 0.75;
+  let dpr = forced || CAP;
+  // on a dense screen two samples a pixel smooth an edge as well as four do on a plain one
+  const samples = Number(q.get('msaa')) || ((CAPTURE && !q.has('bench')) || CAP < 1.5 ? 4 : 2);
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
+  composer.addPass(new ScenePass(scene, camera, samples));
   const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), bloom[0], bloom[1], bloom[2]);
   composer.addPass(bloomPass);
-  composer.addPass(new OutputPass());
   const finish = new ShaderPass(Finish);
+  finish.material.toneMapped = false; // the pass does its own tone mapping, so the renderer must not add a second one
+  finish.uniforms.toneMappingExposure.value = exposure;
   composer.addPass(finish);
   if (CAPTURE) finish.uniforms.uGrain.value = 0; // a film encoder turns grain into blocks; the live page keeps it
 
-  let W = 4, H = 4, ema = 16, frames = 0;
-  const apply = () => { renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); };
+  let W = 4, H = 4, ema = 14, fastest = 40, frames = 0, failedAt = 9, failedTime = -1e9;
+  // (the glow is soft by nature, so it is worked out at half the size of the picture)
+  // a very large window is held to about six million pixels, which is as many as a 15-inch laptop screen shows in full
+  const apply = () => { const d = forced || Math.min(dpr, Math.max(1, Math.sqrt(6.2e6 / (W * H)))); renderer.setPixelRatio(d); renderer.setSize(W, H, false); composer.setPixelRatio(d); composer.setSize(W, H); bloomPass.setSize(Math.round(W * d * 0.5), Math.round(H * d * 0.5)); };
   return {
     renderer, composer, bloomPass, finish,
     get dpr() { return dpr; },
@@ -58,9 +89,19 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
       finish.uniforms.uTime.value = time / 1000;
       composer.render();
       if (CAPTURE || forced) return;
-      // adaptive sharpness: if frames average slower than about 48 a second, render fewer pixels
-      ema += (dt - ema) * 0.05; frames += 1;
-      if (frames > 50 && ema > 21 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); frames = 0; ema = 16; apply(); }
+      // Adaptive sharpness. "rate" is how long the screen itself gives a frame (a 120 Hz screen about 8 ms, a 60 Hz
+      // screen about 17 ms), judged from the quickest frames seen. Sharpness is given up only when frames average
+      // slower than about 55 a second, quickly if they are very slow; it is taken back after a spell of frames that
+      // arrive with time to spare, but not to a level that proved too much in the last minute.
+      // (a few long frames while a new scene's shaders are built are not slowness: each frame counts for little, long
+      // ones are capped, and the first seconds of the page are left out)
+      if (dt > 3 && dt < 120) { ema += (Math.min(dt, 26) - ema) * 0.035; fastest = Math.min(fastest * 1.0004, dt); }
+      frames += 1;
+      if (time < 3000) { frames = 0; ema = 14; return; }
+      if (frames < 45) return;
+      const rate = fastest < 11.5 ? 8.34 : 16.67;
+      if (ema > 18.2 && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, dpr - (ema > 30 ? 0.5 : 0.25)); frames = 0; ema = 14; apply(); }
+      else if (frames > 260 && ema < (rate < 10 ? 11.8 : rate * 1.06) && dpr < CAP && !(dpr + 0.25 >= failedAt && time - failedTime < 60000)) { dpr = Math.min(CAP, dpr + 0.25); frames = 0; apply(); }
     },
   };
 }

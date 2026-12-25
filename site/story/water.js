@@ -4,44 +4,69 @@
 //   shafts     beams of light coming down from the surface, drifting
 //   bubbles    rising, wobbling, spreading as they go
 import * as THREE from 'three';
+import { FullScreenQuad } from '../vendor/three-0.187/jsm/postprocessing/Pass.js';
 import { calm } from './common.js?v=a53535b6';
 
-// One set of numbers shared by every surface in a scene, so the net of light is the same net everywhere.
-export function makeCaustics(scale = 0.3) {
-  return { uCausTime: { value: 0 }, uCausGain: { value: 0 }, uCausScale: { value: scale } };
+// The net of light is drawn once a frame into a small picture that tiles, and every surface in the scene looks it
+// up: one cheap lookup per pixel in place of working the pattern out again for every pixel of every surface.
+const TILE = 6;
+const PATTERN = `
+  uniform float uTime; varying vec2 vUv;
+  vec2 hash2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+  // Light gathers along the edges between drifting cells, as it does under a rippled surface: the value is small on
+  // an edge (where the two nearest cell centres are equally far) and large in the middle of a cell. The cells repeat
+  // every "wrap" cells, so the picture tiles.
+  float edge(vec2 p, float t, float wrap){
+    vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
+      vec2 g = vec2(float(x), float(y)); vec2 o = 0.5 + 0.42 * sin(t + 6.2831 * hash2(mod(i + g, wrap)));
+      float d = length(g + o - f);
+      if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+    }
+    return d2 - d1;
+  }
+  void main(){
+    float T = ${TILE.toFixed(1)}; vec2 u = vUv * 6.2831;
+    // the water bends the net (in whole waves across the tile, so the bending tiles too)
+    vec2 warp = 0.36 * vec2(sin(u.y * 2.0 + uTime * 0.7 + 1.3 * sin(u.x + uTime * 0.3)), cos(u.x * 2.0 - uTime * 0.6 + 1.1 * sin(u.y - uTime * 0.25)))
+              + 0.12 * vec2(sin(u.y * 5.0 - uTime * 0.9), cos(u.x * 4.0 + uTime * 0.8));
+    float a = edge(vUv * T + warp, uTime * 0.9, T), b = edge(vUv * T * 1.6667 + warp * 1.3 + 3.1, uTime * 1.25 + 2.0, T * 1.6667);
+    float la = pow(1.0 - smoothstep(0.0, 0.26, a), 4.0), lb = pow(1.0 - smoothstep(0.0, 0.24, b), 4.0);
+    // thin lines from each layer, and brighter knots where the two cross
+    gl_FragColor = vec4(vec3((la * 0.5 + lb * 0.3 + la * lb * 2.2) * 0.4), 1.0);
+  }`;
+
+// One of these per scene. Call draw(renderer, seconds) once a frame, before the scene is drawn.
+export function makeCaustics(scale = 0.3, size = 512) {
+  const rt = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false });
+  rt.texture.wrapS = rt.texture.wrapT = THREE.RepeatWrapping; rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter; rt.texture.anisotropy = 4;
+  const uTime = { value: 0 };
+  const quad = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { uTime }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: PATTERN }));
+  return {
+    uCausMap: { value: rt.texture }, uCausGain: { value: 0 }, uCausScale: { value: scale / TILE },
+    draw(renderer, t) {
+      uTime.value = calm ? 0 : t;
+      const prev = renderer.getRenderTarget();
+      renderer.setRenderTarget(rt); quad.render(renderer); renderer.setRenderTarget(prev);
+    },
+  };
 }
 
 const CAUSTIC_GLSL = `
-uniform float uCausTime, uCausGain, uCausScale;
+uniform sampler2D uCausMap; uniform float uCausGain, uCausScale;
 varying vec3 vCausW;
-vec2 causHash(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
-// Light gathers along the edges between drifting cells, as it does under a rippled surface: the value is small on
-// an edge (where the two nearest cell centres are equally far) and large in the middle of a cell.
-float causEdge(vec2 p, float t){
-  vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
-    vec2 g = vec2(float(x), float(y)); vec2 o = 0.5 + 0.42 * sin(t + 6.2831 * causHash(i + g));
-    float d = length(g + o - f);
-    if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d;
-  }
-  return d2 - d1;
-}
-float causNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = causHash(i).x, b = causHash(i + vec2(1.0, 0.0)).x, c = causHash(i + vec2(0.0, 1.0)).x, d = causHash(i + vec2(1.0, 1.0)).x; return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
-float caustic(vec3 w, float t){
-  vec2 p = w.xz * uCausScale + w.y * 0.11;
-  // the water bends the net: no straight edges, and it breathes
-  p += 0.42 * vec2(causNoise(p * 0.9 + t * 0.11), causNoise(p * 0.9 + 7.3 - t * 0.09)) + 0.12 * vec2(sin(p.y * 3.1 + t * 0.7), cos(p.x * 2.7 - t * 0.6));
-  float a = causEdge(p + vec2(t * 0.05, 0.0), t * 0.9), b = causEdge(p * 1.61 + vec2(3.1, -t * 0.04), t * 1.25 + 2.0);
-  float la = pow(1.0 - smoothstep(0.0, 0.26, a), 4.0), lb = pow(1.0 - smoothstep(0.0, 0.24, b), 4.0);
-  // thin lines from each layer, and brighter knots where the two layers cross
-  return la * 0.5 + lb * 0.3 + la * lb * 2.2;
+// two looks at the same picture, at different sizes, so the repeat never shows and the light comes in patches
+float caustic(vec3 w){
+  vec2 p = (w.xz + w.y * 0.3) * uCausScale;
+  float a = texture2D(uCausMap, p).r, b = texture2D(uCausMap, p * 0.37 + vec2(0.31, 0.57)).r;
+  return (a * 0.8 + a * b * 1.5) * 2.5;
 }`;
 
 // Adds the net of light to a standard or physical material. It lights surfaces that face up, in the colour of the
 // surface itself, and is skipped entirely while the gain is zero.
 export function addCaustics(material, U, strength = 1) {
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uCausTime = U.uCausTime; shader.uniforms.uCausGain = U.uCausGain; shader.uniforms.uCausScale = U.uCausScale;
+    shader.uniforms.uCausMap = U.uCausMap; shader.uniforms.uCausGain = U.uCausGain; shader.uniforms.uCausScale = U.uCausScale;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCausW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 cw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ncw = instanceMatrix * cw;\n#endif\nvCausW = (modelMatrix * cw).xyz; }');
@@ -52,7 +77,7 @@ export function addCaustics(material, U, strength = 1) {
           vec3 causN = inverseTransformDirection(normal, viewMatrix);
           float causUp = clamp(causN.y * 0.8 + 0.3, 0.0, 1.0);
           float causFar = 1.0 - 0.8 * smoothstep(10.0, 46.0, length(vViewPosition)); // from far off it is a shimmer, not a pattern
-          totalEmissiveRadiance += (diffuseColor.rgb * 0.85 + 0.03) * vec3(0.55, 0.9, 1.0) * caustic(vCausW, uCausTime) * causUp * causFar * uCausGain * ${strength.toFixed(2)};
+          totalEmissiveRadiance += (diffuseColor.rgb * 0.85 + 0.03) * vec3(0.55, 0.9, 1.0) * caustic(vCausW) * causUp * causFar * uCausGain * ${strength.toFixed(2)};
         }`);
   };
   material.customProgramCacheKey = () => `caustics-${strength.toFixed(2)}`;
