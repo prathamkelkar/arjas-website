@@ -102,7 +102,7 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
   const N = vignettes.length;
 
   // ---------- The mission screens ----------
-  const RW = small ? 640 : 832, RH = small ? 400 : 520;
+  const RW = small ? 640 : 1024, RH = small ? 400 : 640;
   const EVERY = CAPTURE && !new URLSearchParams(location.search).has('bench'); // a film draws every screen in view on every frame
   const bent = new THREE.PlaneGeometry(SW, SH, 32, 1);
   { const p = bent.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) / R; p.setXYZ(i, R * Math.sin(a), p.getY(i), -R * Math.cos(a)); } bent.computeVertexNormals(); }

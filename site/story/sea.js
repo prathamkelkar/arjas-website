@@ -3,7 +3,7 @@
 // down, braces one hand on a flange joint and welds the seam between the two flanges with a torch in the other.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
-import { makeSparks } from './hd.js?v=5ea029ca';
+import { makeSparks } from './hd.js?v=48b563cd';
 import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=e00986a4';
 import { clamp, seg, sstep, eio, lerp, calm, glowTexture, noiseTexture } from './common.js?v=a53535b6';
 

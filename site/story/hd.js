@@ -1,7 +1,8 @@
 // The high-definition picture: a linear HDR render with multisampling, soft shadows, bloom on anything brighter
 // than white, then one finishing pass (filmic tone mapping, vignette, a little grain, a trace of lens fringing).
-// The sharpness adapts to the machine: it starts at a moderate number of pixels, gives some up if frames run slower
-// than the screen can show them, and takes them back when there is time to spare.
+// Looks come first: the picture is drawn at the screen's full sharpness (up to two device pixels per CSS pixel).
+// Only if a machine cannot hold about 55 frames a second does it give up some sharpness, a step at a time, and it
+// takes it back when there is time to spare.
 import * as THREE from 'three';
 import { EffectComposer } from '../vendor/three-0.187/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from '../vendor/three-0.187/jsm/postprocessing/UnrealBloomPass.js';
@@ -63,8 +64,9 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
   const q = new URLSearchParams(location.search);
   const forced = Number(q.get('dpr')) || 0;
   const CAP = Math.min(devicePixelRatio || 1, 2), FLOOR = small ? 1 : 0.75;
-  let dpr = forced || Math.min(CAP, small ? 2 : 1.5);
-  const samples = Number(q.get('msaa')) || (CAPTURE && !q.has('bench') ? 4 : 2);
+  let dpr = forced || CAP;
+  // on a dense screen two samples a pixel smooth an edge as well as four do on a plain one
+  const samples = Number(q.get('msaa')) || ((CAPTURE && !q.has('bench')) || CAP < 1.5 ? 4 : 2);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
   composer.addPass(new ScenePass(scene, camera, samples));
   const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), bloom[0], bloom[1], bloom[2]);
@@ -75,9 +77,10 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
   composer.addPass(finish);
   if (CAPTURE) finish.uniforms.uGrain.value = 0; // a film encoder turns grain into blocks; the live page keeps it
 
-  let W = 4, H = 4, ema = 12, fastest = 40, frames = 0, failedAt = 9, failedTime = -1e9;
+  let W = 4, H = 4, ema = 14, fastest = 40, frames = 0, failedAt = 9, failedTime = -1e9;
   // (the glow is soft by nature, so it is worked out at half the size of the picture)
-  const apply = () => { renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); bloomPass.setSize(Math.round(W * dpr * 0.5), Math.round(H * dpr * 0.5)); };
+  // a very large window is held to about six million pixels, which is as many as a 15-inch laptop screen shows in full
+  const apply = () => { const d = forced || Math.min(dpr, Math.max(1, Math.sqrt(6.2e6 / (W * H)))); renderer.setPixelRatio(d); renderer.setSize(W, H, false); composer.setPixelRatio(d); composer.setSize(W, H); bloomPass.setSize(Math.round(W * d * 0.5), Math.round(H * d * 0.5)); };
   return {
     renderer, composer, bloomPass, finish,
     get dpr() { return dpr; },
@@ -87,15 +90,15 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
       composer.render();
       if (CAPTURE || forced) return;
       // Adaptive sharpness. "rate" is how long the screen itself gives a frame (a 120 Hz screen about 8 ms, a 60 Hz
-      // screen about 17 ms), judged from the quickest frames seen. Too slow for the screen: give up some pixels.
-      // Comfortably on time for a while: take some back, but not to a level that just proved too much.
-      if (dt > 3 && dt < 120) { ema += (dt - ema) * 0.07; fastest = Math.min(fastest * 1.0004, dt); }
+      // screen about 17 ms), judged from the quickest frames seen. Sharpness is given up only when frames average
+      // slower than about 55 a second, quickly if they are very slow; it is taken back after a spell of frames that
+      // arrive with time to spare, but not to a level that proved too much in the last minute.
+      if (dt > 3 && dt < 120) { ema += (Math.min(dt, 34) - ema) * 0.07; fastest = Math.min(fastest * 1.0004, dt); } // one long frame (a shader being built) is not slowness
       frames += 1;
-      if (frames < 40) return;
+      if (frames < 30) return;
       const rate = fastest < 11.5 ? 8.34 : 16.67;
-      const slow = ema > 20.5 || (rate < 10 && ema > 10.6 && dpr > 1.25);
-      if (slow && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, dpr - 0.25); frames = 0; ema = rate; apply(); }
-      else if (!slow && frames > 260 && ema < rate * 1.06 && dpr < CAP && !(dpr + 0.25 >= failedAt && time - failedTime < 45000)) { dpr = Math.min(CAP, dpr + 0.25); frames = 0; apply(); }
+      if (ema > 18.2 && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, dpr - (ema > 30 ? 0.5 : 0.25)); frames = 0; ema = 14; apply(); }
+      else if (frames > 260 && ema < (rate < 10 ? 11.8 : rate * 1.06) && dpr < CAP && !(dpr + 0.25 >= failedAt && time - failedTime < 60000)) { dpr = Math.min(CAP, dpr + 0.25); frames = 0; apply(); }
     },
   };
 }

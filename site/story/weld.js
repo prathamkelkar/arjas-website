@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from '../vendor/three-0.187/jsm/environments/RoomEnvironment.js';
-import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=5ea029ca';
+import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=48b563cd';
 import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, loop, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
