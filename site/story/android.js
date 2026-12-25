@@ -286,10 +286,23 @@ export function buildAndroid({ ghost = true, detail = 1 } = {}) {
     mixE(legs[-1].hip, P.hipL[0], 0, P.hipL[1], w); mixE(legs[-1].kn, P.knL, 0, 0, w);
     for (const sd of [-1, 1]) { mixE(legs[sd].an, P.an, 0, 0, w); arms[sd].fingers.forEach(([f, f2]) => { f.rotation.x += (-P.curl - f.rotation.x) * w; f2.rotation.x += (-P.curl * 1.2 - f2.rotation.x) * w; }); }
   }
+  // ---------- Standing: bend a hip and knee so the ankle lands on a point (in the robot's own space) ----------
+  // lean is how far the body is pitched forward, so the foot can stay flat on the ground
+  const TH = 0.84, SN = 0.82;
+  function plant(leg, target, lean = 0) {
+    const p = leg.hip.position, dx = target.x - p.x, dy = target.y - p.y, dz = target.z - p.z;
+    const roll = Math.atan2(dx, -dy), down = Math.hypot(dx, dy);
+    const D = Math.min(Math.max(Math.hypot(down, dz), 0.25), TH + SN - 0.002), phi = Math.atan2(dz, down);
+    const A = Math.acos(Math.min(1, Math.max(-1, (TH * TH + D * D - SN * SN) / (2 * TH * D))));
+    const K = Math.PI - Math.acos(Math.min(1, Math.max(-1, (TH * TH + SN * SN - D * D) / (2 * TH * SN))));
+    leg.hip.rotation.set(-(phi + A), 0, roll);
+    leg.kn.rotation.set(K, 0, 0);
+    leg.an.rotation.set(phi + A - K - lean, 0, -roll);
+  }
   // a faint arm of one material, for showing a possible future
   function futureArm(side, material) { const a = makeArm(side, root, material); return a; }
 
   setGlow(1, 1, 0);
   pose(0);
-  return { root, M, parts, anchors, head, visor, chest, arms, legs, setExplode, setGhost, setGlow, pose, poseAs, reach, futureArm, jets };
+  return { root, M, parts, anchors, head, visor, chest, arms, legs, setExplode, setGhost, setGlow, pose, poseAs, reach, plant, futureArm, jets };
 }

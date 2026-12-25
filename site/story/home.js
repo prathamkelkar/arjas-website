@@ -8,14 +8,14 @@
 //   6 the dive  the robot tips over and falls: glowing air, cloud, the ocean coming up, the splash
 //   7 seabed    it swims down to a pipeline lit by a maintenance vehicle and starts to weld: the next page
 import * as THREE from 'three';
-import { buildAndroid } from './android.js?v=d6ec7f4d';
+import { buildAndroid } from './android.js?v=1c71e2c8';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=3e475fe7';
 import { buildSea } from './sea.js?v=3be5493b';
 import { buildDive } from './dive.js?v=3205d63a';
 import { buildMind } from './mind.js?v=20862906';
-import { buildVignettes } from './vignettes.js?v=f1be4f0c';
-import { buildMatrix } from './matrix.js?v=16392c01';
+import { buildVignettes } from './vignettes.js?v=86933b48';
+import { buildMatrix } from './matrix.js?v=4ef950a8';
 import { makeHD, bakeEnv } from './hd.js?v=969878f9';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=a53535b6';
 
@@ -83,6 +83,26 @@ function start() {
   const mkGlow = (r, g, b) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: new THREE.Color(r, g, b), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); sp.visible = false; orbit.add(sp); return sp; };
   const plasma = mkGlow(4, 1.9, 0.7), trail = mkGlow(2.2, 0.8, 0.28);
   const hotLight = new THREE.PointLight(0xff7a2a, 0, 30, 1.4); orbit.add(hotLight);
+  // the sheath of burning air around a body coming in from orbit: a long cone of streaming fire, nose first
+  const sheathU = { uTime: { value: 0 }, uGain: { value: 0 } };
+  const sheath = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 2.9, 11, 64, 1, true), new THREE.ShaderMaterial({
+    uniforms: sheathU, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: `uniform float uTime, uGain; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      void main(){
+        float along = clamp(1.0 - vUv.y, 0.0, 1.0); float ax = abs(vUv.x - 0.5) * 2.0;
+        float n = noise(vec2(ax * 22.0, along * 5.0 - uTime * 8.0)), n2 = noise(vec2(ax * 64.0, along * 15.0 - uTime * 17.0));
+        float streak = n * n * 0.9 + pow(n2, 4.0) * 1.1;
+        float rim = pow(clamp(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0001, 1.0), 1.4);
+        float fade = smoothstep(0.0, 0.05, along) * pow(clamp(1.0 - along, 0.0001, 1.0), 1.5);
+        vec3 col = mix(vec3(2.4, 1.5, 0.75), vec3(2.0, 0.6, 0.13), smoothstep(0.0, 0.4, along)); col = mix(col, vec3(0.75, 0.09, 0.03), smoothstep(0.36, 1.0, along));
+        gl_FragColor = vec4(col * (0.2 + 0.8 * rim) * (0.3 + streak) * fade * uGain, 1.0); }`,
+  }));
+  sheath.frustumCulled = false; sheath.visible = false; sheath.renderOrder = 7; scene.add(sheath);
+  const AIRDIR = new THREE.Vector3(0, -0.5, -0.866).normalize(), qS = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+  const burn = (pos, dir, gain, t) => { sheath.visible = gain > 0.004; if (!sheath.visible) return; qS.setFromUnitVectors(UP, dir); sheath.quaternion.copy(qS); sheath.position.copy(pos).addScaledVector(dir, 2.7 - 5.5); sheathU.uGain.value = gain; sheathU.uTime.value = calm ? 0 : t; };
 
   // the robot lives outside the orbit group: it is in every world of the story
   const bot = buildAndroid();
@@ -146,6 +166,7 @@ function start() {
   addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
 
   const cp = new THREE.Vector3(), ca = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3(), headW = new THREE.Vector3();
+  let veilCss = '';
   const rp = new THREE.Vector3(), dirE = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion(), eul = new THREE.Euler();
   const L = lerp, still = { x: 0, y: 0 };
   // build the other worlds' shaders now, behind the opening scene, so crossing into them does not stutter
@@ -195,8 +216,8 @@ function start() {
       rig.scale.setScalar(1); camera.up.set(0, 1, 0); scene.environmentIntensity = mode === 'sea' ? 0.5 : 1;
     }
     // the veil: hot air on the way in, cloud on the way down, foam and water at the splash
-    let vo = 0, vr = 255, vg = 255, vb = 255;
-    if (mode === 'orbit') { vo = sstep(seg(s, AIR[0] - 0.007, AIR[0])); vr = 255; vg = 226; vb = 190; }
+    let vo = 0, vk = 'hot', line = 0, vr = 255, vg = 255, vb = 255;
+    if (mode === 'orbit') { vo = sstep(seg(s, AIR[0] - 0.006, AIR[0])); vk = 'hot'; }
 
     let fovGoal = 32;
     if (mode === 'orbit') {
@@ -223,7 +244,7 @@ function start() {
       rp.addScaledVector(dirE, 9.5 * kFall * kFall);
       rig.position.copy(rp); rig.quaternion.copy(qA);
       // the air starts to glow ahead of it
-      { const hot = sstep(seg(kFall, 0.35, 1)) * (calm ? 1 : 0.85 + Math.random() * 0.3); plasma.visible = hot > 0.002; plasma.position.copy(rp).addScaledVector(dirE, 2.1); plasma.scale.setScalar(1 + hot * 9); plasma.material.opacity = hot; trail.visible = plasma.visible; trail.position.copy(rp).addScaledVector(dirE, -1.5); trail.scale.set(3 + hot * 4, 3 + hot * 14, 1); trail.material.opacity = hot * 0.55; hotLight.position.copy(plasma.position); hotLight.intensity = hot * 40; }
+      { const hot = sstep(seg(kFall, 0.35, 1)) * (calm ? 1 : 0.85 + Math.random() * 0.3); plasma.visible = hot > 0.002; plasma.position.copy(rp).addScaledVector(dirE, 2.1); plasma.scale.setScalar(1 + hot * 9); plasma.material.opacity = hot; trail.visible = plasma.visible; trail.position.copy(rp).addScaledVector(dirE, -1.5); trail.scale.set(3 + hot * 4, 3 + hot * 14, 1); trail.material.opacity = hot * 0.55; hotLight.position.copy(plasma.position); hotLight.intensity = hot * 40; burn(rp, dirE, hot * 0.7, t); }
       if (kTip > 0) bot.poseAs('dive', kTip);
       if (kMat > 0 && kTip < 1) { bot.head.rotation.y += Math.sin(turn * 2.1) * 0.2 * kMat * (1 - kTip); bot.head.rotation.x += -0.22 * kMat * (1 - kTip); }
 
@@ -275,7 +296,8 @@ function start() {
       const zWide = sm ? 6.4 : 6.2, zNear = sm ? 5.2 : 2.5;
       cp.lerp(v.set(MC.x, MC.y, L(zWide, zNear, focus)), kMat); ca.lerp(w.set(MC.x, MC.y, -matrix.R), kMat);
       // the fall: behind and above the robot, looking down its line at the planet
-      v.copy(rp).addScaledVector(dirE, -L(sm ? 16 : 9, sm ? 12 : 6.5, kFall)).addScaledVector(up, 2.4).add(w.set(sm ? 0.3 : 1.4, 0, 1.2));
+      v.copy(rp).addScaledVector(dirE, -L(sm ? 16 : 9, sm ? 11 : 5.2, kFall)).addScaledVector(up, L(2.4, 1.7, kFall)).add(w.set(sm ? 0.3 : L(1.4, 0.7, kFall), 0, 1.2));
+      if (!calm) { const sh = sstep(seg(kFall, 0.3, 1)) * 0.07; v.x += Math.sin(t * 43) * sh; v.y += Math.cos(t * 37) * sh; }
       cp.lerp(v, kTip); ca.lerp(w.copy(rp).addScaledVector(dirE, 7).addScaledVector(up, 1.2), kTip);
       camera.up.set(0, 1, 0);
       camera.position.copy(cp); camera.lookAt(ca);
@@ -287,6 +309,7 @@ function start() {
       const fy = sm ? L(L(L(-0.27, 0.03, kSplit), -0.16, kBust), -0.25, kMind) * side + kMat * (1 - kTip) * -0.04 : 0;
       camera.setViewOffset(W, H, -fx * W, -fy * H, W, H);
       if (sm) fovGoal = L(32, 46, kMat * (1 - kTip));
+      fovGoal = L(fovGoal, sm ? 44 : 40, sstep(seg(kFall, 0.15, 1)) * kTip);
       hd.finish.uniforms.uFade.value = L(0.0, 1, sstep(clamp(t / 1.4)));
     } else if (mode === 'air') {
       const k = seg(s, AIR[0], AIR[1]);
@@ -294,20 +317,31 @@ function start() {
       bot.setGlow(1.0, 1.1, 1.8 * (1 - sstep(seg(k, 0.5, 0.8))));
       dive.update(k, t, camera, rig, { W, H, sm, hd });
       fovGoal = sm ? 44 : 40;
-      const flash = 1 - sstep(seg(s, AIR[0], AIR[0] + 0.01));
-      if (flash > 0.001) { vo = flash; vr = 255; vg = 226; vb = 190; }
-      else if (dive.splash > 0.001) { vo = dive.splash; vr = 226; vg = 244; vb = 255; }
-      else { vo = dive.white; vr = 243; vg = 248; vb = 255; }
+      burn(rig.position, AIRDIR, (1 - sstep(seg(k, 0.06, 0.3))) * 0.6, t);
+      const flash = 1 - sstep(seg(s, AIR[0], AIR[0] + 0.008)), plunge = seg(k, 0.955, 1);
+      if (flash > 0.001) { vo = flash; vk = 'hot'; }
+      else if (plunge > 0) { vo = 1; vk = 'water'; line = plunge; }
+      else { vo = dive.white; vk = 'cloud'; }
       hd.finish.uniforms.uFade.value = 1;
     } else {
       const k = seg(s, SEA, 1);
       sea.update(t, dt / 1000, k, camera, { W, H, sm, pointer, hd, scene, fog: seaFog, rig, bot });
-      const out = 1 - sstep(seg(s, SEA, SEA + 0.014));
-      vo = out; vr = L(15, 226, out); vg = L(121, 244, out); vb = L(176, 255, out);
+      sheath.visible = false;
+      vo = 1 - sstep(seg(s, SEA, SEA + 0.016)); vk = 'water'; line = 1;
       hd.finish.uniforms.uFade.value = 1;
     }
-    if (Math.abs(fovGoal - fov) > 0.01) { fov = fovGoal; camera.fov = fov; camera.updateProjectionMatrix(); }
-    if (veil) { veil.style.opacity = vo.toFixed(3); veil.style.visibility = vo < 0.004 ? 'hidden' : 'visible'; veil.style.backgroundColor = `rgb(${vr | 0} ${vg | 0} ${vb | 0})`; }
+    if (Math.abs(fovGoal - fov) > 0.005) { fov = fovGoal; camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (veil) {
+      veil.style.opacity = vo.toFixed(3); veil.style.visibility = vo < 0.004 ? 'hidden' : 'visible';
+      if (vo >= 0.004) {
+        // hot air is a fireball seen from inside; cloud is soft and white; water is a line that climbs the glass
+        let bgCss;
+        if (vk === 'hot') bgCss = 'radial-gradient(circle at 50% 56%, #ffffff 0%, #fff3dc 18%, #ffd39a 46%, #ffab5e 78%, #ff7d2e 100%)';
+        else if (vk === 'cloud') bgCss = 'radial-gradient(ellipse at 50% 62%, #ffffff 0%, #eef4fb 55%, #d5e0ee 100%)';
+        else { const y = -14 + line * 132; bgCss = `linear-gradient(to top, #06405f 0%, #0d6e98 ${Math.max(0, y - 46).toFixed(1)}%, #49b3d6 ${Math.max(0, y - 12).toFixed(1)}%, #d9f3fb ${Math.max(0, y - 2.5).toFixed(1)}%, #ffffff ${Math.max(0, y).toFixed(1)}%, rgba(255,255,255,0.55) ${(y + 1.2).toFixed(1)}%, rgba(255,255,255,0) ${(y + 5).toFixed(1)}%)`; }
+        if (bgCss !== veilCss) { veilCss = bgCss; veil.style.background = bgCss; }
+      }
+    }
 
     // ---------- Part labels ----------
     const show = sstep(seg(s, o(0.165), o(0.215))) * (1 - sstep(seg(s, o(0.3), o(0.34))));

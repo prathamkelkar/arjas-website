@@ -2,7 +2,7 @@
 // (see vignettes.js); around them, rows of small tiles carry the line drawings of skilled tasks. The wall turns with
 // the scroll so each mission comes to the front in turn.
 import * as THREE from 'three';
-import { TASKS } from './tasks.js?v=bd7723d9';
+import { TASKS } from './tasks.js?v=b90dd40f';
 import { clamp, calm, CAPTURE } from './common.js?v=a53535b6';
 
 const R = 7, SW = 4.2, SH = 2.625, STEP = 0.733;
@@ -197,7 +197,9 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
         if (!sc.near) return;
         const front = i === state.active;
         if (!front && sc.drawn && !CAPTURE && (frame + i) % 3 !== 0) return;
-        sc.vg.update(t, front || CAPTURE ? dt : dt * 3);
+        if (front && !sc.wasFront) sc.off = t - 0.5; // a scene starts its shot from the top when it comes to the front
+        sc.wasFront = front;
+        sc.vg.update(t - (sc.off || 0), front || CAPTURE ? dt : dt * 3);
         renderer.setRenderTarget(sc.rt); renderer.clear();
         renderer.render(sc.vg.scene, sc.vg.camera);
         sc.drawn = true;

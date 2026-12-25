@@ -1,7 +1,7 @@
 // The robotic welding story, one fixed stage scrubbed by the scroll:
 //   1 hero       on a dark welding table, a robot's torch waits at the start of a seam between two steel plates
-//   2 the weld   scrolling drives the torch along the seam; the bead forms behind it, white-hot, then cools, and the
-//                steel beside it takes its heat colours
+//   2 the weld   scrolling drives the torch along the seam; wire feeds into a molten pool and the bead swells up out
+//                of it, white-hot, then sets and cools, and the steel beside it takes its heat colours
 //   3 blueprint  the torch lifts away and the camera looks straight down; a blueprint of the joint covers the screen
 //                and marks a flaw the eye cannot see; the pointer (or the scroll, on touch screens) wipes it away to
 //                show the weld, which looks sound; three notes pin to the bead
@@ -119,16 +119,19 @@ function start() {
   const beadGlow = new THREE.InstancedMesh(rip, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), NB);
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color(), eu = new THREE.Euler();
   let seed = 5; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const RIP = [];
   for (let i = 0; i < NB; i++) {
     const u = i / (NB - 1), x = lerp(X0, X1, u);
     const end = Math.min(1, Math.min(i, NB - 1 - i) / 6) * 0.35 + 0.65;
     q.setFromEuler(eu.set(0, (rnd() - 0.5) * 0.12, -0.5));
     mtx.compose(ps.set(x, TOP + 0.004, (rnd() - 0.5) * 0.012), q, sc.set(0.1, 0.05 * end, (0.15 + rnd() * 0.012) * end));
+    RIP.push({ p: ps.clone(), q: q.clone(), s: sc.clone() });
     beadMetal.setMatrixAt(i, mtx); beadGlow.setMatrixAt(i, mtx);
     const l = 0.56 + rnd() * 0.07; beadMetal.setColorAt(i, col.setRGB(l, l * 1.01, l * 1.04));
     beadGlow.setColorAt(i, col.setRGB(0, 0, 0));
   }
   beadMetal.count = 0; beadGlow.count = 0; beadMetal.receiveShadow = true; beadMetal.castShadow = true;
+  beadMetal.frustumCulled = false; beadGlow.frustumCulled = false; // their size is measured once, while empty, so they must never be culled
   scene.add(beadMetal, beadGlow);
 
   // ---------- The torch on a robot's wrist: a graphite nozzle and copper tip, white shells, dark joints with a thin
@@ -153,6 +156,9 @@ function start() {
   for (const k of [-1, 1]) add(new THREE.TorusGeometry(0.362, 0.016, 12, 72), accent, [0, 3.25, k * 0.3]);
   add(new THREE.CapsuleGeometry(0.31, 3.2, 16, 64), shell, [1.55, 4.15, 0], [0, 0, -1.05]);
   add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-0.04, 1.05, 0.12), new THREE.Vector3(-0.2, 1.6, 0.28), new THREE.Vector3(-0.08, 2.6, 0.3), new THREE.Vector3(0.3, 3.4, 0.4)]), 48, 0.028, 12), metal);
+  // the filler wire feeding out of the tip into the pool, white hot at its end
+  const wire = add(new THREE.CylinderGeometry(0.0075, 0.0075, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0xd9a57a, roughness: 0.3, metalness: 1 }), [0, -0.055, 0]); wire.castShadow = false;
+  const wireHot = add(new THREE.SphereGeometry(0.014, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 6.5, 4), toneMapped: false }), [0, -0.15, 0]); wireHot.castShadow = false;
   const LEAN = 0.24; // tilted into the direction of travel
 
   // ---------- Arc, pool, flare and sparks at the tip ----------
@@ -161,6 +167,8 @@ function start() {
   const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: new THREE.Color(1.5, 1.8, 2.5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   const pool = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.6, 1.6), toneMapped: false }));
   pool.scale.set(0.11, 0.03, 0.12); scene.add(flare, pool);
+  // drops of molten metal crossing from the wire to the pool
+  const drops = [0, 1, 2].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.6, 1.8), toneMapped: false })); scene.add(d); return d; });
   const sparks = makeSparks(1800, 0.045);
   scene.add(sparks.points);
 
@@ -199,19 +207,27 @@ function start() {
     const run = eio(seg(s, 0.14, 0.52));
     const lift = eio(seg(s, 0.515, 0.6));
     const tx = lerp(X0 - 0.04, X1, run);
-    torch.position.set(tx + lift * 1.6, TOP + 0.04 + lift * 7.5, lift * -0.5);
+    torch.position.set(tx + 0.04 + lift * 1.6, TOP + 0.185 + lift * 7.5, lift * -0.5);
     torch.rotation.z = -LEAN - lift * 0.5;
     torch.visible = lift < 0.995;
-    tip.set(tx + 0.02, TOP + 0.03, 0);
+    tip.set(tx, TOP + 0.035, 0);
 
     // ---------- Bead up to the torch, glowing with the heat left behind it ----------
-    const n = Math.max(0, Math.min(NB, Math.floor(((tx - X0) / (X1 - X0)) * NB)));
+    // the newest ripples are still liquid: they swell up out of the pool, wobble, then set
+    const STEPX = (X1 - X0) / (NB - 1), SOFT = 9;
+    const n = Math.max(0, Math.min(NB, Math.ceil((tx - X0) / STEPX)));
     beadMetal.count = n; beadGlow.count = n;
     const cool = 1 - sstep(seg(s, 0.52, 0.6));
+    for (let i = Math.max(0, n - SOFT - 2); i < n; i++) {
+      const R = RIP[i], g = sstep(clamp((tx - R.p.x) / (STEPX * SOFT))), wob = calm ? 0 : Math.sin(t * 23 + i * 1.7) * 0.07 * (1 - g);
+      mtx.compose(ps.copy(R.p), R.q, sc.set(R.s.x * (0.7 + 0.3 * g), R.s.y * (0.25 + 0.75 * g) * (1 + wob), R.s.z * (0.55 + 0.45 * g) * (1 - wob * 0.5)));
+      beadMetal.setMatrixAt(i, mtx); beadGlow.setMatrixAt(i, mtx);
+    }
+    beadMetal.instanceMatrix.needsUpdate = true; beadGlow.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < n; i++) {
-      const x = lerp(X0, X1, i / (NB - 1)), d = Math.max(0, tx - x);
-      const h = Math.exp(-d / 0.8) * cool;
-      beadGlow.setColorAt(i, col.setRGB(h * 2.4, Math.pow(h, 1.8) * 1.3, Math.pow(h, 4) * 0.8));
+      const d = Math.max(0, tx - RIP[i].p.x);
+      const h = Math.exp(-d / 0.62) * cool, w = Math.exp(-d / 0.1) * cool;
+      beadGlow.setColorAt(i, col.setRGB(h * 2.2 + w * 5, Math.pow(h, 1.9) * 1.1 + w * 3.6, Math.pow(h, 4) * 0.5 + w * 1.8));
     }
     if (beadGlow.instanceColor) beadGlow.instanceColor.needsUpdate = true;
     heatU.uX.value = tx;
@@ -221,9 +237,12 @@ function start() {
     const arcOn = s < 0.53;
     const flick = calm ? 1 : 0.72 + Math.random() * 0.56;
     const power = welding ? 1 : 0.38;
-    arc.position.copy(tip).y += 0.06; arc.intensity = arcOn ? 1.6 * flick * power : 0;
-    flare.position.copy(tip).y += 0.02; flare.visible = arcOn; flare.scale.setScalar((sm ? 0.28 : 0.32) * flick * (0.6 + 0.4 * power));
-    pool.position.set(tx - 0.04, TOP + 0.012, 0); pool.visible = arcOn && welding;
+    arc.position.copy(tip).y += 0.1; arc.intensity = arcOn ? 0.9 * flick * power : 0;
+    flare.position.copy(tip).y += 0.015; flare.visible = arcOn; flare.scale.setScalar((sm ? 0.15 : 0.17) * flick * (0.55 + 0.45 * power));
+    const breathe = calm ? 1 : 1 + Math.sin(t * 17) * 0.1 + Math.sin(t * 29) * 0.05;
+    pool.position.set(tx - 0.07, TOP + 0.016, 0); pool.scale.set(0.15 * breathe, 0.034, 0.13 / breathe); pool.visible = arcOn && welding;
+    wire.visible = wireHot.visible = arcOn;
+    drops.forEach((d, i) => { const ph = ((t * 7 + i / 3) % 1); d.visible = arcOn && welding && !calm; d.position.set(tx - 0.012 * ph, TOP + 0.05 - ph * 0.035, 0); d.scale.setScalar(0.5 + ph * 0.8); });
     if (arcOn && !calm) sparks.emit(tip, welding ? 18 : 3, 0.8, v.set(0.25, 1, 0));
     sparks.step(dt / 1000, TOP);
 

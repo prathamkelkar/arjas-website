@@ -17,7 +17,7 @@
   <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="../base.css?v=28631b34">
-  <link rel="stylesheet" href="../story/story.css?v=df70dedb">
+  <link rel="stylesheet" href="../story/story.css?v=1c9abf59">
   <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
   <script type="importmap">{ "imports": { "three": "../vendor/three-0.187/three.module.min.js" } }</script>
 </head>
@@ -95,22 +95,23 @@
     <div class="after">
       <section class="band wrap" aria-labelledby="for-title">
         <div class="band__head">
-          <h2 class="big big--m" id="for-title">For the teams building the next generation of <em>welding robots.</em></h2>
-          <p class="sub">A weld is one of the clearest tests of whether a machine understands skilled work. That makes it one of the best places to give it judgement.</p>
+          <h2 class="big big--m" id="for-title" data-rv="words">For the teams building the next generation of <em>welding robots.</em></h2>
+          <p class="sub" data-rv="rise" data-rv-delay="0.2">A weld is one of the clearest tests of whether a machine understands skilled work. That makes it one of the best places to give it judgement.</p>
         </div>
+        <div class="seam" data-rv="seam" data-rv-span="0.8" aria-hidden="true"><i></i><b></b></div>
         <ul class="for">
-          <li>Robotics companies automating welding</li>
-          <li>Teams training VLAs (vision-language-action models) and world action models for industrial work</li>
-          <li>Developers of AI that checks weld quality</li>
-          <li>Training organisations preparing the next generation of welders</li>
+          <li data-rv="row">Robotics companies automating welding</li>
+          <li data-rv="row" data-rv-delay="0.1">Teams training VLAs (vision-language-action models) and world action models for industrial work</li>
+          <li data-rv="row" data-rv-delay="0.2">Developers of AI that checks weld quality</li>
+          <li data-rv="row" data-rv-delay="0.3">Training organisations preparing the next generation of welders</li>
         </ul>
       </section>
 
-      <section class="band wrap call" aria-labelledby="stand-title">
-        <p class="eyebrow">Where it stands</p>
-        <h2 class="big big--l" id="stand-title">Early, and <em>open to shape.</em></h2>
-        <p class="sub">The dataset is in planning. The teams who talk to us now get a say in what it covers.</p>
-        <div class="acts"><a class="btn btn--solid" href="../contact/">Talk to us <i aria-hidden="true">→</i></a></div>
+      <section class="band wrap call" aria-labelledby="stand-title" data-rv="glow" data-rv-span="0.7">
+        <p class="eyebrow" data-rv="rise">Where it stands</p>
+        <h2 class="big big--l" id="stand-title" data-rv="words" data-rv-span="0.45">Early, and <em>open to shape.</em></h2>
+        <p class="sub" data-rv="rise" data-rv-delay="0.1">The dataset is in planning. The teams who talk to us now get a say in what it covers.</p>
+        <div class="acts" data-rv="rise" data-rv-span="0.3"><a class="btn btn--solid" href="../contact/">Talk to us <i aria-hidden="true">→</i></a></div>
       </section>
     </div>
   </main>
@@ -125,11 +126,12 @@
       </ul>
       <p class="foot__legal">© 2026 Arjas. Expert reasoning for physical AI. <a class="end__top" href="#top">Back to top ↑</a></p>
     </div>
-    <svg class="foot__mark" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+    <svg class="foot__mark" data-rv="mark" data-rv-span="0.4" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
   </footer>
 
   <script src="../analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="../top.js?v=fa4b632c" defer></script>
-  <script type="module" src="../story/weld.js?v=6aa293e2" onerror="document.documentElement.classList.remove('story-on')"></script>
+  <script src="../after.js?v=7e0ab52a" defer></script>
+  <script type="module" src="../story/weld.js?v=b7791a8d" onerror="document.documentElement.classList.remove('story-on')"></script>
 </body>
 </html>

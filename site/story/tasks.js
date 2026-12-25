@@ -1,4 +1,4 @@
-// The task drawings from the atlas (Pratham's line drawings, the same 69 tasks), as data for the 3D tunnel.
+// The task drawings from the atlas (the site's own line drawings, the same 69 tasks), as data for the wall of tiles.
 // Each entry: id, viewBox, the task's name and the drawing's inner SVG. Generated from the atlas symbols on main.
 export const TASKS = [
 {

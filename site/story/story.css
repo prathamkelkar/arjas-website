@@ -253,6 +253,56 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
    after another. The class story-on is set in the page's head and removed if the script fails to load. */
 html:not(.story-on) .story { height: auto !important; }
 html:not(.story-on) .stage { position: static; height: auto; overflow: visible; padding: calc(var(--nav-h) + 8vh) 0 8vh; background: #05070a; color: var(--paper); }
+@media (max-width: 52rem) { .wipe-hint { display: none; } } /* on a phone the scroll wipes the blueprint, and the notes need the room */
+
+/* ---------- Scroll motion below the story (after.js). Each piece carries --p: 0 as it comes onto the screen, 1 once it
+   has arrived. Without the script (no .rv on the page) or under reduced motion, everything is simply in place. ---------- */
+.after { overflow: clip; }
+.after::before { content: ""; position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(60% 34% at 88% 0%, rgb(255 90 28 / 0.1), transparent 70%),
+  radial-gradient(50% 30% at 6% 46%, rgb(90 160 255 / 0.06), transparent 70%),
+  linear-gradient(rgb(242 241 237 / 0.03) 1px, transparent 1px) 0 0 / 100% 72px,
+  linear-gradient(90deg, rgb(242 241 237 / 0.03) 1px, transparent 1px) 0 0 / 72px 100%; }
+.after > * { position: relative; }
+.w { display: inline-block; }
+/* the seam: a line welded across the section as it scrolls in, with a hot point at its head */
+.seam { position: relative; height: 1px; background: var(--line-l); }
+.seam i { position: absolute; inset: -0.5px 0; transform-origin: 0 50%; background: linear-gradient(90deg, rgb(242 241 237 / 0.5), rgb(242 241 237 / 0.5) 60%, var(--signal)); }
+.seam b { position: absolute; top: 50%; left: 100%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 4px rgb(255 140 60 / 0.9), 0 0 56px 18px rgb(255 90 28 / 0.45); opacity: 0; }
+.seam + .defs, .seam + .for { border-top: 0; }
+/* the small drawings on the model cards */
+.dg { display: block; width: min(100%, 280px); height: auto; margin-bottom: 30px; overflow: visible; color: rgb(242 241 237 / 0.78); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dg .o { stroke: var(--signal); }
+.dg .soft { opacity: 0.4; }
+.dg .dot { fill: var(--signal); stroke: none; }
+.dg .scan { stroke: rgb(120 200 255 / 0.9); }
+.dg .arm1 { transform-box: view-box; transform-origin: 177px 70px; }
+.dg .arm2 { transform-box: view-box; transform-origin: 200px 40px; }
+.call { position: relative; isolation: isolate; }
+.call::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(980px, 130vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(255 90 28 / 0.2), rgb(255 90 28 / 0.05) 55%, transparent 72%); }
+.rv [data-rv] { --p: 0; }
+.rv [data-rv="rise"] { opacity: var(--p); transform: translate3d(0, calc((1 - var(--p)) * 48px), 0); }
+.rv [data-rv="card"] { opacity: min(1, calc(var(--p) * 1.5)); transform: perspective(1000px) translate3d(0, calc((1 - var(--p)) * 96px), 0) rotateX(calc((1 - var(--p)) * 14deg)); transform-origin: 50% 100%; }
+.rv [data-rv="row"] { opacity: var(--p); transform: translate3d(calc((1 - var(--p)) * -72px), 0, 0); }
+.rv [data-rv="row"]::before { transform: rotate(calc(45deg + (1 - var(--p)) * 180deg)) translateY(-4px) scale(var(--p)); }
+.rv [data-rv="words"] .w { opacity: calc(0.13 + 0.87 * clamp(0, calc(var(--p) * var(--n) - var(--i)), 1)); transform: translate3d(0, calc((1 - clamp(0, calc(var(--p) * var(--n) - var(--i)), 1)) * 0.18em), 0); }
+.rv .seam i { transform: scaleX(var(--p)); }
+.rv .seam b { left: calc(var(--p) * 100%); opacity: calc(clamp(0, calc(var(--p) * 12), 1) * clamp(0, calc((1 - var(--p)) * 12), 1)); }
+.rv .dg .dr { stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc(var(--p) * 2.4 - var(--d, 0)), 1)); }
+.rv .dg .dot, .rv .dg .scan { opacity: clamp(0, calc(var(--p) * 2.4 - 1.2), 1); }
+.rv .call::before { opacity: var(--p); scale: calc(0.45 + 0.55 * var(--p)); }
+.rv .foot__mark[data-rv] { opacity: var(--p); transform: translate3d(0, calc((1 - var(--p)) * 60px), 0); }
+@keyframes dg-scan { from { transform: translateY(0); } to { transform: translateY(68px); } }
+@keyframes dg-swing1 { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes dg-swing2 { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
+@keyframes dg-run { 0% { transform: translateX(0); opacity: 0; } 12%, 80% { opacity: 1; } 100% { transform: translateX(172px); opacity: 0; } }
+@keyframes dg-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
+.rv .is-in .dg .scan { animation: dg-scan 2.6s ease-in-out infinite alternate; }
+.rv .is-in .dg .arm1 { animation: dg-swing1 2.8s ease-in-out infinite alternate; }
+.rv .is-in .dg .arm2 { animation: dg-swing2 2.8s ease-in-out infinite alternate; }
+.rv .is-in .dg .run { animation: dg-run 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.rv .is-in .dg .pulse { transform-box: fill-box; transform-origin: center; animation: dg-pulse 1.8s ease-in-out infinite; }
+
 html:not(.story-on) .stage canvas.gl, html:not(.story-on) .veil, html:not(.story-on) .wires, html:not(.story-on) .progress, html:not(.story-on) .blueprint, html:not(.story-on) .wipe-hint { display: none; }
 html:not(.story-on) .ui { position: static; }
 html:not(.story-on) .scene, html:not(.story-on) .lab { position: static; transform: none; translate: none; filter: none; opacity: 1; visibility: visible; width: auto; max-width: 900px; text-align: left; margin: 0 var(--pad) 12vh; }

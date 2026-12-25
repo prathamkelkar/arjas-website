@@ -17,7 +17,7 @@
   <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="base.css?v=28631b34">
-  <link rel="stylesheet" href="story/story.css?v=df70dedb">
+  <link rel="stylesheet" href="story/story.css?v=1c9abf59">
   <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three-0.187/three.module.min.js" } }</script>
 </head>
@@ -95,7 +95,7 @@
             <div class="mission"><strong>Subsea repair</strong><span>Working where no diver can follow.</span></div>
           </div>
 
-          <div class="scene scene--center scene--middle" data-win="0.647,0.656,0.667,0.675">
+          <div class="scene scene--center scene--top" data-win="0.647,0.656,0.667,0.675">
             <h2 class="big big--xl">From orbit</h2>
           </div>
           <div class="scene scene--center scene--middle" data-win="0.764,0.778,0.8,0.814">
@@ -122,21 +122,22 @@
     <div class="after">
       <section class="band wrap" id="models" aria-labelledby="models-title">
         <div class="band__head">
-          <h2 class="big big--m" id="models-title">Built for the models that will run the physical world.</h2>
-          <p class="sub">Three kinds of AI model are learning to work in the real world. Each one gets better with an expert’s reasoning to learn from.</p>
+          <h2 class="big big--m" id="models-title" data-rv="words">Built for the models that will run the physical world.</h2>
+          <p class="sub" data-rv="rise" data-rv-delay="0.2">Three kinds of AI model are learning to work in the real world. Each one gets better with an expert’s reasoning to learn from.</p>
         </div>
+        <div class="seam" data-rv="seam" data-rv-span="0.8" aria-hidden="true"><i></i><b></b></div>
         <div class="defs">
-          <article class="def"><p class="def__code">VLMs</p><p class="def__name">Vision language models</p><p>Models that look at images and video and answer in words. With an expert’s reasoning to learn from, they can explain what they see the way a seasoned tradesperson would.</p></article>
-          <article class="def"><p class="def__code">VLAs</p><p class="def__name">Vision-language-action models</p><p>Models that see, understand an instruction and move a robot. Expert reasoning shows them why each move is made, so they can adapt when the work in front of them changes.</p></article>
-          <article class="def"><p class="def__code">WAMs</p><p class="def__name">World action models</p><p>Models that predict how the world will change when they act, and choose what to do next. Expert reasoning teaches them which outcomes matter and which mistakes to avoid.</p></article>
+          <article class="def" data-rv="card"><svg class="dg" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><rect class="dr" pathLength="1" x="2" y="8" width="92" height="80" rx="8"/><path class="dr" pathLength="1" style="--d:.3" d="M16 68 L38 46 L54 60 L78 32"/><circle class="dot pulse" cx="78" cy="32" r="3.5"/><line class="scan" x1="9" x2="87" y1="14" y2="14"/><path class="dr" pathLength="1" style="--d:.55" d="M106 48 H134 M127 41 L134 48 L127 55"/><line class="dr o" pathLength="1" style="--d:.75" x1="148" y1="30" x2="236" y2="30"/><line class="dr" pathLength="1" style="--d:.9" x1="148" y1="48" x2="218" y2="48"/><line class="dr" pathLength="1" style="--d:1.05" x1="148" y1="66" x2="196" y2="66"/></svg><p class="def__code">VLMs</p><p class="def__name">Vision language models</p><p>Models that look at images and video and answer in words. With an expert’s reasoning to learn from, they can explain what they see the way a seasoned tradesperson would.</p></article>
+          <article class="def" data-rv="card" data-rv-delay="0.14"><svg class="dg" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><rect class="dr" pathLength="1" x="2" y="26" width="52" height="44" rx="6"/><circle class="dot pulse" cx="28" cy="48" r="3.5"/><line class="dr" pathLength="1" style="--d:.3" x1="68" y1="40" x2="112" y2="40"/><line class="dr" pathLength="1" style="--d:.4" x1="68" y1="56" x2="98" y2="56"/><path class="dr" pathLength="1" style="--d:.55" d="M122 48 H146 M139 41 L146 48 L139 55"/><path class="dr" pathLength="1" style="--d:.75" d="M162 88 H192 M177 88 V70"/><g class="arm1"><line class="dr o" pathLength="1" style="--d:.9" x1="177" y1="70" x2="200" y2="40"/><g class="arm2"><line class="dr o" pathLength="1" style="--d:1.05" x1="200" y1="40" x2="224" y2="54"/><circle class="dot" cx="224" cy="54" r="3.5"/></g></g></svg><p class="def__code">VLAs</p><p class="def__name">Vision-language-action models</p><p>Models that see, understand an instruction and move a robot. Expert reasoning shows them why each move is made, so they can adapt when the work in front of them changes.</p></article>
+          <article class="def" data-rv="card" data-rv-delay="0.28"><svg class="dg" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><circle class="dr" pathLength="1" cx="14" cy="48" r="9"/><path class="dr soft" pathLength="1" style="--d:.3" d="M24 43 C80 30 120 12 196 12"/><path class="dr soft" pathLength="1" style="--d:.45" d="M24 53 C80 66 120 84 196 84"/><path class="dr o" pathLength="1" style="--d:.6" d="M24 48 H196"/><path class="dr soft" pathLength="1" style="--d:.85" d="M206 6 l12 12 m0 -12 l-12 12"/><path class="dr soft" pathLength="1" style="--d:.95" d="M206 78 l12 12 m0 -12 l-12 12"/><circle class="dr o" pathLength="1" style="--d:1.05" cx="212" cy="48" r="9"/><circle class="dot run" cx="24" cy="48" r="3.5"/></svg><p class="def__code">WAMs</p><p class="def__name">World action models</p><p>Models that predict how the world will change when they act, and choose what to do next. Expert reasoning teaches them which outcomes matter and which mistakes to avoid.</p></article>
         </div>
       </section>
 
-      <section class="band wrap call" id="contact" aria-labelledby="call-title">
-        <p class="eyebrow">Talk to us</p>
-        <h2 class="big big--l" id="call-title">Building robots for skilled work? <em>Let’s talk.</em></h2>
-        <p class="sub">We would like to hear from robotics and AI teams, training organisations, and the experts whose judgement we want to capture.</p>
-        <div class="acts"><a class="btn btn--solid" href="contact/">Talk to us <i aria-hidden="true">→</i></a></div>
+      <section class="band wrap call" id="contact" aria-labelledby="call-title" data-rv="glow" data-rv-span="0.7">
+        <p class="eyebrow" data-rv="rise">Talk to us</p>
+        <h2 class="big big--l" id="call-title" data-rv="words" data-rv-span="0.45">Building robots for skilled work? <em>Let’s talk.</em></h2>
+        <p class="sub" data-rv="rise" data-rv-delay="0.1">We would like to hear from robotics and AI teams, training organisations, and the experts whose judgement we want to capture.</p>
+        <div class="acts" data-rv="rise" data-rv-span="0.3"><a class="btn btn--solid" href="contact/">Talk to us <i aria-hidden="true">→</i></a></div>
       </section>
     </div>
   </main>
@@ -151,11 +152,12 @@
       </ul>
       <p class="foot__legal">© 2026 Arjas. Expert reasoning for physical AI. <a class="end__top" href="#top">Back to top ↑</a></p>
     </div>
-    <svg class="foot__mark" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="assets/logo-sprite.svg#lockup"></use></svg>
+    <svg class="foot__mark" data-rv="mark" data-rv-span="0.4" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="assets/logo-sprite.svg#lockup"></use></svg>
   </footer>
 
   <script src="analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="top.js?v=fa4b632c" defer></script>
-  <script type="module" src="story/home.js?v=e5e044d9" onerror="document.documentElement.classList.remove('story-on')"></script>
+  <script src="after.js?v=7e0ab52a" defer></script>
+  <script type="module" src="story/home.js?v=90d9caff" onerror="document.documentElement.classList.remove('story-on')"></script>
 </body>
 </html>
