@@ -17,7 +17,7 @@
   <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="../base.css?v=28631b34">
-  <link rel="stylesheet" href="../story/story.css?v=0de47a5a">
+  <link rel="stylesheet" href="../story/story.css?v=df70dedb">
   <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
   <script type="importmap">{ "imports": { "three": "../vendor/three-0.187/three.module.min.js" } }</script>
 </head>
@@ -48,39 +48,44 @@
             <line class="bp-l" data-p="ba"></line>
             <line class="bp-l" data-p="bb"></line>
             <line class="bp-l" data-p="dim"></line>
+            <line class="bp-l" data-p="ta"></line>
+            <line class="bp-l" data-p="tb"></line>
             <text class="bp-t" data-p="dimt" text-anchor="middle">WELD RUN</text>
+            <circle class="bp-x" data-p="flaw" r="7"></circle>
+            <circle class="bp-xr" data-p="flawr" r="12"></circle>
+            <text class="bp-xt" data-p="flawt">HIDDEN FLAW</text>
           </svg>
         </div>
         <svg class="wires" aria-hidden="true"></svg>
         <div class="ui">
-          <div class="scene scene--hero" data-win="-1,-0.5,0.08,0.13">
+          <div class="scene scene--mid scene--lead" data-win="-1,-0.5,0.07,0.11">
             <p class="eyebrow">Dataset in planning</p>
-            <h1 class="big big--l" tabindex="-1">Robotic welding, with a welder’s <em>judgement.</em></h1>
+            <h1 class="big big--w" tabindex="-1">Robotic welding, with a welder’s <em>judgement.</em></h1>
             <p class="sub">Welding robots are fast and tireless. The best human welders bring something more: they read the work as it happens and know when it is right. We are planning a dataset to give robots that judgement.</p>
             <div class="acts"><a class="btn btn--solid" href="../contact/">Help shape the dataset <i aria-hidden="true">→</i></a></div>
           </div>
 
-          <div class="scene scene--top" data-win="0.17,0.21,0.3,0.34">
-            <h2 class="big big--l">A weld can look finished and still be <em>wrong.</em></h2>
+          <div class="scene scene--mid scene--say" data-win="0.16,0.2,0.3,0.335">
+            <h2 class="big big--w">A weld can look finished and still be <em>wrong.</em></h2>
           </div>
-          <div class="scene scene--top" data-win="0.36,0.4,0.49,0.53">
-            <h2 class="big big--l">Choices made in seconds decide whether a joint <em>holds for decades.</em></h2>
+          <div class="scene scene--mid scene--say" data-win="0.355,0.39,0.48,0.515">
+            <h2 class="big big--w">Choices made in seconds decide whether a joint <em>holds for decades.</em></h2>
           </div>
 
-          <div class="scene scene--top" data-win="0.58,0.62,0.77,0.81">
+          <div class="scene scene--center scene--top" data-win="0.585,0.62,0.77,0.8">
             <p class="eyebrow">What a robot should learn</p>
             <h2 class="big big--m">From an expert welder.</h2>
           </div>
           <p class="wipe-hint" aria-hidden="true">Move your cursor to wipe away the blueprint</p>
-          <div class="lab" data-x="-1.9"><b>01 · See</b><strong>Notice what an expert notices</strong><span>At the moment it matters, on the work in front of it.</span></div>
-          <div class="lab" data-x="0"><b>02 · Judge</b><strong>Tell a sound weld from one that only looks sound</strong></div>
-          <div class="lab" data-x="1.9"><b>03 · Decide</b><strong>Know when to carry on, adjust or stop</strong></div>
+          <div class="lab" data-x="-2.2"><b>01 · See</b><strong>Notice what an expert notices</strong><span>At the moment it matters, on the work in front of it.</span></div>
+          <div class="lab" data-x="0.35"><b>02 · Judge</b><strong>Tell a sound weld from one that only looks sound</strong><span>The flaw on the blueprint cannot be seen on the steel.</span></div>
+          <div class="lab" data-x="2.3"><b>03 · Decide</b><strong>Know when to carry on, adjust or stop</strong><span>Before a small fault becomes a failed joint.</span></div>
 
-          <div class="scene scene--hero" data-win="0.88,0.93,2,3">
+          <div class="scene scene--mid" data-win="0.88,0.93,2,3">
             <p class="eyebrow">Dataset in planning</p>
-            <h2 class="big big--l">Building welding robots? Help shape the dataset.</h2>
+            <h2 class="big big--w">Building welding robots? <em>Help shape the dataset.</em></h2>
             <p class="sub">Tell us what your robots or models get wrong today, and what you would want them to learn.</p>
-            <div class="acts"><a class="btn btn--ink" href="../contact/">Talk to us <i aria-hidden="true">→</i></a></div>
+            <div class="acts"><a class="btn btn--solid" href="../contact/">Talk to us <i aria-hidden="true">→</i></a></div>
           </div>
         </div>
         <div class="progress" aria-hidden="true"><i></i></div>
@@ -125,6 +130,6 @@
 
   <script src="../analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="../top.js?v=fa4b632c" defer></script>
-  <script type="module" src="../story/weld.js?v=b860d46e" onerror="document.documentElement.classList.remove(\'story-on\')"></script>
+  <script type="module" src="../story/weld.js?v=6aa293e2" onerror="document.documentElement.classList.remove('story-on')"></script>
 </body>
 </html>

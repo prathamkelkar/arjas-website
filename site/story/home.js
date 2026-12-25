@@ -3,15 +3,21 @@
 //   2 parts     the robot opens into its parts and fades to a faint schematic; a blue brain hologram hangs above it:
 //               the part that is still missing
 //   3 snap      the hologram sinks into the head, the robot closes and wakes
-//   4 the dive  the camera falls to the planet, through the air and into the sea
-//   5 seabed    maintenance robots work on a pipeline in their own lights; one starts to weld: the next page
+//   4 the mind  how it would use expert reasoning: it imagines several futures for one move, judges them, acts on one
+//   5 matrix    a wall of screens turns around it: live scenes of the skilled work robots could one day do
+//   6 the dive  the robot tips over and falls: glowing air, cloud, the ocean coming up, the splash
+//   7 seabed    it swims down to a pipeline lit by a maintenance vehicle and starts to weld: the next page
 import * as THREE from 'three';
-import { buildAndroid } from './android.js?v=32ef2520';
+import { buildAndroid } from './android.js?v=d6ec7f4d';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=3e475fe7';
-import { buildSea } from './sea.js?v=2826ea56';
+import { buildSea } from './sea.js?v=3be5493b';
+import { buildDive } from './dive.js?v=3205d63a';
+import { buildMind } from './mind.js?v=20862906';
+import { buildVignettes } from './vignettes.js?v=f1be4f0c';
+import { buildMatrix } from './matrix.js?v=16392c01';
 import { makeHD, bakeEnv } from './hd.js?v=969878f9';
-import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop } from './common.js?v=a53535b6';
+import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
 window.__story = true; root.classList.add('story-on');
@@ -25,17 +31,28 @@ const veil = stage.querySelector('.veil');
 document.querySelectorAll('[data-to]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); clock.to(Number(a.dataset.to)); }));
 if (calm) root.classList.add('calm');
 
+// The scroll positions where each part of the story starts and ends (0 = top of the story, 1 = its end)
+const o = (x) => x * (0.27 / 0.52);            // the opening scenes, in the proportions they were first timed at
+const MIND = [0.272, 0.445], MATRIX = [0.45, 0.648], FALL = [0.642, 0.676], AIR = [0.676, 0.752], SEA = 0.752;
+const MISSIONS = [0.52, 0.63];
+
 if (!webglOK()) {
   root.classList.add('no-gl');
   stage.querySelector('canvas.gl').remove();
-  loop((dt) => { const s = clock.tick(dt); windows(s); if (bar) bar.style.width = `${s * 100}%`; });
+  // without 3D the type still plays; the mission captions take turns across their stretch of the scroll
+  const caps = [...ui.querySelectorAll('.mission')];
+  loop((dt) => {
+    const s = clock.tick(dt); windows(s); if (bar) bar.style.width = `${s * 100}%`;
+    const on = seg(s, MISSIONS[0] - 0.01, MISSIONS[0]) * (1 - seg(s, MISSIONS[1], MISSIONS[1] + 0.01)), at = Math.min(caps.length - 1, Math.floor(seg(s, MISSIONS[0], MISSIONS[1]) * caps.length));
+    caps.forEach((el, i) => { const op = i === at ? on : 0; el.style.opacity = op; el.style.visibility = op < 0.01 ? 'hidden' : 'visible'; });
+  });
 } else start();
 
 function start() {
   const canvas = stage.querySelector('canvas.gl');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 1500);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 30000);
   const hd = makeHD(canvas, scene, camera, { bloom: [0.42, 0.7, 1.0], exposure: 1.0 });
   const small = narrow();
 
@@ -59,17 +76,32 @@ function start() {
   sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.03;
   const fill = new THREE.DirectionalLight(0xe4ecff, 1.0); fill.position.set(-6, 3, 8);
   const bounce = new THREE.HemisphereLight(0x05070c, 0x5f86ff, 0.3);
-  orbit.add(sunLight, sunLight.target, fill, bounce);
+  const wallGlow = new THREE.PointLight(0x9fd0ff, 0, 30, 1.2);
+  orbit.add(sunLight, sunLight.target, fill, bounce, wallGlow);
 
+  const glowMap = glowTexture('rgba(255,255,255,1)', 'rgba(255,170,90,0.6)');
+  const mkGlow = (r, g, b) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color: new THREE.Color(r, g, b), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); sp.visible = false; orbit.add(sp); return sp; };
+  const plasma = mkGlow(4, 1.9, 0.7), trail = mkGlow(2.2, 0.8, 0.28);
+  const hotLight = new THREE.PointLight(0xff7a2a, 0, 30, 1.4); orbit.add(hotLight);
+
+  // the robot lives outside the orbit group: it is in every world of the story
   const bot = buildAndroid();
-  const rig = new THREE.Group(); rig.add(bot.root); orbit.add(rig);
+  const rig = new THREE.Group(); rig.add(bot.root); scene.add(rig);
+  const mind = buildMind(bot, rig);
   const brain = buildBrain();
   brain.group.scale.setScalar(0.52);
   rig.add(brain.group);
   const shock = new THREE.Mesh(new THREE.TorusGeometry(1, 0.0028, 8, 160), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   rig.add(shock);
 
-  // ---------- Seabed ----------
+  // ---------- Air and sea ----------
+  const dive = buildDive({ small });
+  dive.group.visible = false; scene.add(dive.group);
+  const envAir = bakeEnv(hd.renderer, (s, glow) => {
+    glow(0x7fb6ff, 1.6, new THREE.SphereGeometry(300, 24, 16), [0, 0, 0]);
+    glow(0xfff2dc, 50, new THREE.SphereGeometry(6, 16, 12), [dive.sun.x * 100, dive.sun.y * 100, dive.sun.z * 100]);
+    glow(0x0b3a5c, 1.0, new THREE.PlaneGeometry(600, 600), [0, -60, 0]).lookAt(0, 0, 0);
+  });
   const sea = buildSea({ small });
   sea.group.visible = false; scene.add(sea.group);
   const envSea = bakeEnv(hd.renderer, (s, glow) => {
@@ -80,9 +112,17 @@ function start() {
   });
   const seaFog = new THREE.FogExp2(0x02202e, 0.04);
 
-  // ---------- Labels ----------
-  const labs = [...ui.querySelectorAll('.lab')].map((el) => ({ el, a: el.dataset.anchor, line: null, dot: null }));
+  // ---------- The matrix ----------
+  const vignettes = buildVignettes({ env: envSpace, envSea });
+  const matrix = buildMatrix({ renderer: hd.renderer, vignettes, small });
+  orbit.add(matrix.group);
+  const MC = new THREE.Vector3(0, 0.25, 0); // the centre of the wall
+  matrix.group.position.copy(MC);
+  const N = matrix.N;
+
+  // ---------- Labels, chips and captions ----------
   const wires = stage.querySelector('.wires');
+  const labs = [...ui.querySelectorAll('.lab')].map((el) => ({ el, a: el.dataset.anchor, line: null, dot: null }));
   labs.forEach((l) => {
     l.line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     l.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); l.dot.setAttribute('r', '3');
@@ -90,6 +130,14 @@ function start() {
   });
   const brainAnchor = new THREE.Object3D(); brain.group.add(brainAnchor); brainAnchor.position.set(-0.85, 0.1, 0);
   const anchorOf = { eye: bot.anchors.eye, hand: bot.anchors.hand, core: bot.anchors.core, brain: brainAnchor };
+  const chips = [...ui.querySelectorAll('.chip')].map((el) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('r', '3'); line.setAttribute('class', el.classList.contains('chip--yes') ? 'yes' : 'no'); dot.setAttribute('class', line.getAttribute('class'));
+    wires.append(line, dot); return { el, line, dot };
+  });
+  const steps = [...ui.querySelectorAll('[data-step]')];
+  const missions = [...ui.querySelectorAll('.mission')];
+  const count = ui.querySelector('.missions__count');
 
   let W = 1, H = 1;
   const size = () => { W = stage.clientWidth; H = stage.clientHeight; hd.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); wires.setAttribute('viewBox', `0 0 ${W} ${H}`); };
@@ -98,11 +146,12 @@ function start() {
   addEventListener('pointermove', (e) => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
 
   const cp = new THREE.Vector3(), ca = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3(), headW = new THREE.Vector3();
-  const L = lerp;
-  const diveTo = new THREE.Vector3();
-  // build the seabed's shaders now, behind the opening scene, so the crossing into the water does not stutter
-  scene.environment = envSea; sea.group.visible = true; hd.renderer.compile(scene, camera); sea.group.visible = false; scene.environment = envSpace;
-  let mode = 'orbit';
+  const rp = new THREE.Vector3(), dirE = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion(), eul = new THREE.Euler();
+  const L = lerp, still = { x: 0, y: 0 };
+  // build the other worlds' shaders now, behind the opening scene, so crossing into them does not stutter
+  scene.environment = envSea; sea.group.visible = true; dive.group.visible = true; hd.renderer.compile(scene, camera); sea.group.visible = false; dive.group.visible = false; scene.environment = envSpace;
+  for (const vg of vignettes) hd.renderer.compileAsync?.(vg.scene, vg.camera);
+  let mode = 'orbit', lastStep = -1, lastMission = -1, fov = 32;
 
   loop((dt, now) => {
     const s = clock.tick(dt);
@@ -114,96 +163,197 @@ function start() {
 
     // ---------- Story weights ----------
     const intro = calm ? 1 : eout(clamp(t / 2.6));
-    const kSplit = eio(seg(s, 0.09, 0.2)) * (1 - eio(seg(s, 0.37, 0.45)));
-    const kHolo = sstep(seg(s, 0.13, 0.2)) * (1 - sstep(seg(s, 0.425, 0.455)));
-    const kDrop = eio(seg(s, 0.34, 0.445));
-    const boot = sstep(seg(s, 0.435, 0.47));
-    const kBust = eio(seg(s, 0.41, 0.5)) * (1 - eio(seg(s, 0.505, 0.555)));
-    const kDive = eio(seg(s, 0.515, 0.62));
-    const under = s >= 0.625;
-    const veilO = sstep(seg(s, 0.602, 0.625)) * (1 - sstep(seg(s, 0.627, 0.665)));
-    if (veil) { veil.style.opacity = veilO.toFixed(3); veil.style.visibility = veilO < 0.005 ? 'hidden' : 'visible'; veil.style.setProperty('--k', sstep(seg(s, 0.602, 0.665)).toFixed(3)); }
+    const kSplit = eio(seg(s, o(0.09), o(0.2))) * (1 - eio(seg(s, o(0.37), o(0.45))));
+    const kHolo = sstep(seg(s, o(0.13), o(0.2))) * (1 - sstep(seg(s, o(0.425), o(0.455))));
+    const kDrop = eio(seg(s, o(0.34), o(0.445)));
+    const boot = sstep(seg(s, o(0.435), o(0.47)));
+    const kBust = eio(seg(s, o(0.41), o(0.5)));
+    const kMind = eio(seg(s, MIND[0] - 0.012, MIND[0] + 0.03));
+    const mindOn = sstep(seg(s, MIND[0], MIND[0] + 0.02)) * (1 - sstep(seg(s, MIND[1] - 0.012, MIND[1] + 0.006)));
+    const mindK = seg(s, MIND[0] + 0.004, MIND[1] - 0.012);
+    const kMat = eio(seg(s, MATRIX[0] - 0.004, MATRIX[0] + 0.04));
+    const matOn = seg(s, MATRIX[0], MATRIX[0] + 0.05) * (1 - seg(s, MATRIX[1] - 0.022, MATRIX[1]));
+    const focus = sstep(seg(s, MISSIONS[0] - 0.022, MISSIONS[0])) * (1 - sstep(seg(s, MISSIONS[1] - 0.004, MISSIONS[1] + 0.008)));
+    const per = (MISSIONS[1] - MISSIONS[0]) / N;
+    let turn = -1.15 * (1 - eio(seg(s, MATRIX[0], MISSIONS[0] - 0.006)));
+    for (let i = 1; i < N; i++) turn += eio(seg(s, MISSIONS[0] + i * per - per * 0.38, MISSIONS[0] + i * per));
+    turn += 0.5 * eio(seg(s, MISSIONS[1], MATRIX[1]));
+    const kTip = eio(seg(s, FALL[0], FALL[0] + 0.017));
+    const kFall = seg(s, FALL[0] + 0.008, FALL[1]);
+    const next = s >= SEA ? 'sea' : s >= AIR[0] ? 'air' : 'orbit';
 
-    // ---------- Switch worlds behind the veil ----------
-    if (under && mode !== 'sea') { mode = 'sea'; orbit.visible = false; sea.group.visible = true; scene.environment = envSea; scene.fog = seaFog; hd.bloomPass.strength = 0.5; }
-    if (!under && mode !== 'orbit') { mode = 'orbit'; orbit.visible = true; sea.group.visible = false; scene.fog = null; hd.bloomPass.strength = 0.42; }
-    if (mode === 'orbit' && scene.environment !== envSpace) { scene.environment = envSpace; scene.background.set(0x000000); }
+    // ---------- Switch worlds (each switch is hidden: a flash of hot air, then the splash) ----------
+    if (next !== mode) {
+      mode = next;
+      orbit.visible = mode === 'orbit'; dive.group.visible = mode === 'air'; sea.group.visible = mode === 'sea';
+      scene.environment = mode === 'orbit' ? envSpace : mode === 'air' ? envAir : envSea;
+      scene.fog = mode === 'sea' ? seaFog : null;
+      hd.bloomPass.strength = mode === 'sea' ? 0.26 : mode === 'air' ? 0.36 : 0.42;
+      if (mode !== 'sea') scene.background.set(0x000000);
+      if (mode !== 'orbit') { bot.setExplode(0); bot.setGhost(0); brain.group.visible = false; shock.visible = false; mind.update(t, 0, 0); }
+      else brain.group.visible = true;
+      rig.scale.setScalar(1); camera.up.set(0, 1, 0); scene.environmentIntensity = mode === 'sea' ? 0.5 : 1;
+    }
+    // the veil: hot air on the way in, cloud on the way down, foam and water at the splash
+    let vo = 0, vr = 255, vg = 255, vb = 255;
+    if (mode === 'orbit') { vo = sstep(seg(s, AIR[0] - 0.007, AIR[0])); vr = 255; vg = 226; vb = 190; }
 
+    let fovGoal = 32;
     if (mode === 'orbit') {
-      // The robot: floating pose, straightening and opening for the parts view
+      // ---------- The robot ----------
       bot.pose(calm ? 0 : t, kSplit, pointer);
       bot.setExplode(kSplit);
       bot.setGhost(kSplit);
       const pulse = 0.85 + 0.15 * Math.sin(t * 2.2);
-      bot.setGlow((0.9 + boot * 2.2) * pulse * (1 - kSplit * 0.75) * intro, (1.0 + boot * 2.6) * pulse * (1 - kSplit * 0.7) * intro, kDive * 1.6 + (calm ? 0 : Math.max(0, Math.sin(t * 0.9)) ** 12 * 0.9));
-      rig.rotation.set(L(0.08, 0, kSplit) + (calm ? 0 : Math.sin(t * 0.21) * 0.03) * (1 - kSplit), L(-0.52 + (calm ? 0 : Math.sin(t * 0.17) * 0.1), -0.38, kSplit) + L(0, 0.25, kBust), L(-0.12 + (calm ? 0 : Math.sin(t * 0.13) * 0.03), 0, kSplit));
-      rig.position.set(0, (calm ? 0 : Math.sin(t * 0.4) * 0.06) * (1 - kSplit) - (1 - intro) * 0.9, 0);
+      bot.setGlow((0.9 + boot * 2.2) * pulse * (1 - kSplit * 0.75) * intro, (1.0 + boot * 2.6) * pulse * (1 - kSplit * 0.7) * intro, kTip * 2.4 + (calm ? 0 : Math.max(0, Math.sin(t * 0.9)) ** 12 * 0.9 * (1 - kMind)));
+      const idle = (1 - kSplit) * (1 - kBust);
+      eul.set(
+        L(L(0.08, 0, kSplit), 0, kBust) + (calm ? 0 : Math.sin(t * 0.21) * 0.03) * idle,
+        L(L(L(L(-0.52 + (calm ? 0 : Math.sin(t * 0.17) * 0.1) * idle, -0.38, kSplit), -0.13, kBust), 0.16, kMind), Math.PI - (sm ? 0.1 : 0.3), kMat),
+        L(-0.12 + (calm ? 0 : Math.sin(t * 0.13) * 0.03), 0, Math.max(kSplit, kBust)),
+      );
+      qA.setFromEuler(eul);
+      rp.set(0, (calm ? 0 : Math.sin(t * 0.4) * 0.06) * (1 - kSplit) - (1 - intro) * 0.9, 0);
+      // before the wall it stands low in the frame with its back to us; then it tips over and falls to the planet
+      rp.lerp(v.set(sm ? 0.55 : L(2.0, 1.62, focus), sm ? -4.05 : L(-2.2, -2.02, focus), sm ? 0.4 : -1.6), kMat * (1 - kTip));
+      // the line of the fall: down, and forward over the curve of the planet
+      dirE.copy(EARTH).sub(rp).normalize().multiplyScalar(0.82).add(v.set(0.1, 0, -0.72)).normalize();
+      qB.setFromUnitVectors(up, dirE); qC.setFromAxisAngle(up, kFall * 2.6); qB.multiply(qC);
+      qA.slerp(qB, kTip);
+      rp.addScaledVector(dirE, 9.5 * kFall * kFall);
+      rig.position.copy(rp); rig.quaternion.copy(qA);
+      // the air starts to glow ahead of it
+      { const hot = sstep(seg(kFall, 0.35, 1)) * (calm ? 1 : 0.85 + Math.random() * 0.3); plasma.visible = hot > 0.002; plasma.position.copy(rp).addScaledVector(dirE, 2.1); plasma.scale.setScalar(1 + hot * 9); plasma.material.opacity = hot; trail.visible = plasma.visible; trail.position.copy(rp).addScaledVector(dirE, -1.5); trail.scale.set(3 + hot * 4, 3 + hot * 14, 1); trail.material.opacity = hot * 0.55; hotLight.position.copy(plasma.position); hotLight.intensity = hot * 40; }
+      if (kTip > 0) bot.poseAs('dive', kTip);
+      if (kMat > 0 && kTip < 1) { bot.head.rotation.y += Math.sin(turn * 2.1) * 0.2 * kMat * (1 - kTip); bot.head.rotation.x += -0.22 * kMat * (1 - kTip); }
 
-      // The hologram: above the head, then down into it
+      // ---------- The hologram: above the head, then down into it ----------
       bot.anchors.crown.getWorldPosition(headW); rig.worldToLocal(headW);
       const hover = 1.18 + (calm ? 0 : Math.sin(t * 0.8) * 0.04);
       brain.group.position.set(headW.x, headW.y + L(hover, -0.38, kDrop), headW.z);
       brain.group.scale.setScalar(L(0.82, 0.3, kDrop));
-      brain.group.rotation.y = (calm ? 0.5 : t * 0.25) + s * 6;
+      brain.group.rotation.y = (calm ? 0.5 : t * 0.25) + s * 12;
       brain.update(t, kHolo, hd.dpr, L(1.35, 0.6, kDrop));
-      // the pulse of light when it lands
-      const ring = seg(s, 0.44, 0.5);
+      const ring = seg(s, o(0.44), o(0.5));
       shock.visible = ring > 0 && ring < 1;
       shock.position.set(headW.x, headW.y - 0.38, headW.z); shock.rotation.x = Math.PI / 2;
       shock.scale.setScalar(0.2 + eout(ring) * 3.4);
       { const f = (1 - ring) * (1 - ring) * 1.6; shock.material.color.setRGB(0.3 * f, 0.8 * f, 1.0 * f); }
 
-      // Light: the sun rises over the limb as the page opens
+      // ---------- Imagine, judge, act ----------
+      mind.update(t, mindK, mindOn);
+      const step = mindOn < 0.05 ? 0 : mind.state.phase;
+      if (step !== lastStep) { lastStep = step; steps.forEach((el) => el.classList.toggle('is-on', Number(el.dataset.step) === step)); }
+
+      // ---------- The matrix ----------
+      matrix.update(t, dt / 1000, matOn, turn, focus, seg(s, MISSIONS[0] - 0.024, MISSIONS[0] - 0.002) * (1 - seg(s, MATRIX[1] - 0.02, MATRIX[1] - 0.006)));
+      wallGlow.position.set(MC.x, MC.y, MC.z - 5.5); wallGlow.intensity = 16 * matOn * (0.85 + 0.15 * Math.sin(t * 3.1));
+
+      // ---------- Light: the sun rises over the limb as the page opens ----------
       const rise = L(-0.075, -0.018, intro);
       v.set(sunDir.x, rise, sunDir.z).normalize();
       // on the way down the daylight comes round, so the fall is into a bright blue planet
-      space.uniforms.uSun.value.copy(v).lerp(w.copy(camera.position).sub(EARTH).normalize(), eio(seg(s, 0.515, 0.565)) * 0.8).normalize();
+      space.uniforms.uSun.value.copy(v).lerp(w.copy(camera.position).sub(EARTH).normalize(), eio(seg(s, FALL[0], FALL[0] + 0.02)) * 0.8).normalize();
       space.sunG.position.copy(v).multiplyScalar(420).add(camera.position);
       space.stars.position.copy(camera.position);
-      sunLight.position.copy(v).multiplyScalar(30); sunLight.intensity = 5.2 * intro * (1 - kSplit * 0.45);
-      fill.intensity = 1.0 * (0.4 + 0.6 * intro);
-      space.uniforms.uHaze.value = sstep(seg(s, 0.598, 0.624));
-      space.uniforms.uAir.value = 1 - sstep(seg(s, 0.53, 0.57));
-      space.starMat.uniforms.uFade.value = 1 - sstep(seg(s, 0.54, 0.58));
+      sunLight.position.copy(v).multiplyScalar(30).add(rp); sunLight.target.position.copy(rp);
+      sunLight.intensity = 5.2 * intro * (1 - kSplit * 0.45) * (1 - kMat * 0.35 * (1 - kTip));
+      const dim = kMat * (1 - kTip);
+      fill.intensity = 1.0 * (0.4 + 0.6 * intro) * (1 - 0.9 * dim);
+      scene.environmentIntensity = 1 - 0.82 * dim;
+      space.uniforms.uHaze.value = 0.32 * sstep(seg(s, FALL[0] + 0.006, FALL[0] + 0.02)) + 0.68 * sstep(seg(s, FALL[1] - 0.012, FALL[1]));
+      space.uniforms.uAir.value = 1 - sstep(seg(s, FALL[0] + 0.01, FALL[0] + 0.024));
+      space.starMat.uniforms.uFade.value = 1 - sstep(seg(s, FALL[0] + 0.012, FALL[0] + 0.03));
       space.update(t, hd.dpr);
 
-      // Camera: beside the robot, back for the parts, close for the wake, then down to the planet
+      // ---------- Camera ----------
       if (sm) { cp.set(0, 0.2, 18.5); ca.set(0, 0.2, 0); } else { cp.set(-0.5, 0.5, 8.4); ca.set(-0.5, 0.42, 0); }
       cp.lerp(v.set(sm ? 0 : -0.4, 1.0, sm ? 23 : 14.6), kSplit); ca.lerp(w.set(sm ? 0 : -0.4, 1.0, 0), kSplit);
       cp.lerp(v.set(sm ? 0 : -0.9, 1.25, sm ? 8.2 : 5.6), kBust); ca.lerp(w.set(sm ? 0 : -0.5, 1.1, 0), kBust);
-      diveTo.copy(cp).sub(EARTH).normalize().multiplyScalar(ER + 13).add(EARTH);
-      cp.lerp(diveTo, kDive); ca.lerp(EARTH, eio(seg(s, 0.515, 0.565)));
-      camera.up.set(Math.sin(kDive * 0.5), Math.cos(kDive * 0.5), 0);
-      camera.position.copy(cp); camera.lookAt(ca);
-      camera.position.x += pointer.x * 0.3 * (1 - kDive); camera.position.y -= pointer.y * 0.2 * (1 - kDive);
-      // where the robot sits in the frame: right of the copy on wide screens, above it on phones
-      const fx = sm ? 0 : L(L(0.2, 0.19, kSplit), 0.16, kBust) * (1 - kDive);
-      const fy = sm ? L(L(-0.27, 0.03, kSplit), -0.16, kBust) * (1 - kDive) : 0;
-      camera.setViewOffset(W, H, -fx * W, -fy * H, W, H);
-      hd.finish.uniforms.uFade.value = L(0.0, 1, sstep(clamp(t / 1.4)));
-    } else {
+      cp.lerp(v.set(sm ? 0.62 : 0.2, sm ? 0.95 : 0.98, sm ? 15 : 6.7), kMind); ca.lerp(w.set(sm ? 0.62 : 0.3, sm ? 0.95 : 0.84, 0.3), kMind);
+      // inside the wall: wide to take it in, then closer as each mission comes to the front
+      const zWide = sm ? 6.4 : 6.2, zNear = sm ? 5.2 : 2.5;
+      cp.lerp(v.set(MC.x, MC.y, L(zWide, zNear, focus)), kMat); ca.lerp(w.set(MC.x, MC.y, -matrix.R), kMat);
+      // the fall: behind and above the robot, looking down its line at the planet
+      v.copy(rp).addScaledVector(dirE, -L(sm ? 16 : 9, sm ? 12 : 6.5, kFall)).addScaledVector(up, 2.4).add(w.set(sm ? 0.3 : 1.4, 0, 1.2));
+      cp.lerp(v, kTip); ca.lerp(w.copy(rp).addScaledVector(dirE, 7).addScaledVector(up, 1.2), kTip);
       camera.up.set(0, 1, 0);
-      const k = seg(s, 0.625, 1);
-      sea.update(t, dt / 1000, k, camera, { W, H, sm, pointer, hd, scene, fog: seaFog });
+      camera.position.copy(cp); camera.lookAt(ca);
+      const still2 = (1 - kMat) * (1 - kTip) + kMat * 0.35 * (1 - kTip);
+      camera.position.x += pointer.x * 0.3 * still2; camera.position.y -= pointer.y * 0.2 * still2;
+      // where the robot sits in the frame: right of the copy on wide screens, above it on phones
+      const side = (1 - kMat);
+      const fx = sm ? 0.13 * kSplit : L(L(L(0.2, 0.19, kSplit), 0.16, kBust), 0.15, kMind) * side;
+      const fy = sm ? L(L(L(-0.27, 0.03, kSplit), -0.16, kBust), -0.25, kMind) * side + kMat * (1 - kTip) * -0.04 : 0;
+      camera.setViewOffset(W, H, -fx * W, -fy * H, W, H);
+      if (sm) fovGoal = L(32, 46, kMat * (1 - kTip));
+      hd.finish.uniforms.uFade.value = L(0.0, 1, sstep(clamp(t / 1.4)));
+    } else if (mode === 'air') {
+      const k = seg(s, AIR[0], AIR[1]);
+      bot.pose(calm ? 0 : t, 0, still); bot.poseAs('dive', 1);
+      bot.setGlow(1.0, 1.1, 1.8 * (1 - sstep(seg(k, 0.5, 0.8))));
+      dive.update(k, t, camera, rig, { W, H, sm, hd });
+      fovGoal = sm ? 44 : 40;
+      const flash = 1 - sstep(seg(s, AIR[0], AIR[0] + 0.01));
+      if (flash > 0.001) { vo = flash; vr = 255; vg = 226; vb = 190; }
+      else if (dive.splash > 0.001) { vo = dive.splash; vr = 226; vg = 244; vb = 255; }
+      else { vo = dive.white; vr = 243; vg = 248; vb = 255; }
+      hd.finish.uniforms.uFade.value = 1;
+    } else {
+      const k = seg(s, SEA, 1);
+      sea.update(t, dt / 1000, k, camera, { W, H, sm, pointer, hd, scene, fog: seaFog, rig, bot });
+      const out = 1 - sstep(seg(s, SEA, SEA + 0.014));
+      vo = out; vr = L(15, 226, out); vg = L(121, 244, out); vb = L(176, 255, out);
       hd.finish.uniforms.uFade.value = 1;
     }
+    if (Math.abs(fovGoal - fov) > 0.01) { fov = fovGoal; camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (veil) { veil.style.opacity = vo.toFixed(3); veil.style.visibility = vo < 0.004 ? 'hidden' : 'visible'; veil.style.backgroundColor = `rgb(${vr | 0} ${vg | 0} ${vb | 0})`; }
 
-    // ---------- Labels ----------
-    const show = sstep(seg(s, 0.165, 0.215)) * (1 - sstep(seg(s, 0.3, 0.34)));
+    // ---------- Part labels ----------
+    const show = sstep(seg(s, o(0.165), o(0.215))) * (1 - sstep(seg(s, o(0.3), o(0.34))));
     labs.forEach((l, i) => {
-      const o = show * sstep(seg(s, 0.165 + i * 0.012, 0.205 + i * 0.012));
-      if (o < 0.01 || mode !== 'orbit') { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
+      const op = show * sstep(seg(s, o(0.165 + i * 0.012), o(0.205 + i * 0.012)));
+      if (op < 0.01 || mode !== 'orbit') { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
       anchorOf[l.a].getWorldPosition(v);
       const p = toScreen(v, camera, W, H);
       const lw = l.el.offsetWidth;
       const x = sm ? 16 : W * 0.046, y = (sm ? [0.29, 0.47, 0.6, 0.73] : [0.36, 0.55, 0.68, 0.81])[i] * H;
-      l.el.style.visibility = 'visible'; l.el.style.opacity = o;
+      l.el.style.visibility = 'visible'; l.el.style.opacity = op;
       l.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       l.line.setAttribute('x1', p.x); l.line.setAttribute('y1', p.y); l.line.setAttribute('x2', Math.min(x + lw + 14, p.x - 6)); l.line.setAttribute('y2', y + 12);
       l.dot.setAttribute('cx', p.x); l.dot.setAttribute('cy', p.y);
-      l.line.style.opacity = o * 0.7; l.dot.style.opacity = o;
+      l.line.style.opacity = op * 0.7; l.dot.style.opacity = op;
     });
 
+    // ---------- Verdicts on the three imagined futures: a tag at the edge, a line to each arm ----------
+    chips.forEach((c, i) => {
+      const j = mode === 'orbit' ? mind.state.judged[i] * mindOn * (i === 2 ? 1 : 1 - sstep(seg(mindK, 0.76, 0.82))) : 0;
+      if (j < 0.02) { c.el.style.visibility = 'hidden'; c.line.style.opacity = 0; c.dot.style.opacity = 0; return; }
+      mind.elbowWorld(i, v);
+      const p = toScreen(v, camera, W, H), op = sstep(clamp(j * 1.6));
+      const cw = c.el.offsetWidth, ch = c.el.offsetHeight;
+      const x = sm ? W - cw - 14 : Math.min(W - cw - W * 0.046, p.x + W * 0.2), y = (sm ? [0.1, 0.145, 0.5] : [0.2, 0.262, 0.72])[i] * H;
+      c.el.style.visibility = 'visible'; c.el.style.opacity = op;
+      c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      c.line.setAttribute('x1', p.x); c.line.setAttribute('y1', p.y); c.line.setAttribute('x2', x + (i === 2 ? cw * 0.5 : 0)); c.line.setAttribute('y2', i === 2 ? y : y + ch / 2);
+      c.dot.setAttribute('cx', p.x); c.dot.setAttribute('cy', p.y);
+      c.line.style.opacity = op * 0.8; c.dot.style.opacity = op;
+    });
+
+    // ---------- Mission captions ----------
+    const capOn = mode === 'orbit' ? focus : 0;
+    if (missions[0]) missions[0].parentNode.style.setProperty('--scrim', capOn.toFixed(3));
+    missions.forEach((el, i) => {
+      const op = capOn * sstep(clamp(matrix.state.weight[i] * 2.2 - 1.2));
+      el.style.opacity = op.toFixed(3); el.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+      el.style.translate = `0 ${((1 - matrix.state.weight[i]) * 14).toFixed(1)}px`;
+    });
+    if (count && matrix.state.active !== lastMission) { lastMission = matrix.state.active; count.textContent = `0${lastMission + 1} / 0${N}`; }
+    if (count) { count.style.opacity = capOn.toFixed(3); count.style.visibility = capOn < 0.01 ? 'hidden' : 'visible'; }
+
+    if (mode === 'orbit') matrix.render(t, dt / 1000);
     hd.render(dt, now);
   });
+  // a recorder waits for the tile drawings before it takes its first frame
+  if (CAPTURE) { window.__ready = false; Promise.race([matrix.ready, new Promise((r) => setTimeout(r, 6000))]).then(() => { window.__ready = true; }); }
 }

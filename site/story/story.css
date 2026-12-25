@@ -25,6 +25,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .nav__cta { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--signal); color: #fff; text-decoration: none; font-weight: 600; font-size: var(--text-sm); transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) ease; }
 .nav__cta:hover { background: #e94308; transform: translateY(-1px); }
 @media (max-width: 52rem) { .nav__links { display: none; } }
+/* a soft shade behind the bar, so its links read over whatever the stage is showing */
+.st:not(.body-studio) .nav::before { content: ""; position: absolute; inset: 0 0 -36px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgb(0 3 7 / 0.62), rgb(0 3 7 / 0.3) 55%, transparent); }
 
 /* ---------- The story: a tall track and a sticky stage ---------- */
 .story { position: relative; }
@@ -33,16 +35,18 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .stage .wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .stage .wires line { stroke: currentColor; stroke-width: 1; }
 .stage .wires circle { fill: currentColor; }
+.stage .wires .no { stroke: #ff8a73; fill: #ff8a73; }
+.stage .wires .yes { stroke: #72f5b4; fill: #72f5b4; }
+.stage .wires line.no, .stage .wires line.yes { fill: none; stroke-dasharray: 3 4; }
 .ui { position: absolute; inset: 0; pointer-events: none; }
 .ui a, .ui button { pointer-events: auto; }
 [data-win] { opacity: 0; visibility: hidden; will-change: opacity, transform; }
 /* the opening block is on the page from the first paint, before the 3D scene has loaded */
-.scene--lead[data-win], .weld .scene--hero[data-win]:first-of-type { opacity: 1; visibility: visible; }
+.scene--lead[data-win] { opacity: 1; visibility: visible; }
 .no-gl [data-win], .calm [data-win] { will-change: auto; }
 
-/* The veil: air, cloud and water between orbit and the sea. --k runs 0 to 1 across the crossing. */
-.veil { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in oklab, #eaf6ff calc((1 - var(--k, 0)) * 100%), #0a6fa6) 0%, color-mix(in oklab, #9fd4f5 calc((1 - var(--k, 0)) * 100%), #064a73) 55%, color-mix(in oklab, #5fb4e6 calc((1 - var(--k, 0)) * 100%), #032a44) 100%); }
+/* The veil: a wash of colour that covers the picture for an instant: hot air, cloud, the splash. */
+.veil { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; background: #fff; }
 
 /* Scene type */
 .scene { position: absolute; left: var(--pad); right: var(--pad); max-width: max(760px, min(980px, 52vw)); }
@@ -55,6 +59,10 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .scene--center.scene--top::before, .scene--middle::before { display: none; }
 .scene--middle { top: 50%; transform: translate(-50%, -50%); }
 .scene--middle .big { text-shadow: 0 4px 60px rgb(0 0 0 / 0.5); }
+.scene--wall { top: 44%; }
+.scene--wall::before { content: ""; display: block !important; position: absolute; inset: -55% -14%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(0 4 9 / 0.93), rgb(0 4 9 / 0.78) 55%, transparent); }
+.scene--wall .big { font-size: clamp(1.75rem, 3.9vw, 4rem); line-height: 0.96; }
+.scene--wall .sub { max-width: 52ch; font-size: clamp(0.9375rem, 1.1vw, 1.125rem); }
 .scene--top { top: calc(var(--nav-h) + 4vh); }
 .scene--right { left: auto; right: var(--pad); max-width: 560px; text-align: left; }
 .scene--center { left: 50%; right: auto; transform: translateX(-50%); width: min(100% - 2 * var(--pad), 980px); max-width: none; text-align: center; }
@@ -64,6 +72,7 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .big--xl { font-size: clamp(3.1rem, 9.2vw, 9.75rem); }
 .big--l { font-size: clamp(2.6rem, 6.6vw, 6.75rem); }
 .big--m { font-size: clamp(2.1rem, 4.6vw, 4.75rem); }
+.big--w { font-size: clamp(2.2rem, 5vw, 5.25rem); line-height: 0.94; }
 .big em { font-style: normal; color: var(--signal); }
 .sub { margin-top: 22px; font-size: clamp(1.0625rem, 1.25vw, 1.3125rem); line-height: 1.45; max-width: 44ch; opacity: 0.78; }
 .scene--center .sub { margin-inline: auto; }
@@ -78,6 +87,34 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .btn:hover i { transform: translateX(4px); }
 
 .weld .stage .scene--top .big { text-shadow: 0 2px 28px rgb(5 7 10 / 0.55); }
+.weld .scene--mid { max-width: min(46vw, 860px); }
+.weld .scene--say { left: auto; right: var(--pad); max-width: min(38vw, 720px); }
+.weld .scene--say::before { inset: -22% -30% -22% -26%; }
+.weld .scene--center.scene--top { max-width: none; }
+
+/* Imagine, judge, act: three steps that light up in turn, and the verdict on each imagined future */
+.scene--narrow { max-width: min(600px, 42vw); }
+.trio { font-size: clamp(1.9rem, 3.6vw, 3.75rem); white-space: nowrap; }
+.trio span { opacity: 0.3; transition: opacity 0.35s ease, color 0.35s ease; }
+.trio span.is-on { opacity: 1; color: var(--signal); }
+.steps { list-style: none; margin: 30px 0 0; padding: 0; display: grid; }
+.steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 14px 0; border-top: 1px solid var(--line-l); opacity: 0.4; transition: opacity 0.35s ease; }
+.steps li.is-on { opacity: 1; }
+.steps b { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; color: var(--signal); font-weight: 500; padding-top: 4px; }
+.steps strong { display: block; font-size: 1.125rem; letter-spacing: -0.02em; font-weight: 600; }
+.steps span { display: block; margin-top: 3px; font-size: 0.9375rem; line-height: 1.4; opacity: 0.74; }
+.chip { position: absolute; left: 0; top: 0; visibility: hidden; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 7px 13px 7px 10px; border-radius: 999px; border: 1px solid; background: rgb(4 8 14 / 0.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.chip i { font-style: normal; font-size: 0.8rem; }
+.chip--no { color: #ff8a73; border-color: rgb(255 138 115 / 0.55); }
+.chip--yes { color: #72f5b4; border-color: rgb(114 245 180 / 0.6); }
+
+/* The matrix: the caption under the mission at the front of the wall */
+.missions { position: absolute; left: 50%; bottom: clamp(20px, 4.5vh, 48px); transform: translateX(-50%); width: min(100% - 2 * var(--pad), 760px); height: 124px; text-align: center; }
+.missions::before { content: ""; position: absolute; inset: -55% -22% -70%; z-index: -1; background: radial-gradient(closest-side, rgb(0 4 9 / 0.94), rgb(0 4 9 / 0.8) 55%, transparent); opacity: var(--scrim, 0); }
+.missions__count { position: absolute; inset: 0 0 auto; margin: 0; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.18em; color: var(--signal); opacity: 0; visibility: hidden; }
+.mission { position: absolute; inset: 24px 0 auto; opacity: 0; visibility: hidden; will-change: opacity; }
+.mission strong { display: block; font-size: clamp(1.7rem, 3vw, 2.75rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.mission span { display: block; margin: 10px auto 0; max-width: 46ch; font-size: clamp(0.9375rem, 1.15vw, 1.125rem); line-height: 1.4; opacity: 0.8; }
 
 /* Part labels in the exploded view */
 .lab { position: absolute; left: 0; top: 0; width: 300px; transform: translate3d(-9999px, 0, 0); }
@@ -89,8 +126,10 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .lab--missing span { opacity: 0.78; font-size: var(--text-sm); }
 
 
-.weld .lab strong { font-size: clamp(1.1rem, 1.5vw, 1.4rem); opacity: 1; text-shadow: 0 2px 18px rgb(0 0 0 / 0.7); }
-.weld .lab span { opacity: 0.8; text-shadow: 0 2px 14px rgb(0 0 0 / 0.7); }
+.weld .lab { width: 286px; padding: 14px 16px 15px; border-radius: 12px; border: 1px solid rgb(127 214 255 / 0.28); background: rgb(5 11 19 / 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.weld .lab b { font-size: 0.6875rem; margin-bottom: 8px; }
+.weld .lab strong { font-size: 1.125rem; line-height: 1.15; opacity: 1; }
+.weld .lab span { opacity: 0.72; font-size: 0.8438rem; }
 
 /* HUD: small system text in the corners */
 .hud { position: absolute; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.66; }
@@ -110,7 +149,10 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .blueprint .bp-l { fill: none; stroke: currentColor; stroke-width: 1.4; }
 .blueprint .bp-t { fill: currentColor; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; }
 .blueprint .bp-d { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 6 5; opacity: 0.7; }
-.wipe-hint { position: absolute; left: 50%; top: calc(var(--nav-h) + 3vh); transform: translateX(-50%); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+.blueprint .bp-x { fill: #ff5a3c; }
+.blueprint .bp-xr { fill: none; stroke: #ff5a3c; stroke-width: 1.5; }
+.blueprint .bp-xt { fill: #ff8a73; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; }
+.wipe-hint { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); white-space: nowrap; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
 
 /* ---------- After the story: normal sections in the same world ---------- */
 .after { background: var(--graphite); color: var(--paper); position: relative; z-index: 2; }
@@ -150,15 +192,29 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
   .scene--lead .sub { font-size: 1rem; }
   .scene--right { left: var(--pad); right: var(--pad); }
   .scene--top { top: calc(var(--nav-h) + 2vh); }
-  .lab { width: 190px; }
+  .lab { width: 150px; }
+  .scene--narrow::before { inset: -14% -30% -40% -30%; background: radial-gradient(closest-side, rgb(0 6 12 / 0.86), rgb(0 6 12 / 0.6) 60%, transparent); }
+  .trio { font-size: 1.9rem; }
   .lab span { display: none; }
   .passing { bottom: 54px; font-size: 0.6875rem; }
-  .wipe-hint { top: auto; bottom: 48px; }
+  .scene--narrow { max-width: none; }
+  .steps { margin-top: 16px; }
+  .steps li { padding: 9px 0; grid-template-columns: 32px minmax(0, 1fr); }
+  .steps strong { font-size: 1rem; }
+  .steps span { font-size: 0.8125rem; }
+  .chip { font-size: 0.5625rem; padding: 5px 9px 5px 7px; gap: 5px; }
+  .missions { height: 132px; bottom: 26px; }
+  .wipe-hint { bottom: 22px; font-size: 0.625rem; }
+  .weld .scene--mid, .weld .scene--say { max-width: none; left: var(--pad); right: var(--pad); }
+  .weld .lab { width: min(300px, 100% - 32px); padding: 10px 14px 11px; }
+  .weld .lab span { display: none; }
+  .big--w { font-size: clamp(2rem, 9.4vw, 3.2rem); }
 }
 
 /* ---------- Without WebGL or with reduced motion ---------- */
 .no-gl .stage { background: var(--graphite); color: var(--paper); }
-.no-gl .lab, .no-gl .wires, .no-gl .passing { display: none; }
+.no-gl .lab, .no-gl .wires, .no-gl .passing, .no-gl .chip { display: none; }
+.no-gl .steps li, .no-gl .trio span { opacity: 1; }
 
 /* ---------- Contact page ---------- */
 .reach { min-height: 100svh; padding: calc(var(--nav-h) + 64px) var(--pad) 96px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 6vw, 96px); max-width: 1440px; margin-inline: auto; background: var(--studio); color: var(--ink); }
@@ -201,5 +257,9 @@ html:not(.story-on) .stage canvas.gl, html:not(.story-on) .veil, html:not(.story
 html:not(.story-on) .ui { position: static; }
 html:not(.story-on) .scene, html:not(.story-on) .lab { position: static; transform: none; translate: none; filter: none; opacity: 1; visibility: visible; width: auto; max-width: 900px; text-align: left; margin: 0 var(--pad) 12vh; }
 html:not(.story-on) .lab { margin-bottom: 28px; max-width: 520px; }
-html:not(.story-on) .scene::before { display: none; }
+html:not(.story-on) .scene::before, html:not(.story-on) .chip, html:not(.story-on) .missions__count, html:not(.story-on) .missions::before { display: none; }
+html:not(.story-on) .missions { position: static; transform: none; width: auto; height: auto; text-align: left; margin: 0 var(--pad) 12vh; display: grid; gap: 28px; }
+html:not(.story-on) .mission { position: static; opacity: 1; visibility: visible; }
+html:not(.story-on) .mission span { margin-inline: 0; }
+html:not(.story-on) .steps li, html:not(.story-on) .trio span { opacity: 1; }
 html:not(.story-on) .nav { color: var(--paper); }

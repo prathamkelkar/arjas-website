@@ -84,7 +84,7 @@ export function buildSea({ small = false } = {}) {
     for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; mesh(group, new THREE.CylinderGeometry(0.036, 0.036, 0.09, 6), M.metal, [sx * 0.19, PY + Math.sin(a) * (FR - 0.11), Math.cos(a) * (FR - 0.11)], [0, 0, HP]); }
   }
   // the weld seam between the flanges: dark until the tool has passed, then a bead that glows and cools
-  const BEADS = 90, A0 = -0.35, A1 = 1.25;
+  const BEADS = 90, A0 = 0.42, A1 = 1.5;
   const beadGeo = new THREE.SphereGeometry(0.03, 12, 8);
   const bead = new THREE.InstancedMesh(beadGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.8, roughness: 0.35 }), BEADS);
   const beadGlow = new THREE.InstancedMesh(beadGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), BEADS);
@@ -172,15 +172,21 @@ export function buildSea({ small = false } = {}) {
   }
   function buildROV(full) {
     const g = new THREE.Group();
-    mesh(g, rbox(1.5, 0.46, 2.4, 0.15), M.foam, [0, 0.52, 0]);
-    mesh(g, rbox(1.515, 0.09, 2.1, 0.03), M.white, [0, 0.37, 0]);
-    mesh(g, rbox(0.5, 0.02, 1.1, 0.008), M.frame, [0, 0.755, -0.2]);
+    mesh(g, rbox(1.52, 0.5, 2.46, 0.22), M.white, [0, 0.53, 0]);
+    for (const sx of [-1, 1]) { mesh(g, rbox(0.03, 0.12, 2.1, 0.012), M.foam, [sx * 0.752, 0.56, 0]); mesh(g, new THREE.CapsuleGeometry(0.13, 1.5, 10, 24), M.white, [sx * 0.46, 0.76, -0.05], [HP, 0, 0]); }
+    mesh(g, rbox(0.56, 0.03, 1.2, 0.012), M.frame, [0, 0.782, -0.15]);
+    mesh(g, rbox(1.3, 0.2, 0.09, 0.04), M.glass, [0, 0.5, 1.21]);
+    mesh(g, rbox(1.36, 0.035, 0.1, 0.012), M.foam, [0, 0.365, 1.2]);
+    for (const k of [-1.5, -0.5, 0.5, 1.5]) mesh(g, rbox(0.2, 0.05, 0.02, 0.008), M.led, [k * 0.28, 0.5, 1.262]);
+    mesh(g, new THREE.TorusGeometry(0.78, 0.035, 12, 64, Math.PI), M.frame, [0, -0.62, 1.12], [HP, 0, 0]);
+    for (const sx of [-1, 1]) mesh(g, new THREE.TorusGeometry(0.09, 0.02, 10, 32), M.metal, [sx * 0.5, 0.8, 0.85], [0, HP, 0]);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(g, rbox(0.075, 0.98, 0.075, 0.02), M.frame, [sx * 0.71, -0.15, sz * 1.13]);
     for (const sx of [-1, 1]) for (const y of [-0.63, -0.12]) mesh(g, new THREE.CapsuleGeometry(0.04, 2.26, 8, 16), M.frame, [sx * 0.71, y, 0], [HP, 0, 0]);
     for (const sz of [-1, 1]) for (const y of [-0.63, -0.12]) mesh(g, new THREE.CapsuleGeometry(0.04, 1.42, 8, 16), M.frame, [0, y, sz * 1.13], [0, 0, HP]);
     for (const sx of [-1, 1]) { mesh(g, new THREE.CylinderGeometry(0.15, 0.15, 1.5, 40), M.metal, [sx * 0.33, -0.22, -0.15], [HP, 0, 0]); for (const k of [-1, 1]) mesh(g, new THREE.TorusGeometry(0.15, 0.014, 10, 40), M.foam, [sx * 0.33, -0.22, -0.15 + k * 0.6]); }
     mesh(g, rbox(0.52, 0.3, 0.95, 0.05), M.frame, [0, -0.42, 0.05]);
     mesh(g, rbox(0.3, 0.16, 0.5, 0.04), M.white, [0, -0.02, -0.6]);
+    for (const sx of [-1, 1]) mesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.2, -0.3, 0.5), new THREE.Vector3(sx * 0.34, -0.2, 0.9), new THREE.Vector3(sx * 0.42, -0.4, 1.12)]), 20, 0.018, 8), M.frame);
     const props = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) props.push(thruster(g, [sx * 0.6, -0.4, sz * 0.9], [0, sx * sz * 0.78, 0]));
     for (const sx of [-1, 1]) { props.push(thruster(g, [sx * 0.42, 0.6, 0.25], [HP, 0, 0])); mesh(g, new THREE.TorusGeometry(0.19, 0.03, 12, 48), M.frame, [sx * 0.42, 0.752, 0.25], [HP, 0, 0]); }
@@ -207,25 +213,27 @@ export function buildSea({ small = false } = {}) {
   }
 
   const rov = buildROV(true);
-  rov.g.rotation.y = Math.PI;
+  rov.g.position.set(-0.9, 2.55, 3.6); rov.g.rotation.y = Math.atan2(0.9, -3.0);
   group.add(rov.g);
+  for (const a of [rov.right, rov.left]) { a.a1.rotation.x = -0.5; a.a2.rotation.x = 2.2; }
   const rov2 = buildROV(false);
   rov2.g.scale.setScalar(0.62); rov2.g.position.set(9.6, 2.5, 0.2); rov2.g.rotation.y = Math.PI + 0.5;
   group.add(rov2.g);
   const rov3 = buildROV(false);
   rov3.g.scale.setScalar(0.62); rov3.g.position.set(-24, 3.2, -1.5); rov3.g.rotation.y = HP;
   group.add(rov3.g);
+  void reach;
 
   // tether from the main robot up into the dark
-  const tether = mesh(group, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 2.36, 3.6), new THREE.Vector3(0.4, 3.4, 5.0), new THREE.Vector3(2, 9, 9), new THREE.Vector3(6, 24, 15), new THREE.Vector3(10, 60, 22)]), 120, 0.028, 10), M.yellow);
+  const tether = mesh(group, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.1, 3.2, 4.35), new THREE.Vector3(-0.8, 4.3, 5.5), new THREE.Vector3(1, 9, 9), new THREE.Vector3(5, 24, 15), new THREE.Vector3(9, 60, 22)]), 120, 0.028, 10), M.yellow);
   tether.castShadow = false;
 
   // Real light from the main robot's lamps (one casts shadows), a second robot's glow, and the dim water above
-  const key = new THREE.SpotLight(0xdff2ff, 30, 34, 0.62, 0.75, 1.6);
-  const key2 = new THREE.SpotLight(0xdff2ff, 20, 30, 0.7, 0.8, 1.6);
+  const key = new THREE.SpotLight(0xdff2ff, 6.5, 34, 0.5, 0.75, 1.6);
+  const key2 = new THREE.SpotLight(0xdff2ff, 4, 30, 0.6, 0.8, 1.6);
   rov.g.add(key, key.target, key2, key2.target);
-  key.position.set(-0.5, 0.2, 1.3); key.target.position.set(-0.3, -1.4, 4.5);
-  key2.position.set(0.5, 0.2, 1.3); key2.target.position.set(0.5, -1.2, 4.5);
+  key.position.set(-0.5, 0.2, 1.3); key.target.position.set(-0.2, -0.3, 4.5);
+  key2.position.set(0.5, 0.2, 1.3); key2.target.position.set(0.3, -0.2, 4.5);
   const far = new THREE.SpotLight(0xdff2ff, 16, 22, 0.7, 0.8, 1.6);
   rov2.g.add(far, far.target); far.position.set(0, 0.2, 1.3); far.target.position.set(0, -0.6, 4);
   // a work light from above the site (as from a second vehicle holding station overhead): it shapes the seabed,
@@ -238,6 +246,11 @@ export function buildSea({ small = false } = {}) {
   const above = new THREE.DirectionalLight(0x2a86b0, 0.5); above.position.set(4, 30, 6);
   group.add(ambient, above);
 
+  // the torch in the humanoid's hand
+  const torch = new THREE.Group(); group.add(torch);
+  mesh(torch, new THREE.CylinderGeometry(0.02, 0.024, 0.13, 20), M.frame, [0, 0, 0.065], [HP, 0, 0]);
+  mesh(torch, new THREE.CylinderGeometry(0.008, 0.014, 0.05, 12), M.metal, [0, 0, 0.15], [HP, 0, 0]);
+  mesh(torch, new THREE.TorusGeometry(0.022, 0.005, 8, 20), M.foam, [0, 0, 0.11]);
   // the weld: arc light, flare, sparks that slow in the water, and bubbles
   const arc = new THREE.PointLight(0xa9dcff, 0, 9, 1.6); group.add(arc);
   const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,255,255,1)', 'rgba(150,205,255,0.6)'), color: new THREE.Color(2.0, 2.5, 3.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
@@ -294,66 +307,87 @@ export function buildSea({ small = false } = {}) {
 
   const shallow = new THREE.Color(0x0f79b0), deep = new THREE.Color(0x02121c), bg = new THREE.Color();
   const cp = new THREE.Vector3(), ca = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3(), tip = new THREE.Vector3(), hold = new THREE.Vector3(0.78, PY + 0.44, 0.3), target = new THREE.Vector3();
-  const tipScreen = new THREE.Vector3();
+  const tipScreen = new THREE.Vector3(), home = new THREE.Vector3(), local = new THREE.Vector3(), pole = new THREE.Vector3(), palm = new THREE.Vector3(), zero = { x: 0, y: 0 };
 
   return {
     group, tip,
     // k: 0 at the surface, 1 at the end of the story
-    update(t, dt, k, camera, { W, H, sm, pointer, hd, scene, fog }) {
+    update(t, dt, k, camera, { W, H, sm, pointer, hd, scene, fog, rig, bot }) {
       const tt = calm ? 0 : t;
-      const kDown = eio(seg(k, 0.0, 0.3)), kOrbit = eio(seg(k, 0.3, 0.74)), kWeld = eio(seg(k, 0.7, 0.86));
-      const welding = k > 0.75;
+      const kDown = eio(seg(k, 0.0, 0.3)), kOrbit = eio(seg(k, 0.3, 0.72)), kWeld = eio(seg(k, 0.68, 0.86));
+      const welding = k > 0.74;
 
       // water colour and clarity change with depth
       bg.copy(shallow).lerp(deep, sstep(seg(k, 0.02, 0.26)));
       scene.background.copy(bg); fog.color.copy(bg); fog.density = lerp(0.014, 0.043, sstep(seg(k, 0.02, 0.28)));
-      ambient.intensity = lerp(2.0, 1.0, kDown); above.intensity = lerp(2.2, 0.9, kDown); work.intensity = lerp(220, 640, kDown);
+      ambient.intensity = lerp(2.0, 1.0, kDown); above.intensity = lerp(2.2, 0.9, kDown); work.intensity = lerp(140, 230, kDown) * (1 - 0.45 * kWeld);
       rayMat.uniforms.uTime.value = tt; rayMat.uniforms.uGain.value = 1 - sstep(seg(k, 0.05, 0.24));
       rays.visible = k < 0.26;
 
-      // the main robot: hovering at the joint, arms working
-      rov.g.position.set(0.05 + Math.sin(tt * 0.5) * 0.03, 1.62 + Math.sin(tt * 0.8) * 0.035, 2.52 + Math.cos(tt * 0.43) * 0.03);
-      rov.g.rotation.set(Math.sin(tt * 0.6) * 0.012, Math.PI + Math.sin(tt * 0.37) * 0.015, Math.sin(tt * 0.7) * 0.012);
-      rov.g.updateMatrixWorld(true);
-      const weldA = lerp(A0, A1, clamp(seg(k, 0.75, 1.0)));
-      seamPoint(welding ? weldA : A0, target, FR + 0.02);
-      if (!welding) target.z += lerp(0.35, 0.02, kWeld), target.y += lerp(0.25, 0.0, kWeld);
-      reach(rov.right, rov.g, target);
-      reach(rov.left, rov.g, hold);
-      rov.g.updateMatrixWorld(true);
-      rov.right.tip.getWorldPosition(tip);
+      // the support vehicle: holding station behind the diver, lamps over its shoulder onto the joint
+      rov.g.position.set(-0.9 + Math.sin(tt * 0.5) * 0.04, 2.55 + Math.sin(tt * 0.8) * 0.05, 3.6 + Math.cos(tt * 0.43) * 0.04);
+      rov.g.rotation.set(-0.36 + Math.sin(tt * 0.6) * 0.012, Math.atan2(0.9, -3.0) + Math.sin(tt * 0.37) * 0.02, Math.sin(tt * 0.7) * 0.012);
       for (const r of [rov, rov2, rov3]) r.props.forEach((p, i) => { p.rotation.z += dt * (calm ? 0 : 9 + i * 2) * (i % 2 ? 1 : -1); });
       rov2.g.position.y = 2.5 + Math.sin(tt * 0.7 + 1) * 0.06; rov2.g.rotation.y = Math.PI + 0.5 + Math.sin(tt * 0.3) * 0.06;
       rov3.g.position.x = -24 + ((tt * 0.35) % 12);
       for (const [i, r] of [rov, rov2, rov3].entries()) r.strobe.material.color.setScalar(((tt * 0.9 + i * 0.37) % 1) < 0.06 ? 14 : 0.2);
 
+      // the humanoid: swims down head first, levels out at the joint like a diver, and takes the torch up the seam
+      const arrive = eio(seg(k, 0.04, 0.34));
+      const weldA = lerp(A0, A1, clamp(seg(k, 0.74, 1.0)));
+      seamPoint(weldA, target, FR + 0.012);
+      const lean = lerp(-2.5, -0.9, arrive);
+      home.set(-0.02 + Math.sin(tt * 0.7) * 0.008, target.y - 0.165 + Math.sin(tt * 0.9) * 0.012, target.z + 0.78);
+      rig.scale.setScalar(0.45);
+      rig.position.set(lerp(-1.2, home.x, arrive), lerp(camera.position.y - 5, home.y, arrive), lerp(4.4, home.z, arrive));
+      rig.rotation.set(lean, Math.PI + lerp(0.9, 0, arrive), 0);
+      bot.pose(tt, 0, zero);
+      bot.poseAs('dive', 1 - arrive);
+      bot.poseAs('hover', arrive);
+      const kWork = sstep(seg(k, 0.3, 0.44));
+      rig.updateMatrixWorld(true);
+      if (kWork > 0) {
+        // right hand to a point just short of the seam, elbow low and out; left hand on the rim further round
+        local.copy(target).add(v.set(-0.07, 0.05, 0.14)); bot.root.worldToLocal(local);
+        bot.reach(bot.arms[1], local, pole.set(0.7, -0.5, 0.6), kWork);
+        seamPoint(weldA + 0.5, local, FR + 0.03); local.x = 0.1; bot.root.worldToLocal(local);
+        bot.reach(bot.arms[-1], local, pole.set(-0.7, -0.5, 0.6), kWork);
+        bot.head.rotation.set(0.42 * kWork, 0.12 * kWork, 0);
+      }
+      rig.updateMatrixWorld(true);
+      bot.arms[1].palm.getWorldPosition(palm);
+      torch.visible = kWork > 0.5; torch.position.copy(palm); torch.lookAt(target); torch.scale.setScalar(Math.max(0.3, palm.distanceTo(target) / 0.175));
+      tip.copy(target);
+      bot.setGlow(1.1, 1.2, 0);
+
       // the weld
       const flick = 0.65 + Math.random() * 0.7;
-      arc.position.copy(tip); arc.intensity = welding ? 3.2 * flick : 0;
-      flare.position.copy(tip); flare.visible = welding; flare.scale.setScalar((sm ? 0.26 : 0.32) * (calm ? 1 : flick));
-      if (welding && !calm) sparks.emit(tip, 7, 0.9, v.set(0, 0.6, 0.7), 0.45);
+      arc.position.copy(tip); arc.intensity = welding ? 1.1 * flick : 0;
+      flare.position.copy(tip); flare.visible = welding; flare.scale.setScalar((sm ? 0.13 : 0.14) * (calm ? 1 : flick));
+      if (welding && !calm) sparks.emit(tip, 6, 0.9, v.set(-0.3, 0.6, 0.6), 0.32);
       sparks.step(dt);
       const done = Math.round(seg(weldA, A0, A1) * BEADS);
       bead.count = welding ? done : 0; beadGlow.count = bead.count;
       for (let i = Math.max(0, done - 26); i < done; i++) { const heat = Math.exp(-(done - i) / 7); beadGlow.setColorAt(i, col.setRGB(heat * 3.2, Math.pow(heat, 1.7) * 1.9, Math.pow(heat, 4) * 1.2)); }
       if (beadGlow.instanceColor) beadGlow.instanceColor.needsUpdate = true;
-      weldBub.material.uniforms.uTime.value = tt; weldBub.material.uniforms.uOrigin.value.copy(tip); weldBub.material.uniforms.uGain.value = welding ? 0.9 : 0; weldBub.material.uniforms.uPx.value = hd.dpr * 0.5;
+      weldBub.material.uniforms.uTime.value = tt; weldBub.material.uniforms.uOrigin.value.copy(tip); weldBub.material.uniforms.uGain.value = welding ? 0.9 : 0; weldBub.material.uniforms.uPx.value = hd.dpr * 0.45;
 
-      // Camera: down from the surface, a slow move around the worksite, then in to the weld
-      cp.set(-6, 48, 14); ca.set(0, 4, 1);
-      cp.lerp(v.set(sm ? -8.5 : -6.6, sm ? 4.4 : 3.3, sm ? 12.5 : 9.0), kDown); ca.lerp(w.set(0.8, 1.2, 0.6), kDown);
-      cp.lerp(v.set(sm ? -8.4 : -6.4, sm ? 2.9 : 2.2, sm ? 4.6 : 3.4), kOrbit); ca.lerp(w.set(0.4, 1.25, 1.5), kOrbit);
-      cp.lerp(v.set(sm ? -6.4 : -4.7, sm ? 2.2 : 1.85, sm ? 1.9 : 1.5), kWeld); ca.lerp(w.set(0, 1.15, 1.55), kWeld);
+      // Camera: down from the surface, round to the diver's side, then in to the hands and the arc
+      cp.set(-4, 48, 13); ca.set(0, 6, 1.5);
+      cp.lerp(v.set(sm ? -8.2 : -6.4, sm ? 3.4 : 3.0, sm ? 8.4 : 6.2), kDown); ca.lerp(w.set(0.1, 1.2, 1.3), kDown);
+      cp.lerp(v.set(sm ? -6.0 : -4.3, sm ? 2.2 : 1.9, sm ? 5.0 : 3.7), kOrbit); ca.lerp(w.set(0.0, 1.1, 1.0), kOrbit);
+      cp.lerp(v.set(sm ? -3.9 : -2.7, sm ? 2.5 : 2.2, sm ? -1.3 : -0.95), kWeld); ca.lerp(w.set(0.0, lerp(1.05, 1.25, seg(k, 0.74, 1)), 0.62), kWeld);
       camera.position.copy(cp); camera.lookAt(ca);
-      camera.position.x += pointer.x * 0.25; camera.position.y -= pointer.y * 0.15;
-      const fx = sm ? 0 : lerp(0, lerp(0.16, 0.22, kWeld), sstep(seg(k, 0.2, 0.34)));
+      camera.position.x += pointer.x * 0.2; camera.position.y -= pointer.y * 0.12;
+      const fx = sm ? 0 : lerp(0, lerp(0.16, 0.13, kWeld), sstep(seg(k, 0.2, 0.34)));
       const fy = sm ? lerp(0, lerp(-0.13, -0.16, kWeld), sstep(seg(k, 0.2, 0.34))) : 0;
       camera.setViewOffset(W, H, -fx * W, -fy * H, W, H);
 
       snowMat.uniforms.uTime.value = tt; snowMat.uniforms.uCam.value.copy(camera.position); snowMat.uniforms.uPx.value = hd.dpr; snowMat.uniforms.uRise.value = (1 - kDown) * 30; snowMat.uniforms.uGain.value = lerp(0.35, 1, kDown);
       bubMat.uniforms.uTime.value = tt; bubMat.uniforms.uOrigin.value.set(camera.position.x, camera.position.y - 12, camera.position.z - 8); bubMat.uniforms.uGain.value = (1 - sstep(seg(k, 0.03, 0.2))) * 0.9; bubMat.uniforms.uPx.value = hd.dpr;
       splash.visible = k < 0.22;
-      beamMat.uniforms.uGain.value = lerp(0.5, 1, kDown);
+      beamMat.uniforms.uGain.value = lerp(0.5, 1, kDown) * (1 - 0.82 * kWeld);
+      key.intensity = 6.5 * (1 - 0.45 * kWeld); key2.intensity = 4 * (1 - 0.45 * kWeld);
       tipScreen.copy(tip).project(camera);
     },
   };
