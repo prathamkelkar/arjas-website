@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en-GB" class="no-js">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arjas: expert reasoning for robots</title>
   <meta name="description" content="Arjas is building video datasets that give robots and AI models an expert’s reasoning: what to check, what to trust and when to stop.">
-  <meta name="theme-color" content="#0b0c10">
+  <meta name="theme-color" content="#e6e7e9">
   <meta name="arjas-build" content="2026-12-25">
   <meta property="og:title" content="Arjas: expert reasoning for robots">
   <meta property="og:description" content="An expert’s judgement in every robot. Arjas is building the data that teaches machines to judge skilled, hands-on work.">
@@ -14,122 +14,104 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="favicon-192.png">
-  <link rel="preload" href="fonts/newsreader-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="base.css?v=28631b34">
-  <link rel="stylesheet" href="future.css?v=8d6c6ebb">
+  <link rel="stylesheet" href="story/story.css?v=656185a6">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
-<body class="fx">
+<body class="st">
   <a class="skip" href="#main">Skip to content</a>
-  <canvas class="field" data-mode="0" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="scanline" aria-hidden="true"></div>
 
   <header class="nav masthead">
     <a class="nav__logo lockup" href="#top" aria-label="Arjas, back to top"><svg viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="assets/logo-sprite.svg#lockup"></use></svg></a>
     <nav aria-label="Sections">
       <ul class="nav__links masthead__nav">
-        <li><a href="#vision">Vision</a></li>
+        <li><a href="#vision" data-to="0.28">Vision</a></li>
         <li><a href="#models">Models</a></li>
         <li><a href="welding/">Robotic welding</a></li>
       </ul>
     </nav>
-    <a class="pill pill--solid" href="contact/">Talk to us <span class="pill__arrow" aria-hidden="true">→</span></a>
+    <a class="nav__cta" href="contact/">Talk to us</a>
   </header>
 
   <main id="main">
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <span class="crosshair" style="right: var(--pad); bottom: 40%;" aria-hidden="true"></span>
-      <p class="hud hud--bl"><b data-decode>Arjas</b><br><span data-decode>Expert reasoning for physical AI</span></p>
-      <p class="hud hud--tr"><span data-decode>Physical AI: AI that sees</span><br><span data-decode>and acts in the real world</span></p>
-      <p class="eyebrow">The next frontier for robots</p>
-      <h1 class="hero__title display" id="hero-title" tabindex="-1">
-        <span class="line"><span>An expert’s</span></span>
-        <span class="line"><span>judgement in</span></span>
-        <span class="line"><span class="hot">every robot.</span></span>
-      </h1>
-      <div class="hero__foot">
-        <p class="lead">Robots are learning to see and to move. Arjas is building the data that teaches them to judge: the reasoning of the people who are best at skilled, hands-on work.</p>
-        <div class="hero__actions">
-          <a class="pill pill--solid textlink" href="#vision">See the vision <span class="pill__arrow" aria-hidden="true">↓</span></a>
-          <a class="pill" href="welding/">Robotic welding <span class="pill__arrow" aria-hidden="true">→</span></a>
+    <section class="story" id="top" style="height: 900svh;" aria-label="Our vision, told as a scroll story">
+      <div class="stage">
+        <canvas class="gl" aria-hidden="true"></canvas>
+        <svg class="wires" aria-hidden="true"></svg>
+        <div class="ui">
+          <div class="scene scene--hero" data-win="-1,-0.5,0.05,0.1">
+            <p class="eyebrow">Expert reasoning for physical AI</p>
+            <h1 class="big big--xl" tabindex="-1">An expert’s judgement in every robot.</h1>
+            <p class="sub">Robots are learning to see and to move. Arjas is building the data that teaches them to judge, drawn from the people who are best at skilled, hands-on work.</p>
+            <div class="acts">
+              <a class="btn btn--solid textlink" href="#vision" data-to="0.28">See the vision <i aria-hidden="true">↓</i></a>
+              <a class="btn" href="welding/">Robotic welding <i aria-hidden="true">→</i></a>
+            </div>
+          </div>
+
+          <div class="scene scene--top" id="vision" data-win="0.12,0.18,0.34,0.38">
+            <p class="eyebrow">The parts</p>
+            <h2 class="big big--m">Robots have the parts.<br><em>One is still missing.</em></h2>
+          </div>
+          <div class="lab" data-anchor="eye"><b>Vision · VLMs</b><strong>Sees the work</strong><span>Vision language models look at images and video and describe them in words.</span></div>
+          <div class="lab lab--missing" data-anchor="socket"><b>Missing</b><strong>Judgement</strong><span>What to check, what to trust and when to stop. It lives in experts’ heads, and little of it is written down.</span></div>
+          <div class="lab" data-anchor="hand"><b>Action · VLAs</b><strong>Moves the robot</strong><span>Vision-language-action models turn what they see, and an instruction, into movement.</span></div>
+          <div class="lab" data-anchor="fore"><b>Foresight · WAMs</b><strong>Predicts what happens next</strong><span>World action models predict how the world will change when the robot acts.</span></div>
+
+          <div class="scene scene--mid" data-win="0.45,0.49,0.55,0.59">
+            <p class="eyebrow">The missing part</p>
+            <h2 class="big big--l">Expert <em>reasoning.</em></h2>
+            <p class="sub">Arjas is building the data that gives robots an expert’s judgement: what to check, what to trust and when to stop.</p>
+          </div>
+
+          <div class="scene scene--center scene--top" data-win="0.61,0.65,0.7,0.73">
+            <h2 class="big big--l">Every skilled trade runs on judgement.</h2>
+          </div>
+          <div class="scene scene--center scene--top" data-win="0.73,0.76,0.8,0.83">
+            <h2 class="big big--l">Know-how that <em>never retires.</em></h2>
+            <p class="sub">When a master of their trade retires, decades of judgement usually leave with them. Captured as data, it can teach every robot that comes after.</p>
+          </div>
+          <p class="passing" aria-hidden="true">Passing · <b></b></p>
+
+          <div class="scene scene--hero" data-win="0.89,0.94,2,3">
+            <p class="eyebrow">Dataset in planning</p>
+            <h2 class="big big--l">Next: robotic welding.</h2>
+            <p class="sub">A planned dataset that teaches welding robots to judge a weld the way an expert welder does.</p>
+            <div class="acts"><a class="btn btn--ink" href="welding/">Enter robotic welding <i aria-hidden="true">→</i></a></div>
+          </div>
         </div>
-        <span class="scroll-cue" aria-hidden="true"><i></i>Scroll</span>
+        <div class="progress" aria-hidden="true"><i></i></div>
       </div>
     </section>
 
-    <section class="manifesto wrap" id="vision" aria-label="Our vision">
-      <p class="eyebrow rv">Vision</p>
-      <p class="manifesto__text" data-words data-hot="judgement|machines">Every skilled trade runs on judgement. A welder knows a joint is right before anyone tests it. An inspector sees the flaw others walk past. That knowledge has almost never been written down. We are capturing it, so machines can learn it too.</p>
-    </section>
+    <div class="after">
+      <section class="band wrap" id="models" aria-labelledby="models-title">
+        <div class="band__head">
+          <h2 class="big big--m" id="models-title">Built for the models that will run the physical world.</h2>
+          <p class="sub">Three kinds of AI model are learning to work in the real world. Each one gets better with an expert’s reasoning to learn from.</p>
+        </div>
+        <div class="defs">
+          <article class="def"><p class="def__code">VLMs</p><p class="def__name">Vision language models</p><p>Models that look at images and video and answer in words. With an expert’s reasoning to learn from, they can explain what they see the way a seasoned tradesperson would.</p></article>
+          <article class="def"><p class="def__code">VLAs</p><p class="def__name">Vision-language-action models</p><p>Models that see, understand an instruction and move a robot. Expert reasoning shows them why each move is made, so they can adapt when the work in front of them changes.</p></article>
+          <article class="def"><p class="def__code">WAMs</p><p class="def__name">World action models</p><p>Models that predict how the world will change when they act, and choose what to do next. Expert reasoning teaches them which outcomes matter and which mistakes to avoid.</p></article>
+        </div>
+      </section>
 
-    <section class="section wrap" aria-labelledby="gap-title">
-      <div class="split">
-        <h2 class="display rv" id="gap-title">Robots can copy the motion. <span class="hot">Next, the judgement behind it.</span></h2>
-        <p class="rv" data-d="1">Today’s AI models can recognise a task on video and repeat a movement. What they still lack is what experts carry in their heads: why each step is done, what a good result looks like, and how to tell when something is starting to go wrong. Arjas exists to close that gap.</p>
-      </div>
-    </section>
-
-    <section class="section wrap" id="models" aria-labelledby="models-title">
-      <div class="models__head">
-        <h2 class="display rv" id="models-title">Built for the models that will run the physical world.</h2>
-        <p class="lead rv" data-d="1">Three kinds of AI model are learning to work in the real world. Each one gets better with an expert’s reasoning to learn from.</p>
-      </div>
-      <div class="cards">
-        <article class="card rv">
-          <span class="card__orb" aria-hidden="true"></span>
-          <div><p class="card__code">VLMs</p><p class="card__name">Vision language models</p></div>
-          <p>Models that look at images and video and answer in words. With an expert’s reasoning to learn from, they can explain what they see the way a seasoned tradesperson would.</p>
-        </article>
-        <article class="card card--mix rv" data-d="1">
-          <span class="card__orb" aria-hidden="true"></span>
-          <div><p class="card__code">VLAs</p><p class="card__name">Vision-language-action models</p></div>
-          <p>Models that see, understand an instruction and move a robot. Expert reasoning shows them why each move is made, so they can adapt when the work in front of them changes.</p>
-        </article>
-        <article class="card card--arc rv" data-d="2">
-          <span class="card__orb" aria-hidden="true"></span>
-          <div><p class="card__code">WAMs</p><p class="card__name">World action models</p></div>
-          <p>Models that predict how the world will change when they act, and choose what to do next. Expert reasoning teaches them which outcomes matter and which mistakes to avoid.</p>
-        </article>
-      </div>
-    </section>
-
-    <div class="marquee" aria-label="Skilled work: welding, crimping, torquing, inspecting, lockwiring, soldering, rigging, machining, wiring and measuring">
-      <div class="marquee__track" aria-hidden="true">
-        <span class="marquee__item">Welding</span><span class="marquee__item">Crimping</span><span class="marquee__item">Torquing</span><span class="marquee__item">Inspecting</span><span class="marquee__item">Lockwiring</span><span class="marquee__item">Soldering</span><span class="marquee__item">Rigging</span><span class="marquee__item">Machining</span><span class="marquee__item">Wiring</span><span class="marquee__item">Measuring</span>
-        <span class="marquee__item">Welding</span><span class="marquee__item">Crimping</span><span class="marquee__item">Torquing</span><span class="marquee__item">Inspecting</span><span class="marquee__item">Lockwiring</span><span class="marquee__item">Soldering</span><span class="marquee__item">Rigging</span><span class="marquee__item">Machining</span><span class="marquee__item">Wiring</span><span class="marquee__item">Measuring</span>
-      </div>
+      <section class="band wrap call" id="contact" aria-labelledby="call-title">
+        <p class="eyebrow">Talk to us</p>
+        <h2 class="big big--l" id="call-title">Building robots for skilled work? <em>Let’s talk.</em></h2>
+        <p class="sub">We would like to hear from robotics and AI teams, training organisations, and the experts whose judgement we want to capture.</p>
+        <div class="acts"><a class="btn btn--solid" href="contact/">Talk to us <i aria-hidden="true">→</i></a></div>
+      </section>
     </div>
-
-    <section class="section wrap retire" aria-labelledby="retire-title">
-      <p class="eyebrow eyebrow--arc rv">Why it matters</p>
-      <h2 class="display rv" id="retire-title">Know-how that <span class="hot">never retires.</span></h2>
-      <p class="rv" data-d="1">When a master of their trade retires, decades of judgement usually leave with them. Captured as data, that judgement can teach every robot that comes after.</p>
-    </section>
-
-    <section class="section wrap" aria-labelledby="weld-title">
-      <a class="feature rv" href="welding/">
-        <canvas data-sparks data-seam="0.58" data-seam-narrow="0.22" aria-hidden="true"></canvas>
-        <span class="chip">Dataset in planning</span>
-        <h2 class="display" id="weld-title">Robotic welding, with a <span class="hot">welder’s judgement.</span></h2>
-        <p>We are planning a dataset that teaches welding robots, and the models that drive them, to judge a weld the way an expert welder does.</p>
-        <span class="pill pill--solid">Explore robotic welding <span class="pill__arrow" aria-hidden="true">→</span></span>
-      </a>
-    </section>
-
-    <section class="section wrap call" id="contact" aria-labelledby="call-title">
-      <p class="eyebrow rv">Talk to us</p>
-      <h2 class="display rv" id="call-title">Building robots for skilled work? <span class="hot">Let’s talk.</span></h2>
-      <p class="rv" data-d="1">We would like to hear from robotics and AI teams, training organisations, and the experts whose judgement we want to capture.</p>
-      <a class="pill pill--solid rv" data-d="2" href="contact/">Talk to us <span class="pill__arrow" aria-hidden="true">→</span></a>
-    </section>
   </main>
 
   <footer class="foot">
     <div class="foot__row">
       <ul class="foot__links">
-        <li><a href="#vision">Vision</a></li>
+        <li><a href="#top">Vision</a></li>
         <li><a href="#models">Models</a></li>
         <li><a href="welding/">Robotic welding</a></li>
         <li><a href="contact/">Talk to us</a></li>
@@ -141,6 +123,6 @@
 
   <script src="analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="top.js?v=fa4b632c" defer></script>
-  <script src="future.js?v=3817ccea" defer></script>
+  <script type="module" src="story/home.js?v=7c19d887"></script>
 </body>
 </html>

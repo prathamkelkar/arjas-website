@@ -6,7 +6,7 @@
   <title>Arjas: talk to us</title>
   <meta name="description" content="Send Arjas a message. We are building the data that teaches judgement.">
   <meta name="arjas-build" content="2026-12-25">
-  <meta name="theme-color" content="#0b0c10">
+  <meta name="theme-color" content="#e6e7e9">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../favicon-192.png">
@@ -14,26 +14,24 @@
   <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="../base.css?v=28631b34">
-  <link rel="stylesheet" href="../future.css?v=8d6c6ebb">
+  <link rel="stylesheet" href="../story/story.css?v=656185a6">
 </head>
-<body class="fx">
+<body class="st body-studio">
   <a class="skip" href="#main">Skip to content</a>
-  <canvas class="field" data-mode="0" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
 
   <header class="nav masthead">
     <a class="nav__logo lockup" href="../" aria-label="Arjas, home"><svg viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg></a>
     <nav aria-label="Sections">
       <ul class="nav__links masthead__nav">
-        <li><a href="../#vision">Vision</a></li>
+        <li><a href="../#top">Vision</a></li>
         <li><a href="../#models">Models</a></li>
         <li><a href="../welding/">Robotic welding</a></li>
       </ul>
     </nav>
-    <span class="pill pill--solid" aria-current="page">Talk to us</span>
+    <span class="nav__cta" aria-current="page">Talk to us</span>
   </header>
 
-    <main id="main">
+    <main id="main" class="reach-wrap">
       <section class="reach tracks" id="top" aria-labelledby="reach-title">
         <div class="reach__main">
           <p class="eyebrow">Contact</p>
@@ -59,7 +57,7 @@
               </div>
             <p class="reach__trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
             <div class="reach__send">
-              <button class="pill pill--solid reach__btn" type="submit">Send</button>
+              <button class="btn btn--solid reach__btn" type="submit">Send</button>
               <p class="reach__note">All three fields are needed. We use what you send only to reply.</p>
             </div>
             <p class="reach__status" role="status" aria-live="polite"></p>
@@ -71,7 +69,7 @@
         </div>
         <div class="reach__aside">
           <p>Robotics and AI teams, training organisations, and experts whose judgement we want to capture: we would like to hear from you.</p>
-          <p class="eyebrow eyebrow--arc">We are building the data that teaches judgement</p>
+          <p class="eyebrow">We are building the data that teaches judgement</p>
         </div>
       </section>
     </main>
@@ -79,7 +77,7 @@
     <footer class="foot">
     <div class="foot__row">
       <ul class="foot__links">
-        <li><a href="../#vision">Vision</a></li>
+        <li><a href="../#top">Vision</a></li>
         <li><a href="../#models">Models</a></li>
         <li><a href="../welding/">Robotic welding</a></li>
       </ul>
@@ -90,6 +88,5 @@
   <script src="../analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="../top.js?v=fa4b632c" defer></script>
   <script src="../contact.js?v=87d17d74" defer></script>
-  <script src="../future.js?v=3817ccea" defer></script>
 </body>
 </html>
