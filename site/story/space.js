@@ -18,7 +18,7 @@ export function buildSpace({ radius = 60, small = false } = {}) {
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(radius, 256, 160),
     new THREE.ShaderMaterial({
-      uniforms, defines: { OCT: small ? 4 : 6 },
+      uniforms, defines: { OCT: small ? 4 : 5 },
       vertexShader: 'varying vec3 vObj; varying vec3 vN; varying vec3 vW; void main(){ vObj = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `precision highp float;
         uniform vec3 uSun; uniform float uTime, uHaze; varying vec3 vObj; varying vec3 vN; varying vec3 vW;
@@ -32,13 +32,13 @@ export function buildSpace({ radius = 60, small = false } = {}) {
           float arid = fbm(p * 13.0 + 7.0);
           vec3 landc = mix(vec3(0.03, 0.065, 0.028), vec3(0.2, 0.155, 0.095), smoothstep(0.42, 0.62, arid));
           landc = mix(landc, vec3(0.11, 0.1, 0.09), smoothstep(0.6, 0.7, h));
-          float grainy = fbm(p * 60.0 + 11.0);
+          float grainy = 0.6 * noise(p * 60.0 + 11.0) + 0.4 * noise(p * 140.0);
           landc *= 0.7 + 0.6 * grainy;
           ocean = mix(ocean, vec3(0.02, 0.2, 0.3), smoothstep(0.455, 0.5, h) * 0.55);
           vec3 surf = mix(ocean, landc, land);
-          surf = mix(surf, vec3(0.82, 0.86, 0.9), smoothstep(0.8, 0.9, lat + 0.1 * fbm(p * 24.0)));
+          surf = mix(surf, vec3(0.82, 0.86, 0.9), smoothstep(0.8, 0.9, lat + 0.1 * noise(p * 24.0)));
           vec3 cp = p * 11.0 + vec3(uTime * 0.012, 0.0, uTime * 0.006);
-          float c = fbm(cp + 0.8 * fbm(cp * 2.1 + 5.0)) + 0.12 * (fbm(cp * 6.0) - 0.5);
+          float c = fbm(cp + 0.8 * fbm(cp * 2.1 + 5.0)) + 0.1 * (noise(cp * 7.0) - 0.5);
           float cloud = smoothstep(0.54, 0.8, c);
           float ndl = dot(n, uSun), day = smoothstep(-0.1, 0.22, ndl);
           vec3 V = normalize(cameraPosition - vW), H = normalize(V + uSun);
@@ -46,7 +46,7 @@ export function buildSpace({ radius = 60, small = false } = {}) {
           vec3 col = surf * (max(ndl, 0.0) * 1.9 + 0.035) + vec3(1.0, 0.86, 0.66) * spec * 0.9;
           col = mix(col, vec3(0.94, 0.97, 1.0) * (max(ndl, 0.0) * 1.35 + 0.028), cloud * 0.92);
           // towns: fine sparks, gathered into regions, only on land and only at night
-          float town = smoothstep(0.74, 0.92, noise(p * 420.0)) * smoothstep(0.52, 0.68, fbm(p * 46.0 + 3.0)) * smoothstep(0.45, 0.6, fbm(p * 17.0 + 9.0));
+          float town = day > 0.98 ? 0.0 : smoothstep(0.74, 0.92, noise(p * 420.0)) * smoothstep(0.5, 0.7, noise(p * 46.0 + 3.0)) * smoothstep(0.45, 0.6, fbm(p * 17.0 + 9.0));
           col += vec3(1.0, 0.66, 0.3) * town * land * (1.0 - cloud) * (1.0 - day) * 2.2;
           col += vec3(1.0, 0.36, 0.1) * (1.0 - smoothstep(0.0, 0.22, abs(ndl - 0.04))) * 0.1 * (1.0 - cloud * 0.5);
           float rim = pow(clamp(1.0 - dot(n, V), 0.0, 1.0), 3.0);

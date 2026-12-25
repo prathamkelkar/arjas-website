@@ -8,12 +8,13 @@
 import * as THREE from 'three';
 import { buildAndroid } from './android.js?v=32ef2520';
 import { buildBrain } from './brain.js?v=fc5b1d32';
-import { buildSpace } from './space.js?v=871de13d';
-import { buildSea } from './sea.js?v=055240d7';
-import { makeHD, bakeEnv } from './hd.js?v=a26bdaca';
+import { buildSpace } from './space.js?v=3e475fe7';
+import { buildSea } from './sea.js?v=2826ea56';
+import { makeHD, bakeEnv } from './hd.js?v=969878f9';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
+window.__story = true; root.classList.add('story-on');
 const track = document.querySelector('.story');
 const stage = track.querySelector('.stage');
 const ui = stage.querySelector('.ui');

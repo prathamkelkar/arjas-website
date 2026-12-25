@@ -55,9 +55,9 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
       finish.uniforms.uTime.value = time / 1000;
       composer.render();
       if (CAPTURE || forced) return;
-      // adaptive sharpness: if frames average slower than ~30 a second, render fewer pixels
+      // adaptive sharpness: if frames average slower than about 48 a second, render fewer pixels
       ema += (dt - ema) * 0.05; frames += 1;
-      if (frames > 90 && ema > 30 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); frames = 0; ema = 18; apply(); }
+      if (frames > 50 && ema > 21 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); frames = 0; ema = 16; apply(); }
     },
   };
 }

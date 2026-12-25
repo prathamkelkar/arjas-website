@@ -17,7 +17,8 @@
   <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="base.css?v=28631b34">
-  <link rel="stylesheet" href="story/story.css?v=64bf81a4">
+  <link rel="stylesheet" href="story/story.css?v=0de47a5a">
+  <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three-0.187/three.module.min.js" } }</script>
 </head>
 <body class="st">
@@ -128,6 +129,6 @@
 
   <script src="analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="top.js?v=fa4b632c" defer></script>
-  <script type="module" src="story/home.js?v=aabc9fb7"></script>
+  <script type="module" src="story/home.js?v=3a550286" onerror="document.documentElement.classList.remove(\'story-on\')"></script>
 </body>
 </html>

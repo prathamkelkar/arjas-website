@@ -7,10 +7,11 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from '../vendor/three-0.187/jsm/environments/RoomEnvironment.js';
-import { makeHD, makeSparks } from './hd.js?v=a26bdaca';
+import { makeHD, makeSparks } from './hd.js?v=969878f9';
 import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, noiseTexture, loop } from './common.js?v=a53535b6';
 
 const root = document.documentElement;
+window.__story = true; root.classList.add('story-on');
 const track = document.querySelector('.story');
 const stage = track.querySelector('.stage');
 const ui = stage.querySelector('.ui');

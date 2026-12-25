@@ -36,6 +36,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .ui { position: absolute; inset: 0; pointer-events: none; }
 .ui a, .ui button { pointer-events: auto; }
 [data-win] { opacity: 0; visibility: hidden; will-change: opacity, transform; }
+/* the opening block is on the page from the first paint, before the 3D scene has loaded */
+.scene--lead[data-win], .weld .scene--hero[data-win]:first-of-type { opacity: 1; visibility: visible; }
 .no-gl [data-win], .calm [data-win] { will-change: auto; }
 
 /* The veil: air, cloud and water between orbit and the sea. --k runs 0 to 1 across the crossing. */
@@ -190,3 +192,14 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 
 @media (prefers-reduced-motion: reduce) { .btn, .btn i, .nav__cta { transition: none; } }
 @media (forced-colors: active) { .btn--solid, .nav__cta { border: 1px solid CanvasText; } }
+
+/* If the story script cannot start (blocked, offline, very old browser), the scenes become an ordinary page, one
+   after another. The class story-on is set in the page's head and removed if the script fails to load. */
+html:not(.story-on) .story { height: auto !important; }
+html:not(.story-on) .stage { position: static; height: auto; overflow: visible; padding: calc(var(--nav-h) + 8vh) 0 8vh; background: #05070a; color: var(--paper); }
+html:not(.story-on) .stage canvas.gl, html:not(.story-on) .veil, html:not(.story-on) .wires, html:not(.story-on) .progress, html:not(.story-on) .blueprint, html:not(.story-on) .wipe-hint { display: none; }
+html:not(.story-on) .ui { position: static; }
+html:not(.story-on) .scene, html:not(.story-on) .lab { position: static; transform: none; translate: none; filter: none; opacity: 1; visibility: visible; width: auto; max-width: 900px; text-align: left; margin: 0 var(--pad) 12vh; }
+html:not(.story-on) .lab { margin-bottom: 28px; max-width: 520px; }
+html:not(.story-on) .scene::before { display: none; }
+html:not(.story-on) .nav { color: var(--paper); }
