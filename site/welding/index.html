@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arjas: robotic welding dataset</title>
+  <meta name="description" content="Arjas is planning a robotic welding dataset that captures how expert welders judge their work, for welding robots and the AI models behind them.">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="arjas-build" content="2026-12-25">
+  <meta property="og:title" content="Arjas: robotic welding, with a welder’s judgement">
+  <meta property="og:description" content="A planned dataset that teaches welding robots to judge a weld the way an expert welder does.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://arjas.si/welding/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../favicon-192.png">
+  <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
+  <link rel="stylesheet" href="../base.css?v=28631b34">
+  <link rel="stylesheet" href="../story/story.css?v=189e570e">
+  <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
+  <script type="importmap">{ "imports": { "three": "../vendor/three-0.187/three.module.min.js" } }</script>
+</head>
+<body class="st weld">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav masthead">
+    <a class="nav__logo lockup" href="../" aria-label="Arjas, home"><svg viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg></a>
+    <nav aria-label="Sections">
+      <ul class="nav__links masthead__nav">
+        <li><a href="../#top">Vision</a></li>
+        <li><a href="../#models">Models</a></li>
+        <li><a href="./" aria-current="page">Robotic welding</a></li>
+      </ul>
+    </nav>
+    <a class="nav__cta" href="../contact/">Talk to us</a>
+  </header>
+
+  <main id="main">
+    <section class="story" id="top" style="height: 800svh;" aria-label="Robotic welding, told as a scroll story">
+      <div class="stage">
+        <canvas class="gl" aria-hidden="true"></canvas>
+        <div class="blueprint" aria-hidden="true" style="opacity: 0; visibility: hidden;">
+          <svg>
+            <polygon class="bp-l" data-p="a"></polygon>
+            <polygon class="bp-l" data-p="b"></polygon>
+            <line class="bp-d" data-p="seam"></line>
+            <line class="bp-l" data-p="ba"></line>
+            <line class="bp-l" data-p="bb"></line>
+            <line class="bp-l" data-p="dim"></line>
+            <line class="bp-l" data-p="ta"></line>
+            <line class="bp-l" data-p="tb"></line>
+            <text class="bp-t" data-p="dimt" text-anchor="middle">WELD RUN</text>
+            <circle class="bp-x" data-p="flaw" r="7"></circle>
+            <circle class="bp-xr" data-p="flawr" r="12"></circle>
+            <text class="bp-xt" data-p="flawt">HIDDEN FLAW</text>
+          </svg>
+        </div>
+        <svg class="wires" aria-hidden="true"></svg>
+        <div class="ui">
+          <div class="scene scene--mid scene--lead" data-win="-1,-0.5,0.07,0.11">
+            <p class="eyebrow">Dataset in planning</p>
+            <h1 class="big big--w" tabindex="-1">Robotic welding, with a welder’s <em>judgement.</em></h1>
+            <p class="sub">Welding robots are fast and tireless. The best human welders bring something more: they read the work as it happens and know when it is right. We are planning a dataset to give robots that judgement.</p>
+            <div class="acts"><a class="btn btn--solid" href="../contact/">Help shape the dataset <i aria-hidden="true">→</i></a></div>
+          </div>
+
+          <div class="scene scene--mid scene--say" data-win="0.16,0.2,0.3,0.335">
+            <h2 class="big big--w">A weld can look finished and still be <em>wrong.</em></h2>
+          </div>
+          <div class="scene scene--mid scene--say" data-win="0.355,0.39,0.48,0.515">
+            <h2 class="big big--w">Choices made in seconds decide whether a joint <em>holds for decades.</em></h2>
+          </div>
+
+          <div class="scene scene--center scene--top" data-win="0.585,0.62,0.77,0.8">
+            <p class="eyebrow">What a robot should learn</p>
+            <h2 class="big big--m">From an expert welder.</h2>
+          </div>
+          <p class="wipe-hint" aria-hidden="true">Move your cursor to wipe away the blueprint</p>
+          <div class="lab" data-x="-2.2"><b>01 · See</b><strong>Notice what an expert notices</strong><span>At the moment it matters, on the work in front of it.</span></div>
+          <div class="lab" data-x="0.35"><b>02 · Judge</b><strong>Tell a sound weld from one that only looks sound</strong><span>The flaw on the blueprint cannot be seen on the steel.</span></div>
+          <div class="lab" data-x="2.3"><b>03 · Decide</b><strong>Know when to carry on, adjust or stop</strong><span>Before a small fault becomes a failed joint.</span></div>
+
+          <div class="scene scene--mid" data-win="0.88,0.93,2,3">
+            <p class="eyebrow">Dataset in planning</p>
+            <h2 class="big big--w">Building welding robots? <em>Help shape the dataset.</em></h2>
+            <p class="sub">Tell us what your robots or models get wrong today, and what you would want them to learn.</p>
+            <div class="acts"><a class="btn btn--solid" href="../contact/">Talk to us <i aria-hidden="true">→</i></a></div>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <div class="after">
+      <section class="band wrap" aria-labelledby="for-title">
+        <div class="band__head">
+          <h2 class="big big--m" id="for-title" data-rv="words">For the teams building the next generation of <em>welding robots.</em></h2>
+          <p class="sub" data-rv="rise" data-rv-delay="0.2">A weld is one of the clearest tests of whether a machine understands skilled work. That makes it one of the best places to give it judgement.</p>
+        </div>
+        <div class="seam" data-rv="seam" data-rv-span="0.8" aria-hidden="true"><i></i><b></b></div>
+        <ul class="for">
+          <li data-rv="row">Robotics companies automating welding</li>
+          <li data-rv="row" data-rv-delay="0.1">Teams training VLAs (vision-language-action models) and world action models for industrial work</li>
+          <li data-rv="row" data-rv-delay="0.2">Developers of AI that checks weld quality</li>
+          <li data-rv="row" data-rv-delay="0.3">Training organisations preparing the next generation of welders</li>
+        </ul>
+      </section>
+
+      <section class="band call" aria-labelledby="stand-title" data-rv="glow" data-rv-span="0.9">
+        <div class="horizon" aria-hidden="true"><i class="horizon__stars"></i><i class="horizon__sun"></i><i class="horizon__planet"></i><i class="horizon__rim"></i></div>
+        <div class="wrap">
+          <p class="eyebrow" data-rv="rise">Where it stands</p>
+          <h2 class="big big--l" id="stand-title" data-rv="words" data-rv-span="0.45">Early, and <em>open to shape.</em></h2>
+          <p class="sub" data-rv="rise" data-rv-delay="0.1">The dataset is in planning. The teams who talk to us now get a say in what it covers.</p>
+          <div class="acts" data-rv="rise" data-rv-span="0.3"><a class="btn btn--solid" href="../contact/">Talk to us <i aria-hidden="true">→</i></a></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__grid" data-rv="rise" data-rv-span="0.35">
+      <div class="foot__brand">
+        <a class="foot__logo" href="#top" aria-label="Arjas, back to the top"><svg viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg></a>
+        <p class="foot__tag">Expert reasoning for <em>physical AI.</em></p>
+      </div>
+      <nav class="end__col" aria-label="Pages">
+        <p class="foot__h">Explore</p>
+        <ul><li><a href="../#top">Vision</a></li><li><a href="../#models">Models</a></li><li><a href="./" aria-current="page">Robotic welding</a></li></ul>
+      </nav>
+      <nav class="end__col" aria-label="Contact">
+        <p class="foot__h">Contact</p>
+        <ul><li><a href="../contact/">Talk to us</a></li></ul>
+      </nav>
+    </div>
+    <div class="foot__word" data-rv="mark" data-rv-span="0.45">
+      <svg class="foot__mark" viewBox="0 0 4757 1221" role="img" aria-label="Arjas"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+      <svg class="foot__mark foot__mark--lit" viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="../assets/logo-sprite.svg#lockup"></use></svg>
+    </div>
+    <div class="foot__bar">
+      <p class="foot__legal">© 2026 Arjas</p>
+      <a class="end__top" href="#top">Back to top <i aria-hidden="true">↑</i></a>
+    </div>
+  </footer>
+
+  <script src="../analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
+  <script src="../top.js?v=fa4b632c" defer></script>
+  <script src="../after.js?v=6dd3b876" defer></script>
+  <script type="module" src="../story/weld.js?v=02d4973f" onerror="document.documentElement.classList.remove('story-on')"></script>
+</body>
+</html>
