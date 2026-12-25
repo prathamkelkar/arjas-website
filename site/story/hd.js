@@ -93,9 +93,12 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
       // screen about 17 ms), judged from the quickest frames seen. Sharpness is given up only when frames average
       // slower than about 55 a second, quickly if they are very slow; it is taken back after a spell of frames that
       // arrive with time to spare, but not to a level that proved too much in the last minute.
-      if (dt > 3 && dt < 120) { ema += (Math.min(dt, 34) - ema) * 0.07; fastest = Math.min(fastest * 1.0004, dt); } // one long frame (a shader being built) is not slowness
+      // (a few long frames while a new scene's shaders are built are not slowness: each frame counts for little, long
+      // ones are capped, and the first seconds of the page are left out)
+      if (dt > 3 && dt < 120) { ema += (Math.min(dt, 26) - ema) * 0.035; fastest = Math.min(fastest * 1.0004, dt); }
       frames += 1;
-      if (frames < 30) return;
+      if (time < 3000) { frames = 0; ema = 14; return; }
+      if (frames < 45) return;
       const rate = fastest < 11.5 ? 8.34 : 16.67;
       if (ema > 18.2 && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, dpr - (ema > 30 ? 0.5 : 0.25)); frames = 0; ema = 14; apply(); }
       else if (frames > 260 && ema < (rate < 10 ? 11.8 : rate * 1.06) && dpr < CAP && !(dpr + 0.25 >= failedAt && time - failedTime < 60000)) { dpr = Math.min(CAP, dpr + 0.25); frames = 0; apply(); }

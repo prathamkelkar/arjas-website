@@ -159,7 +159,7 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
   farSpin.add(farTiles);
 
   const state = { active: 0, weight: new Array(N).fill(0) };
-  let frame = 0;
+  let frame = 0, warm = 0, tick = 0;
   const prev = new THREE.Color();
 
   return {
@@ -191,7 +191,16 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
     },
     // draw the mission scenes that are in view into their screens (the front one every frame, its neighbours in turn)
     render(t, dt) {
-      if (!group.visible) return;
+      if (!group.visible) {
+        // While the wall is out of sight, draw each mission scene once, a little apart, so that nothing has to be
+        // built at the moment the wall arrives.
+        if (warm < screens.length && !EVERY && (tick += 1) > 150 && tick % 24 === 0) {
+          const sc = screens[warm++], target = renderer.getRenderTarget(); renderer.getClearColor(prev); const pa = renderer.getClearAlpha();
+          sc.vg.update(0.6, 0.016); renderer.setRenderTarget(sc.rt); renderer.clear(); renderer.render(sc.vg.scene, sc.vg.camera);
+          renderer.setRenderTarget(target); renderer.setClearColor(prev, pa);
+        }
+        return;
+      }
       const target = renderer.getRenderTarget();
       renderer.getClearColor(prev); const pa = renderer.getClearAlpha();
       screens.forEach((sc, i) => {

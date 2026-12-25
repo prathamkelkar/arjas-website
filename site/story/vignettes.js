@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { buildAndroid } from './android.js?v=a5f46901';
-import { makeSparks } from './hd.js?v=48b563cd';
+import { makeSparks } from './hd.js?v=82ecff45';
 import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=e00986a4';
 import { calm, glowTexture, noiseTexture, clamp, seg, sstep, eio } from './common.js?v=a53535b6';
 
