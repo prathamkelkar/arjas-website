@@ -3,8 +3,8 @@
 // down, braces one hand on a flange joint and welds the seam between the two flanges with a torch in the other.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
-import { makeSparks } from './hd.js?v=11a8e2fe';
-import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=ea85fc50';
+import { makeSparks } from './hd.js?v=5ea029ca';
+import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=e00986a4';
 import { clamp, seg, sstep, eio, lerp, calm, glowTexture, noiseTexture } from './common.js?v=a53535b6';
 
 const rbox = (w, h, d, r = 0.03) => new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
@@ -313,7 +313,7 @@ export function buildSea({ small = false } = {}) {
   });
   const snow = new THREE.Points(snowGeo, snowMat); snow.frustumCulled = false; group.add(snow);
 
-  const shafts = makeShafts(small ? 12 : 18); group.add(shafts.group);
+  const shafts = makeShafts(small ? 7 : 10); group.add(shafts.group);
   const dome = makeWaterDome(); group.add(dome.mesh);
 
   const BN = 500, bubPos = new Float32Array(BN * 3), bubSeed = new Float32Array(BN);
@@ -356,7 +356,7 @@ export function buildSea({ small = false } = {}) {
       const depth = sstep(seg(k, 0.02, 0.3));
       dome.set(depth, tt, camera, bg);
       scene.background.copy(bg); fog.color.copy(bg); fog.density = lerp(0.016, 0.046, depth);
-      CAUS.uCausTime.value = tt; CAUS.uCausGain.value = lerp(1.15, 0.5, depth) * (1 - 0.35 * kWeld);
+      CAUS.draw(hd.renderer, tt); CAUS.uCausGain.value = lerp(1.15, 0.5, depth) * (1 - 0.35 * kWeld);
       shafts.uniforms.uTime.value = tt; shafts.uniforms.uGain.value = lerp(1, 0.38, depth) * (1 - 0.5 * kWeld);
       ambient.intensity = lerp(2.3, 1.45, kDown); above.intensity = lerp(2.4, 1.1, kDown); work.intensity = lerp(120, 150, kDown) * (1 - 0.4 * kWeld);
 
@@ -389,15 +389,14 @@ export function buildSea({ small = false } = {}) {
         const own = (x) => x.applyQuaternion(qi.copy(rig.quaternion).invert()); // a direction in the world, in the robot's own space
         rig.updateMatrixWorld(true);
         // torch hand: the rod comes down onto the seam; until the weld starts its tip waits just above the steel
-        bot.fist(HOLD, own(v.set(-0.18, -0.8, -0.57)), own(w.set(1, 0, 0.15)));
         local.copy(target); local.y += (1 - sstep(seg(k, 0.72, 0.76))) * 0.07; bot.root.worldToLocal(local);
-        bot.place(HOLD, local, pole.set(0.9, 0.3, -0.15), TTIP, kWork);
+        bot.hold(HOLD, local, own(v.set(-0.18, -0.8, -0.57)), pole.set(0.9, 0.3, -0.15), kWork, TTIP);
         // the other hand holds the lamp up beside the work and keeps its beam on the bead just behind the arc
-        palm.set(target.x + 0.5 + Math.sin(tt * 0.6) * 0.012, 1.52 + Math.sin(tt * 0.8) * 0.01, 0.3);
-        v.set(target.x + 0.17, target.y, 0).sub(palm).normalize();
-        bot.fist(BRACE, own(v), own(w.set(-1, -0.35, 0)));
+        // (held out in front, forearm level, the lamp pointing down across the fist like a torch held to light a job)
+        palm.set(target.x + 0.47 + Math.sin(tt * 0.6) * 0.012, 1.5 + Math.sin(tt * 0.8) * 0.01, 0.03);
+        v.set(target.x + 0.15, target.y, 0).sub(palm).normalize();
         local.copy(palm); bot.root.worldToLocal(local);
-        bot.place(BRACE, local, pole.set(-0.9, 0.15, -0.3), bot.GRIP, kWork);
+        bot.hold(BRACE, local, own(v), pole.set(-0.9, 0.25, -0.3), kWork, bot.GRIP);
         bot.head.rotation.set(0.5 * kWork, 0.1 * kWork, 0);
       }
       rig.updateMatrixWorld(true);

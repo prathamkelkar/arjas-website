@@ -102,11 +102,12 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
   const N = vignettes.length;
 
   // ---------- The mission screens ----------
-  const RW = small ? 640 : 1024, RH = small ? 400 : 640;
+  const RW = small ? 640 : 832, RH = small ? 400 : 520;
+  const EVERY = CAPTURE && !new URLSearchParams(location.search).has('bench'); // a film draws every screen in view on every frame
   const bent = new THREE.PlaneGeometry(SW, SH, 32, 1);
   { const p = bent.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) / R; p.setXYZ(i, R * Math.sin(a), p.getY(i), -R * Math.cos(a)); } bent.computeVertexNormals(); }
   const screens = vignettes.map((vg, i) => {
-    const rt = new THREE.WebGLRenderTarget(RW, RH, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
+    const rt = new THREE.WebGLRenderTarget(RW, RH, { type: THREE.HalfFloatType, samples: EVERY ? 4 : 2, depthBuffer: true });
     rt.texture.minFilter = THREE.LinearFilter; rt.texture.generateMipmaps = false;
     const mat = new THREE.ShaderMaterial({
       uniforms: { map: { value: rt.texture }, uOn: { value: 0 }, uDim: { value: 1 }, uTime: { value: 0 }, uSeed: { value: i * 3.7 }, uGlass: { value: 0 } },
@@ -196,10 +197,10 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
       screens.forEach((sc, i) => {
         if (!sc.near) return;
         const front = i === state.active;
-        if (!front && sc.drawn && !CAPTURE && (frame + i) % 3 !== 0) return;
+        if (!front && sc.drawn && !EVERY && (frame + i) % 4 !== 0) return;
         if (front && !sc.wasFront) sc.off = t - 0.5; // a scene starts its shot from the top when it comes to the front
         sc.wasFront = front;
-        sc.vg.update(t - (sc.off || 0), front || CAPTURE ? dt : dt * 3);
+        sc.vg.update(t - (sc.off || 0), front || EVERY ? dt : dt * 4);
         renderer.setRenderTarget(sc.rt); renderer.clear();
         renderer.render(sc.vg.scene, sc.vg.camera);
         sc.drawn = true;
