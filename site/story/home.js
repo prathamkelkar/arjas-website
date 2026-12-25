@@ -6,10 +6,10 @@
 //   4 the dive  the camera falls to the planet, through the air and into the sea
 //   5 seabed    maintenance robots work on a pipeline in their own lights; one starts to weld: the next page
 import * as THREE from 'three';
-import { buildAndroid } from './android.js?v=9c705b77';
+import { buildAndroid } from './android.js?v=32ef2520';
 import { buildBrain } from './brain.js?v=fc5b1d32';
 import { buildSpace } from './space.js?v=871de13d';
-import { buildSea } from './sea.js?v=41989dbc';
+import { buildSea } from './sea.js?v=055240d7';
 import { makeHD, bakeEnv } from './hd.js?v=a26bdaca';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop } from './common.js?v=a53535b6';
 
@@ -65,7 +65,7 @@ function start() {
   const brain = buildBrain();
   brain.group.scale.setScalar(0.52);
   rig.add(brain.group);
-  const shock = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 128), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const shock = new THREE.Mesh(new THREE.TorusGeometry(1, 0.0028, 8, 160), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   rig.add(shock);
 
   // ---------- Seabed ----------
@@ -150,7 +150,7 @@ function start() {
       shock.visible = ring > 0 && ring < 1;
       shock.position.set(headW.x, headW.y - 0.38, headW.z); shock.rotation.x = Math.PI / 2;
       shock.scale.setScalar(0.2 + eout(ring) * 3.4);
-      shock.material.color.setRGB(0.3 * (1 - ring) * 3, 0.8 * (1 - ring) * 3, 1.0 * (1 - ring) * 3);
+      { const f = (1 - ring) * (1 - ring) * 1.6; shock.material.color.setRGB(0.3 * f, 0.8 * f, 1.0 * f); }
 
       // Light: the sun rises over the limb as the page opens
       const rise = L(-0.075, -0.018, intro);

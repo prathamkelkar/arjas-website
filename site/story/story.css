@@ -43,10 +43,11 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
   background: linear-gradient(to bottom, color-mix(in oklab, #eaf6ff calc((1 - var(--k, 0)) * 100%), #0a6fa6) 0%, color-mix(in oklab, #9fd4f5 calc((1 - var(--k, 0)) * 100%), #064a73) 55%, color-mix(in oklab, #5fb4e6 calc((1 - var(--k, 0)) * 100%), #032a44) 100%); }
 
 /* Scene type */
-.scene { position: absolute; left: var(--pad); right: var(--pad); max-width: 760px; }
+.scene { position: absolute; left: var(--pad); right: var(--pad); max-width: max(760px, min(980px, 52vw)); }
 .scene--hero { bottom: clamp(48px, 9vh, 110px); }
 .scene--mid { top: 50%; transform: translateY(-50%); }
-.scene--lead { max-width: min(760px, 52vw); }
+.scene--lead { max-width: min(900px, 54vw); }
+.scene--lead .big--xl { font-size: clamp(3rem, 7.2vw, 8.4rem); }
 /* a soft dark field behind each block of type, so it reads over lights and bright water */
 .scene--mid::before, .scene--lead::before, .scene--top::before { content: ""; position: absolute; inset: -18% -22% -18% -60%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(0 6 12 / 0.62), rgb(0 6 12 / 0.35) 55%, transparent); }
 .scene--center.scene--top::before, .scene--middle::before { display: none; }
@@ -143,7 +144,7 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 @media (max-width: 52rem) {
   .scene--mid { top: auto; bottom: 9vh; transform: none; }
   .scene--lead { max-width: none; }
-  .big--xl { font-size: clamp(2.5rem, 11.5vw, 4rem); }
+  .big--xl, .scene--lead .big--xl { font-size: clamp(2.5rem, 11.5vw, 4rem); }
   .scene--lead .sub { font-size: 1rem; }
   .scene--right { left: var(--pad); right: var(--pad); }
   .scene--top { top: calc(var(--nav-h) + 2vh); }

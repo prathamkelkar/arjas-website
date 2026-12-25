@@ -53,7 +53,7 @@ export function buildSea({ small = false } = {}) {
   }
   bedGeo.computeVertexNormals();
   const sand = noiseTexture(512, 5, 3); sand.repeat.set(70, 70);
-  const bed = mesh(group, bedGeo, new THREE.MeshStandardMaterial({ color: 0x59646a, roughness: 1, bumpMap: sand, bumpScale: 3 }));
+  const bed = mesh(group, bedGeo, new THREE.MeshStandardMaterial({ color: 0x6d787d, roughness: 1, bumpMap: sand, bumpScale: 5 }));
   bed.castShadow = false;
   // scattered stones
   const stoneGeo = new THREE.IcosahedronGeometry(1, 2);
@@ -222,13 +222,18 @@ export function buildSea({ small = false } = {}) {
 
   // Real light from the main robot's lamps (one casts shadows), a second robot's glow, and the dim water above
   const key = new THREE.SpotLight(0xdff2ff, 30, 34, 0.62, 0.75, 1.6);
-  key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.camera.near = 0.3; key.shadow.camera.far = 20;
   const key2 = new THREE.SpotLight(0xdff2ff, 20, 30, 0.7, 0.8, 1.6);
   rov.g.add(key, key.target, key2, key2.target);
   key.position.set(-0.5, 0.2, 1.3); key.target.position.set(-0.3, -1.4, 4.5);
   key2.position.set(0.5, 0.2, 1.3); key2.target.position.set(0.5, -1.2, 4.5);
   const far = new THREE.SpotLight(0xdff2ff, 16, 22, 0.7, 0.8, 1.6);
   rov2.g.add(far, far.target); far.position.set(0, 0.2, 1.3); far.target.position.set(0, -0.6, 4);
+  // a work light from above the site (as from a second vehicle holding station overhead): it shapes the seabed,
+  // the pipe and the robots, and throws their shadows
+  const work = new THREE.SpotLight(0xcfe9ff, 900, 60, 0.5, 1, 1.6);
+  work.position.set(-7, 17, 9); work.target.position.set(1, 0, 0.5);
+  work.castShadow = true; work.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); work.shadow.bias = -0.0004; work.shadow.normalBias = 0.03; work.shadow.camera.near = 4; work.shadow.camera.far = 40;
+  group.add(work, work.target);
   const ambient = new THREE.HemisphereLight(0x2a86ad, 0x04121a, 0.55);
   const above = new THREE.DirectionalLight(0x2a86b0, 0.5); above.position.set(4, 30, 6);
   group.add(ambient, above);
@@ -302,7 +307,7 @@ export function buildSea({ small = false } = {}) {
       // water colour and clarity change with depth
       bg.copy(shallow).lerp(deep, sstep(seg(k, 0.02, 0.26)));
       scene.background.copy(bg); fog.color.copy(bg); fog.density = lerp(0.014, 0.043, sstep(seg(k, 0.02, 0.28)));
-      ambient.intensity = lerp(2.0, 0.75, kDown); above.intensity = lerp(2.2, 0.8, kDown);
+      ambient.intensity = lerp(2.0, 1.0, kDown); above.intensity = lerp(2.2, 0.9, kDown); work.intensity = lerp(220, 640, kDown);
       rayMat.uniforms.uTime.value = tt; rayMat.uniforms.uGain.value = 1 - sstep(seg(k, 0.05, 0.24));
       rays.visible = k < 0.26;
 

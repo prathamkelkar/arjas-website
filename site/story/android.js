@@ -51,6 +51,8 @@ export function buildAndroid() {
   const waist = group(root, [0, 0.13, 0]);
   mesh(waist, new THREE.CylinderGeometry(0.17, 0.19, 0.34, 48), M.graphite, [0, 0.16, 0], null, [1, 1, 0.76]);
   for (let i = 0; i < 5; i++) mesh(waist, new THREE.TorusGeometry(0.2 + i * 0.012, 0.036, 20, 96), M.graphite, [0, 0.035 + i * 0.066, 0], [HP, 0, 0], [1, 0.76, 1]);
+  for (const sx of [-1, 1]) mesh(waist, rbox(0.15, 0.2, 0.05, 0.022), M.ceramic, [sx * 0.085, 0.17, 0.165], [0.05, sx * 0.32, 0]);
+  mesh(waist, rbox(0.012, 0.2, 0.012, 0.004), M.accent, [0, 0.17, 0.19]);
   part(waist, [0, -0.08, 0]);
 
   // ---------- Chest ----------
@@ -61,6 +63,8 @@ export function buildAndroid() {
   mesh(chest, new THREE.TorusGeometry(0.522, 0.006, 8, 120), M.graphite, [0, 0.63, 0], [HP, 0, 0], [1, 0.64, 1]);
   mesh(chest, rbox(0.52, 0.25, 0.07, 0.035), M.ceramic, [0, 0.5, 0.292], [-0.13, 0, 0]);
   mesh(chest, rbox(0.3, 0.014, 0.02, 0.006), M.accent, [0, 0.345, 0.298], [-0.2, 0, 0]);
+  mesh(chest, rbox(0.006, 0.3, 0.012, 0.002), M.graphite, [0, 0.19, 0.262], [-0.36, 0, 0]);
+  for (const sx of [-1, 1]) { mesh(chest, rbox(0.11, 0.035, 0.02, 0.008), M.graphite, [sx * 0.27, 0.69, 0.252], [-0.5, sx * 0.5, 0]); mesh(chest, new THREE.SphereGeometry(0.008, 12, 8), M.core, [sx * 0.27, 0.69, 0.266]).castShadow = false; }
   const coreG = group(chest, [0, 0.5, 0.332]);
   coreG.rotation.x = -0.13;
   mesh(coreG, rbox(0.2, 0.05, 0.012, 0.006), M.glass);
@@ -105,6 +109,7 @@ export function buildAndroid() {
   const visor = group(head, [0, 0.47, 0.01]);
   const vis = group(visor); vis.scale.set(1, 1.07, 1.09);
   mesh(vis, new THREE.SphereGeometry(0.337, 128, 72, HP - 1.3, 2.6, 0.66, 1.22), M.glass);
+  mesh(vis, new THREE.TorusGeometry(0.2695, 0.0045, 8, 96, 2.6), M.metal, [0, -0.1035, 0], [HP, 0, HP - 1.3]);
   const eyes = [];
   for (const sx of [-1, 1]) {
     const d = new THREE.Vector3(sx * 0.3, 0.06, 1).normalize();
@@ -131,6 +136,8 @@ export function buildAndroid() {
     for (const k of [-1, 1]) mesh(el, new THREE.CylinderGeometry(0.058, 0.058, 0.014, 32), M.accent, [k * 0.13, 0, 0], [0, 0, HP]);
     mesh(el, lathe([[0, -0.6], [0.07, -0.59], [0.096, -0.47], [0.136, -0.24], [0.128, -0.09], [0, -0.04]]), M.ceramic);
     mesh(el, rbox(0.012, 0.2, 0.05, 0.005), M.accent, [side * 0.127, -0.27, 0]);
+    mesh(el, rbox(0.07, 0.22, 0.012, 0.005), M.graphite, [0, -0.27, 0.127], [0.1, 0, 0]);
+    mesh(el, new THREE.TorusGeometry(0.098, 0.004, 8, 64), M.graphite, [0, -0.46, 0], [HP, 0, 0]);
     const lamp = mesh(el, rbox(0.01, 0.05, 0.02, 0.004), M.core, [side * 0.118, -0.42, 0]); lamp.castShadow = false;
     const wr = group(el, [0, -0.63, 0]);
     mesh(wr, new THREE.CylinderGeometry(0.072, 0.066, 0.06, 40), M.metal);
@@ -165,6 +172,8 @@ export function buildAndroid() {
     mesh(kn, new THREE.CylinderGeometry(0.104, 0.104, 0.24, 48), M.graphite, null, [0, 0, HP]);
     mesh(kn, new THREE.SphereGeometry(0.125, 40, 20, 0, Math.PI * 2, 0, 1.15), M.ceramic, [0, 0, 0.03], [HP, 0, 0]);
     mesh(kn, lathe([[0, -0.8], [0.082, -0.79], [0.1, -0.63], [0.15, -0.31], [0.142, -0.11], [0, -0.05]]), M.ceramic);
+    mesh(kn, rbox(0.075, 0.3, 0.012, 0.005), M.graphite, [0, -0.36, 0.142], [0.07, 0, 0]);
+    mesh(kn, rbox(0.012, 0.22, 0.05, 0.005), M.accent, [side * 0.143, -0.34, 0]);
     const an = group(kn, [0, -0.82, 0]);
     mesh(an, new THREE.SphereGeometry(0.078, 32, 20), M.graphite);
     mesh(an, rbox(0.175, 0.105, 0.36, 0.05), M.ceramic, [0, -0.1, 0.07]);
