@@ -59,6 +59,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .scene--center.scene--top::before, .scene--middle::before { display: none; }
 .scene--middle { top: 50%; transform: translate(-50%, -50%); }
 .scene--middle .big { text-shadow: 0 4px 60px rgb(0 0 0 / 0.5); }
+/* large words over bright cloud and water keep an edge */
+body:not(.weld) .scene--center.scene--top .big { text-shadow: 0 2px 10px rgb(6 24 52 / 0.35), 0 6px 70px rgb(6 24 52 / 0.6); }
 .scene--wall { top: 44%; }
 .scene--wall::before { content: ""; display: block !important; position: absolute; inset: -55% -14%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(0 4 9 / 0.93), rgb(0 4 9 / 0.78) 55%, transparent); }
 .scene--wall .big { font-size: clamp(1.75rem, 3.9vw, 4rem); line-height: 0.96; }
@@ -236,7 +238,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .reach__aside { align-self: end; display: grid; gap: 24px; }
 .reach__aside p { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
 .reach__aside .eyebrow { font-size: 0.75rem; letter-spacing: 0.16em; font-weight: 400; line-height: 1.4; }
-.body-studio .nav { color: var(--ink); }
+/* the contact page is light at the top and dark at the foot, so its masthead stays at the top instead of travelling */
+.body-studio .nav { position: absolute; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { .btn, .btn i, .nav__cta { transition: none; } }
 @media (forced-colors: active) { .btn--solid, .nav__cta { border: 1px solid CanvasText; } }
@@ -361,4 +364,4 @@ html:not(.story-on) .missions { position: static; transform: none; width: auto; 
 html:not(.story-on) .mission { position: static; opacity: 1; visibility: visible; }
 html:not(.story-on) .mission span { margin-inline: 0; }
 html:not(.story-on) .steps li, html:not(.story-on) .trio span { opacity: 1; }
-html:not(.story-on) .nav { color: var(--paper); }
+html:not(.story-on) body:not(.body-studio) .nav { color: var(--paper); }
