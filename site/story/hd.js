@@ -9,7 +9,7 @@ import { UnrealBloomPass } from '../vendor/three-0.187/jsm/postprocessing/Unreal
 import { ShaderPass } from '../vendor/three-0.187/jsm/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from '../vendor/three-0.187/jsm/postprocessing/Pass.js';
 import { HDRLoader } from '../vendor/three-0.187/jsm/loaders/HDRLoader.js';
-import { CAPTURE, glowTexture } from './common.js?v=a53535b6';
+import { CAPTURE, glowTexture } from './common.js?v=9b2a15b7';
 
 const Finish = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.028 }, uFringe: { value: 0.0012 }, uFade: { value: 1 }, uWater: { value: 0 }, toneMappingExposure: { value: 1 } },
@@ -68,7 +68,8 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
   // on a dense screen two samples a pixel smooth an edge as well as four do on a plain one
   const samples = Number(q.get('msaa')) || ((CAPTURE && !q.has('bench')) || CAP < 1.5 ? 4 : 2);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
-  composer.addPass(new ScenePass(scene, camera, samples));
+  const scenePass = new ScenePass(scene, camera, samples);
+  composer.addPass(scenePass);
   const bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), bloom[0], bloom[1], bloom[2]);
   composer.addPass(bloomPass);
   const finish = new ShaderPass(Finish);
@@ -78,17 +79,30 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
   if (CAPTURE) finish.uniforms.uGrain.value = 0; // a film encoder turns grain into blocks; the live page keeps it
 
   let W = 4, H = 4, ema = 14, fastest = 40, frames = 0, failedAt = 9, failedTime = -1e9;
+  let last = 0; const gaps = [];
   // (the glow is soft by nature, so it is worked out at half the size of the picture)
   // a very large window is held to about six million pixels, which is as many as a 15-inch laptop screen shows in full
   const apply = () => { const d = forced || Math.min(dpr, Math.max(1, Math.sqrt(6.2e6 / (W * H)))); renderer.setPixelRatio(d); renderer.setSize(W, H, false); composer.setPixelRatio(d); composer.setSize(W, H); bloomPass.setSize(Math.round(W * d * 0.5), Math.round(H * d * 0.5)); };
   return {
     renderer, composer, bloomPass, finish,
     get dpr() { return dpr; },
+    // the picture the scene is drawn into, and a way to draw it there without showing it
+    get target() { return scenePass.rt; },
+    drawUnseen() { const was = renderer.getRenderTarget(); renderer.setRenderTarget(scenePass.rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(was); },
     setSize(w, h) { W = Math.max(4, w); H = Math.max(4, h); apply(); },
     render(dt, time) {
       finish.uniforms.uTime.value = time / 1000;
       composer.render();
       if (CAPTURE || forced) return;
+      // A machine that is far too slow for this much sharpness is helped at once, straight to the level it can hold,
+      // rather than a step at a time over half a minute. The middle of the last 20 frames is what counts, so a few
+      // long frames never do it. (Real time between frames: dt is capped for the animation.)
+      const clockNow = performance.now(), gap = clockNow - last; last = clockNow;
+      if (gap > 1500) gaps.length = 0; else gaps.push(gap);
+      if (time > 700 && gaps.length >= 20) {
+        const mid = gaps.sort((a, b) => a - b)[10]; gaps.length = 0;
+        if (mid > 30 && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, Math.round(dpr * Math.min(0.85, Math.max(0.5, Math.sqrt(17 / mid))) * 8) / 8); frames = 0; ema = 14; apply(); return; }
+      }
       // Adaptive sharpness. "rate" is how long the screen itself gives a frame (a 120 Hz screen about 8 ms, a 60 Hz
       // screen about 17 ms), judged from the quickest frames seen. Sharpness is given up only when frames average
       // slower than about 55 a second, quickly if they are very slow; it is taken back after a spell of frames that
@@ -100,11 +114,15 @@ export function makeHD(canvas, scene, camera, { bloom = [0.6, 0.72, 0.95], expos
       if (time < 3000) { frames = 0; ema = 14; return; }
       if (frames < 45) return;
       const rate = fastest < 11.5 ? 8.34 : 16.67;
-      if (ema > 18.2 && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, dpr - (ema > 30 ? 0.5 : 0.25)); frames = 0; ema = 14; apply(); }
+      if (ema > 18.2 && dpr > FLOOR) { failedAt = dpr; failedTime = time; dpr = Math.max(FLOOR, dpr - 0.25); frames = 0; ema = 14; apply(); }
       else if (frames > 260 && ema < (rate < 10 ? 11.8 : rate * 1.06) && dpr < CAP && !(dpr + 0.25 >= failedAt && time - failedTime < 60000)) { dpr = Math.min(CAP, dpr + 0.25); frames = 0; apply(); }
     },
   };
 }
+
+// One maker of image-based light per renderer, so that its own programs are built once and not again for every light.
+const makers = new WeakMap();
+const lightMaker = (renderer) => { if (!makers.has(renderer)) makers.set(renderer, new THREE.PMREMGenerator(renderer)); return makers.get(renderer); };
 
 // Image-based light from a small scene of glowing shapes: gives every glossy surface something real to reflect.
 export function bakeEnv(renderer, build) {
@@ -114,10 +132,7 @@ export function bakeEnv(renderer, build) {
     m.position.set(...pos); if (Array.isArray(scale)) m.scale.set(...scale); else m.scale.setScalar(scale);
     s.add(m); return m;
   });
-  const pm = new THREE.PMREMGenerator(renderer);
-  const tex = pm.fromScene(s, 0.03, 0.1, 400).texture;
-  pm.dispose();
-  return tex;
+  return lightMaker(renderer).fromScene(s, 0.03, 0.1, 400).texture;
 }
 
 // Real-world light: a photograph of a real room that keeps the full brightness of every lamp and window (an HDRI),
@@ -127,9 +142,8 @@ export const WORKSHOP = new URL('../assets/light/workshop.hdr', import.meta.url)
 export function loadEnv(renderer, url) {
   return new HDRLoader().loadAsync(url).then((tex) => {
     tex.mapping = THREE.EquirectangularReflectionMapping;
-    const pm = new THREE.PMREMGenerator(renderer);
-    const env = pm.fromEquirectangular(tex).texture;
-    pm.dispose(); tex.dispose();
+    const env = lightMaker(renderer).fromEquirectangular(tex).texture;
+    tex.dispose();
     return env;
   });
 }

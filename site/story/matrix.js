@@ -3,7 +3,7 @@
 // the scroll so each mission comes to the front in turn.
 import * as THREE from 'three';
 import { TASKS } from './tasks.js?v=b90dd40f';
-import { clamp, calm, CAPTURE } from './common.js?v=a53535b6';
+import { clamp, calm, CAPTURE } from './common.js?v=9b2a15b7';
 
 const R = 7, SW = 4.2, SH = 2.625, STEP = 0.733;
 
@@ -35,14 +35,13 @@ function tileAtlas(cell, cols, rows) {
       const x = (n % cols) * cell, y = Math.floor(n / cols) * cell;
       frame(n, x, y);
       const img = new Image();
-      const end = () => { left -= 1; if (left % 12 === 0) tex.needsUpdate = true; if (left === 0) { tex.needsUpdate = true; done(); } };
+      const end = () => { left -= 1; if (left === 0) { tex.needsUpdate = true; done(); } };
       img.onload = () => { g.drawImage(img, x + 62 * u, y + 52 * u, 196 * u, 196 * u); end(); };
       img.onerror = end;
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${task.vb}" width="${Math.round(196 * u)}" height="${Math.round(196 * u)}"><style>${style}</style>${task.body}</svg>`)}`;
     });
   });
-  tex.needsUpdate = true;
-  return { tex, ready };
+  return { tex, ready }; // the picture is large, so it is sent to the graphics card once, when it is finished
 }
 
 const TILE_VERT = `
@@ -159,7 +158,7 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
   farSpin.add(farTiles);
 
   const state = { active: 0, weight: new Array(N).fill(0) };
-  let frame = 0, warm = 0, tick = 0;
+  let frame = 0;
   const prev = new THREE.Color();
 
   return {
@@ -189,18 +188,15 @@ export function buildMatrix({ renderer, vignettes, small = false }) {
       });
       state.active = best;
     },
+    // draw one mission scene into its screen while nobody can see it, so that nothing is left to do when it arrives
+    warm(sc) {
+      const target = renderer.getRenderTarget(); renderer.getClearColor(prev); const pa = renderer.getClearAlpha();
+      renderer.setRenderTarget(sc.rt); renderer.clear(); renderer.render(sc.vg.scene, sc.vg.camera);
+      renderer.setRenderTarget(target); renderer.setClearColor(prev, pa);
+    },
     // draw the mission scenes that are in view into their screens (the front one every frame, its neighbours in turn)
     render(t, dt) {
-      if (!group.visible) {
-        // While the wall is out of sight, draw each mission scene once, a little apart, so that nothing has to be
-        // built at the moment the wall arrives.
-        if (warm < screens.length && !EVERY && (tick += 1) > 150 && tick % 24 === 0) {
-          const sc = screens[warm++], target = renderer.getRenderTarget(); renderer.getClearColor(prev); const pa = renderer.getClearAlpha();
-          sc.vg.update(0.6, 0.016); renderer.setRenderTarget(sc.rt); renderer.clear(); renderer.render(sc.vg.scene, sc.vg.camera);
-          renderer.setRenderTarget(target); renderer.setClearColor(prev, pa);
-        }
-        return;
-      }
+      if (!group.visible) return;
       const target = renderer.getRenderTarget();
       renderer.getClearColor(prev); const pa = renderer.getClearAlpha();
       screens.forEach((sc, i) => {

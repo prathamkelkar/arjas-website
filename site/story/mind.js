@@ -4,7 +4,7 @@
 //   A vision-language-action model (VLA) acts: the real arm follows the future that held.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
-import { seg, sstep, eio, lerp, calm } from './common.js?v=a53535b6';
+import { seg, sstep, eio, lerp, calm } from './common.js?v=9b2a15b7';
 
 const futureMat = () => new THREE.ShaderMaterial({
   uniforms: { uColor: { value: new THREE.Color(0.3, 0.68, 1.0) }, uOpacity: { value: 0 }, uTime: { value: 0 }, uBurn: { value: 0 } },

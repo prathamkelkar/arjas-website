@@ -14,7 +14,7 @@
   <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="../base.css?v=28631b34">
-  <link rel="stylesheet" href="../story/story.css?v=189e570e">
+  <link rel="stylesheet" href="../story/story.css?v=bf6008ec">
 </head>
 <body class="st body-studio">
   <a class="skip" href="#main">Skip to content</a>
@@ -40,25 +40,24 @@
             <input type="hidden" name="_subject" value="New message from the Arjas website">
             <div class="reach__pair">
               <div class="field">
-                <label class="field__label" for="f-name">Name</label>
+                <label class="field__label" for="f-name">Name<span class="field__req" aria-hidden="true">*</span></label>
                 <input id="f-name" name="name" aria-describedby="f-name-help" required aria-required="true" type="text" autocomplete="name" data-max="200">
                 <p class="field__help" id="f-name-help"></p>
               </div>
               <div class="field">
-                <label class="field__label" for="f-email">Email</label>
+                <label class="field__label" for="f-email">Email<span class="field__req" aria-hidden="true">*</span></label>
                 <input id="f-email" name="email" aria-describedby="f-email-help" required aria-required="true" type="email" autocomplete="email" data-max="320" spellcheck="false">
                 <p class="field__help" id="f-email-help"></p>
               </div>
             </div>
             <div class="field">
-                <label class="field__label" for="f-message">Message</label>
+                <label class="field__label" for="f-message">Message<span class="field__req" aria-hidden="true">*</span></label>
                 <textarea id="f-message" name="message" aria-describedby="f-message-help" required aria-required="true" rows="7" data-max="5000"></textarea>
                 <p class="field__help" id="f-message-help"></p>
               </div>
             <p class="reach__trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
             <div class="reach__send">
               <button class="btn btn--solid reach__btn" type="submit">Send</button>
-              <p class="reach__note">All three fields are needed. We use what you send only to reply.</p>
             </div>
             <p class="reach__status" role="status" aria-live="polite"></p>
           </form>

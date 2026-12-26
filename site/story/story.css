@@ -218,6 +218,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 @media (max-width: 40rem) { .reach__pair { grid-template-columns: 1fr; } }
 .field { display: grid; gap: 8px; }
 .field__label { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute-d); }
+/* a red star on every field that has to be filled in (the fields themselves tell a screen reader they are required) */
+.field__req { margin-left: 0.2em; color: #d3230f; font-size: 1.35em; font-weight: 700; line-height: 0; letter-spacing: 0; vertical-align: -0.12em; }
 .field input, .field textarea { width: 100%; padding: 16px 18px; border-radius: 12px; border: 1.5px solid var(--line-d); background: #fff; color: var(--ink); font-size: var(--text-md); transition: border-color var(--dur-short) ease, box-shadow var(--dur-short) ease; }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgb(255 79 18 / 0.2); }
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: #c8321b; }
@@ -226,7 +228,6 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .reach__send { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
 .reach__btn { cursor: pointer; font: inherit; font-weight: 600; }
 .reach__btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
-.reach__note { color: var(--mute-d); font-size: var(--text-sm); max-width: 40ch; }
 .reach__status { color: var(--ink); min-height: 1.4em; }
 .reach__status[data-tone="error"] { color: #b0301a; }
 .reach__done { padding: 40px; border-radius: 16px; background: #fff; max-width: 720px; }
