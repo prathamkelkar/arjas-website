@@ -120,12 +120,12 @@ body:not(.weld) .scene--center.scene--top .big { text-shadow: 0 2px 10px rgb(6 2
 
 /* Part labels in the exploded view */
 .lab { position: absolute; left: 0; top: 0; width: 300px; transform: translate3d(-9999px, 0, 0); }
-.lab b { display: block; font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); margin-bottom: 6px; font-weight: 500; }
+.lab b { display: block; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); margin-bottom: 6px; font-weight: 500; }
 .lab strong { display: block; font-size: clamp(1rem, 1.25vw, 1.2rem); letter-spacing: -0.02em; line-height: 1.1; font-weight: 600; opacity: 0.86; }
 .lab--missing strong { font-size: clamp(1.5rem, 2.2vw, 2.1rem); opacity: 1; }
 .lab--missing b, .lab--missing strong { color: #7fd0ff; }
-.lab span { display: block; margin-top: 6px; font-size: 0.8125rem; line-height: 1.4; opacity: 0.55; }
-.lab--missing span { opacity: 0.78; font-size: var(--text-sm); }
+.lab span { display: block; margin-top: 6px; font-size: 0.875rem; line-height: 1.4; opacity: 0.8; }
+.lab--missing span { opacity: 0.86; font-size: var(--text-sm); }
 .labs-tight .lab:not(.lab--missing) span { display: none; }
 @media (max-height: 30rem) { #vision .big { font-size: 1.75rem; } #vision ~ .lab--missing span { display: none; } } /* a phone on its side */
 
@@ -186,6 +186,10 @@ body:not(.weld) .scene--center.scene--top .big { text-shadow: 0 2px 10px rgb(6 2
   .scene--right { left: var(--pad); right: var(--pad); }
   .scene--top { top: calc(var(--nav-h) + 2vh); }
   .lab { width: 150px; }
+  /* over the bright edge of the planet a label keeps its own dark ground */
+  body:not(.weld) .lab { width: 168px; margin: -7px 0 0 -9px; padding: 7px 9px 8px; border-radius: 10px; background: rgb(0 6 12 / 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  /* words that sit low on a phone get a ground that reaches the foot of the screen, so the robot behind never cuts through them */
+  .scene--mid::before { inset: -26% calc(-1 * var(--pad)) -40% calc(-1 * var(--pad)); background: linear-gradient(to bottom, transparent, rgb(0 6 12 / 0.74) 24%, rgb(0 6 12 / 0.9) 60%); }
   .scene--narrow::before { inset: -14% -30% -40% -30%; background: radial-gradient(closest-side, rgb(0 6 12 / 0.86), rgb(0 6 12 / 0.6) 60%, transparent); }
   .trio { font-size: 1.9rem; }
   .lab span { display: none; }
@@ -230,6 +234,7 @@ body:not(.weld) .scene--center.scene--top .big { text-shadow: 0 2px 10px rgb(6 2
 .reach__send { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
 .reach__btn { cursor: pointer; font: inherit; font-weight: 600; }
 .reach__btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.reach__note { color: var(--mute-d); font-size: var(--text-sm); }
 .reach__status { color: var(--ink); min-height: 1.4em; }
 .reach__status[data-tone="error"] { color: #b0301a; }
 .reach__done { padding: 40px; border-radius: 16px; background: #fff; max-width: 720px; }
@@ -238,6 +243,8 @@ body:not(.weld) .scene--center.scene--top .big { text-shadow: 0 2px 10px rgb(6 2
 .reach__aside { align-self: end; display: grid; gap: 24px; }
 .reach__aside p { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
 .reach__aside .eyebrow { font-size: 0.75rem; letter-spacing: 0.16em; font-weight: 400; line-height: 1.4; }
+.reach__next { display: grid; gap: 10px; padding-top: 22px; border-top: 1px solid var(--line-d); }
+.reach__aside .reach__next p:not(.eyebrow) { font-size: 1.0625rem; line-height: 1.5; letter-spacing: 0; font-weight: 400; max-width: 38ch; }
 /* the contact page is light at the top and dark at the foot, so its masthead stays at the top instead of travelling */
 .body-studio .nav { position: absolute; color: var(--ink); }
 

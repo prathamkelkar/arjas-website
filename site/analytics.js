@@ -37,7 +37,7 @@
   const t0 = performance.now();
   const root = document.documentElement;
   const film = document.querySelector('[data-film]');
-  const page = document.querySelector('.reach') ? 'contact' : 'home';
+  const page = document.querySelector('.reach') ? 'contact' : document.body.classList.contains('weld') ? 'welding' : 'home';
   const mq = (q) => matchMedia(q).matches;
   const secs = (ms) => Math.round(ms / 100) / 10;
   const sinceLoad = () => secs(performance.now() - t0);
@@ -58,7 +58,7 @@
   const entry = (() => {
     if (page !== 'contact') return null;
     if (!document.referrer) return 'direct';
-    try { return new URL(document.referrer).host === location.host ? (/\/contact\/?$/.test(new URL(document.referrer).pathname) ? 'contact' : 'home') : 'external'; } catch { return 'external'; }
+    try { return new URL(document.referrer).host === location.host ? (/\/contact\/?$/.test(new URL(document.referrer).pathname) ? 'contact' : /\/welding\/?$/.test(new URL(document.referrer).pathname) ? 'welding' : 'home') : 'external'; } catch { return 'external'; }
   })();
   const build = document.querySelector('meta[name="arjas-build"]');
   const context = () => {
