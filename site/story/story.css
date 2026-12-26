@@ -124,6 +124,8 @@ body.st { margin: 0; color: var(--paper); font-family: var(--font-body); font-si
 .lab--missing b, .lab--missing strong { color: #7fd0ff; }
 .lab span { display: block; margin-top: 6px; font-size: 0.8125rem; line-height: 1.4; opacity: 0.55; }
 .lab--missing span { opacity: 0.78; font-size: var(--text-sm); }
+.labs-tight .lab:not(.lab--missing) span { display: none; }
+@media (max-height: 30rem) { #vision .big { font-size: 1.75rem; } #vision ~ .lab--missing span { display: none; } } /* a phone on its side */
 
 
 .weld .lab { width: 286px; padding: 14px 16px 15px; border-radius: 12px; border: 1px solid rgb(127 214 255 / 0.28); background: rgb(5 11 19 / 0.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
