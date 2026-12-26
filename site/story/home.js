@@ -10,16 +10,16 @@
 import * as THREE from 'three';
 import { buildAndroid } from './android.js?v=a5f46901';
 import { buildBrain } from './brain.js?v=fc5b1d32';
-import { buildSpace } from './space.js?v=afa4096e';
-import { buildSea } from './sea.js?v=21b3b704';
-import { buildDive } from './dive.js?v=5c86f5b1';
-import { buildMind } from './mind.js?v=e3611ec8';
-import { buildVignettes } from './vignettes.js?v=57e21a4b';
-import { buildMatrix } from './matrix.js?v=ce072919';
-import { makeReady } from './ready.js?v=5f6f75ed';
-import { stepScroll } from './steps.js?v=87fc85e4';
-import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=96a1cace';
-import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=9b2a15b7';
+import { buildSpace } from './space.js?v=6ddaa0ec';
+import { buildSea } from './sea.js?v=daac7344';
+import { buildDive } from './dive.js?v=4a9312e5';
+import { buildMind } from './mind.js?v=ef634b14';
+import { buildVignettes } from './vignettes.js?v=f7d7d9dc';
+import { buildMatrix } from './matrix.js?v=8ef9762e';
+import { makeReady } from './ready.js?v=15470533';
+import { stepScroll } from './steps.js?v=8ee190dc';
+import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=1ed55cc3';
+import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=4d5513f4';
 
 const root = document.documentElement;
 window.__story = true; root.classList.add('story-on');
@@ -38,17 +38,23 @@ if (calm) root.classList.add('calm');
 const o = (x) => x * (0.27 / 0.52);            // the opening scenes, in the proportions they were first timed at
 const MIND = [0.272, 0.445], MATRIX = [0.45, 0.648], FALL = [0.642, 0.676], AIR = [0.676, 0.752], SEA = 0.752;
 const MISSIONS = [0.52, 0.63];
-const LABELS = [0.098, 0.112, 0.126, 0.14];     // the four part labels, each with its own moment
+const LABELS = [0.1425, 0.098, 0.112, 0.126];   // the four labels, each with its own moment: the missing part comes last
+const HOLO = [0.1385, 0.1495];                 // the hologram of the missing part rises once the robot's own parts are named
 // Where the robot's part of the story rests: one scroll goes from one of these to the next, and plays one action.
 const STOPS = [
   0,                            // the opening
   0.0935,                       // the robot opens
-  0.11, 0.124, 0.138, 0.152,    // its labels, one at a time
+  0.11, 0.124, 0.138,           // its three parts are named, one at a time
+  0.153,                        // the part that is missing rises above it, and is named
   0.252,                        // the hologram sinks in and the robot closes: expert reasoning
   0.339,                        // imagine: three futures
   0.3655, 0.3828, 0.3977,       // judge: the first fails, the second fails, the third holds
   0.4275,                       // act
+  0.486,                        // the wall of skilled work
+  0.5244, 0.5464, 0.5684, 0.5904, 0.6124, // its five scenes, one at a time
 ];
+// The robot opens briskly; every other action takes the time its distance asks for.
+const PACE = (from, to) => (Math.min(from, to) < 0.01 && Math.max(from, to) < 0.1 ? 1150 : 0);
 
 if (!webglOK()) {
   root.classList.add('no-gl');
@@ -63,7 +69,7 @@ if (!webglOK()) {
 } else start();
 
 function start() {
-  if (!CAPTURE) walk = stepScroll(track, STOPS);
+  if (!CAPTURE) walk = stepScroll(track, STOPS, PACE);
   const canvas = stage.querySelector('canvas.gl');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
@@ -178,7 +184,8 @@ function start() {
 
   // ---------- Labels, chips and captions ----------
   const wires = stage.querySelector('.wires');
-  const labs = [...ui.querySelectorAll('.lab')].map((el) => ({ el, a: el.dataset.anchor, line: null, dot: null }));
+  // (kept in their order down the screen: the missing part above the head, then eye, core and hand)
+  const labs = ['brain', 'eye', 'core', 'hand'].map((a) => ui.querySelector(`.lab[data-anchor="${a}"]`)).map((el) => ({ el, a: el.dataset.anchor, line: null, dot: null }));
   labs.forEach((l) => {
     l.line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     l.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); l.dot.setAttribute('r', '3');
@@ -242,8 +249,9 @@ function start() {
 
     // ---------- Story weights ----------
     const intro = calm ? 1 : eout(clamp(t / 2.6));
-    const kSplit = eio(seg(s, 0.044, 0.0905)) * (1 - eio(seg(s, o(0.37), o(0.45))));
-    const kHolo = sstep(seg(s, 0.062, 0.092)) * (1 - sstep(seg(s, o(0.425), o(0.455))));
+    const kSplit = eio(seg(s, 0.016, 0.0905)) * (1 - eio(seg(s, o(0.37), o(0.45))));
+    const kUp = seg(s, HOLO[0], HOLO[1]);
+    const kHolo = sstep(kUp) * (1 - sstep(seg(s, o(0.425), o(0.455))));
     const kDrop = eio(seg(s, o(0.34), o(0.445)));
     const boot = sstep(seg(s, o(0.435), o(0.47)));
     const kBust = eio(seg(s, o(0.41), o(0.5)));
@@ -311,7 +319,7 @@ function start() {
       // ---------- The hologram: above the head, then down into it ----------
       bot.anchors.crown.getWorldPosition(headW); rig.worldToLocal(headW);
       const hover = 1.18 + (calm ? 0 : Math.sin(t * 0.8) * 0.04);
-      brain.group.position.set(headW.x, headW.y + L(hover, -0.38, kDrop), headW.z);
+      brain.group.position.set(headW.x, headW.y + L(hover, -0.38, kDrop) - (1 - eout(kUp)) * 0.45, headW.z);
       brain.group.scale.setScalar(L(0.82, 0.3, kDrop));
       brain.group.rotation.y = (calm ? 0.5 : t * 0.25) + s * 12;
       brain.update(t, kHolo, hd.dpr, L(1.35, 0.6, kDrop));
@@ -461,8 +469,10 @@ function start() {
   }
   // First what the visitor is looking at, then everything else, nearest first, a little at a time. Each entry in
   // MOMENTS is a position where something comes into the picture that was not there before.
-  const ready = makeReady(hd.renderer);
-  const MOMENTS = [0, 0.06, 0.135, 0.236, 0.3, 0.36, 0.42, 0.47, 0.56, 0.662, 0.672, 0.685, 0.715, 0.745, 0.756, 0.8, 0.87, 0.97];
+  // While the opening plays, and while one of the robot's actions is on its way, nothing else is built: every frame
+  // goes to what the visitor is watching. The work goes on in the rests between (and, past the last stop, as before).
+  const ready = makeReady(hd.renderer, () => clock.s > STOPS[STOPS.length - 1] + 0.005 || (shown + 2800 < performance.now() - began && !(walk && walk.moving) && clock.still));
+  const MOMENTS = [0, 0.06, 0.1, 0.15, 0.236, 0.3, 0.36, 0.42, 0.47, 0.56, 0.662, 0.672, 0.685, 0.715, 0.745, 0.756, 0.8, 0.87, 0.97];
   const LATER = 9000; // a time by which the opening has played out
   const moment = (s) => ({ set: () => frame(s, 16, LATER, true), scene, camera, target: () => hd.target, draw: hd.drawUnseen });
   const screen = (sc) => ({ set: () => sc.vg.update(0.6, 0.016), scene: sc.vg.scene, camera: sc.vg.camera, target: () => sc.rt, draw: () => matrix.warm(sc) });
@@ -470,13 +480,15 @@ function start() {
     try {
       if (clock.s > MATRIX[0] - 0.02) buildWall(true);
       await ready.prepare(moment(clock.s), true);
+      // the first actions are a scroll away: they are ready before the picture comes up
+      if (clock.s < 0.02) for (const s of [0.06, 0.1, 0.15]) await ready.prepare(moment(s), true);
     } catch (e) { console.warn(e); }
     shown = performance.now() - began;
     const left = MOMENTS.filter((s) => Math.abs(s - clock.s) > 0.001);
     let light = false; const lit = wantLight().then(() => { light = true; });
     let screens = null;
     while (left.length || !screens || screens.length) {
-      await ready.breath();
+      await ready.rest();
       // nearest first: the next thing ahead of the visitor, or else the closest one behind
       const at = clock.s;
       let i = left.findIndex((s) => s >= at - 0.03); if (i < 0) i = left.length - 1;

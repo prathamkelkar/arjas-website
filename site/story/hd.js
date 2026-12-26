@@ -9,7 +9,7 @@ import { UnrealBloomPass } from '../vendor/three-0.187/jsm/postprocessing/Unreal
 import { ShaderPass } from '../vendor/three-0.187/jsm/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from '../vendor/three-0.187/jsm/postprocessing/Pass.js';
 import { HDRLoader } from '../vendor/three-0.187/jsm/loaders/HDRLoader.js';
-import { CAPTURE, glowTexture } from './common.js?v=9b2a15b7';
+import { CAPTURE, glowTexture } from './common.js?v=4d5513f4';
 
 const Finish = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: 0.42 }, uGrain: { value: 0.028 }, uFringe: { value: 0.0012 }, uFade: { value: 1 }, uWater: { value: 0 }, toneMappingExposure: { value: 1 } },

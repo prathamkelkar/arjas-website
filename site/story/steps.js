@@ -1,12 +1,13 @@
 // One scroll, one action. Between the first and the last of its stops, a scroll story moves from one resting point to
 // the next: one turn of the wheel, one push on a trackpad, one swipe or one key press plays one action, however hard
 // or long the push. Past the last stop the page scrolls freely again, and scrolling back up steps back the same way.
-import { clamp, calm } from './common.js?v=9b2a15b7';
+import { clamp, calm } from './common.js?v=4d5513f4';
 
 const QUIET = 140;      // ms without a wheel event: the next one is a new push
 const SWIPE = 28;       // px a finger travels before it counts as a swipe
 
-export function stepScroll(track, stops) {
+// pace(from, to): how long one action takes, in ms, for the few that have their own time (0 or nothing: by its distance)
+export function stepScroll(track, stops, pace) {
   const LAST = stops[stops.length - 1], NEAR = 0.004;
   const span = () => Math.max(1, track.offsetHeight - innerHeight);
   const top = () => track.getBoundingClientRect().top + scrollY;
@@ -32,7 +33,7 @@ export function stepScroll(track, stops) {
   }
   function go(to) {
     const from = place(), idle = !move;
-    move = { from, to, t0: performance.now(), ms: calm ? 1 : clamp(700 + Math.abs(to - from) * 12000, 800, 2000) };
+    move = { from, to, t0: performance.now(), ms: calm ? 1 : (pace && pace(from, to)) || clamp(700 + Math.abs(to - from) * 12000, 800, 2000) };
     held = null; free = 0;
     if (idle) requestAnimationFrame(play);
   }
@@ -113,6 +114,8 @@ export function stepScroll(track, stops) {
   addEventListener('resize', () => { if (held !== null && !move) put(held); });
 
   return {
+    // is an action being played right now?
+    get moving() { return Boolean(move); },
     // a link in the page goes to a point in the story: to the nearest stop if it is among them, freely if it is not
     to(p, scroll) {
       if (p <= LAST && inside(place())) { go(stops.reduce((a, x) => (Math.abs(x - p) < Math.abs(a - p) ? x : a))); return; }
