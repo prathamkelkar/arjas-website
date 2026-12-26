@@ -30,7 +30,7 @@
     if (!el.value.trim()) return { code: 'missing', text: WORDS[el.name].missing };
     if (el.validity.typeMismatch || el.validity.patternMismatch) return { code: 'format', text: WORDS[el.name].format };
     const max = Number(el.dataset.max), over = max ? el.value.length - max : 0;
-    if (over > 0) return { code: 'too_long', text: `That is ${over.toLocaleString('en-GB')} characters over the ${max.toLocaleString('en-GB')} this form takes.` };
+    if (over > 0) return { code: 'too_long', text: `That is ${over.toLocaleString('en-US')} characters over the ${max.toLocaleString('en-US')} this form takes.` };
     return { code: '', text: '' };
   };
   // An error is recorded when it first appears on a field or changes to a different one, not on every keystroke.
@@ -98,7 +98,7 @@
         sent = true;
         track('contact_message_sent', { seconds_on_form: onForm(), attempts, message_length: lengthRange(form.elements.message.value.length) });
         // The name as typed, whole: no guessing at a first name. Focus on the region reads its title and this line.
-        done.querySelector('.reach__done-text').textContent = `Thank you, ${form.elements.name.value.trim()}. We will reply to ${form.elements.email.value.trim()}.`;
+        done.querySelector('.reach__done-text').textContent = `Thank you, ${form.elements.name.value.trim()}. We will reply to ${form.elements.email.value.trim()} within two working days.`;
         say('');
         form.hidden = true;
         done.hidden = false;
