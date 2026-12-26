@@ -155,6 +155,21 @@ function start() {
     wires.append(l.line, l.dot);
   });
   const brainAnchor = new THREE.Object3D(); brain.group.add(brainAnchor); brainAnchor.position.set(-0.85, 0.1, 0);
+  // Each label has its own height on the screen, but never sits on the heading or on the label above it.
+  // In a short window the smaller labels drop their second line, so all four still fit.
+  const partsHead = ui.querySelector('#vision'), labY = [0, 0, 0, 0];
+  function placeLabs(sm) {
+    const want = sm ? [0.29, 0.47, 0.6, 0.73] : [0.36, 0.55, 0.68, 0.81], top = partsHead.offsetTop + partsHead.offsetHeight + (H < 480 ? 10 : sm ? 14 : 24);
+    for (const tight of [false, true]) {
+      ui.classList.toggle('labs-tight', tight);
+      const hs = labs.map((l) => l.el.offsetHeight), gap = H < 480 ? 6 : sm ? 10 : 14;
+      let end = H - 16;
+      for (let i = labs.length - 1; i >= 0; i--) { labY[i] = Math.min(want[i] * H, end - hs[i]); end = labY[i] - gap; }
+      let from = top;
+      labs.forEach((l, i) => { labY[i] = Math.max(labY[i], from); from = labY[i] + hs[i] + gap; });
+      if (from - gap <= H - 8) break;
+    }
+  }
   const anchorOf = { eye: bot.anchors.eye, hand: bot.anchors.hand, core: bot.anchors.core, brain: brainAnchor };
   const chips = [...ui.querySelectorAll('.chip')].map((el) => {
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -354,13 +369,14 @@ function start() {
 
     // ---------- Part labels ----------
     const show = sstep(seg(s, o(0.165), o(0.215))) * (1 - sstep(seg(s, o(0.3), o(0.34))));
+    if (show > 0 && mode === 'orbit') placeLabs(sm);
     labs.forEach((l, i) => {
       const op = show * sstep(seg(s, o(0.165 + i * 0.012), o(0.205 + i * 0.012)));
       if (op < 0.01 || mode !== 'orbit') { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
       anchorOf[l.a].getWorldPosition(v);
       const p = toScreen(v, camera, W, H);
       const lw = l.el.offsetWidth;
-      const x = sm ? 16 : W * 0.046, y = (sm ? [0.29, 0.47, 0.6, 0.73] : [0.36, 0.55, 0.68, 0.81])[i] * H;
+      const x = sm ? 16 : W * 0.046, y = labY[i];
       l.el.style.visibility = 'visible'; l.el.style.opacity = op;
       l.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       l.line.setAttribute('x1', p.x); l.line.setAttribute('y1', p.y); l.line.setAttribute('x2', Math.min(x + lw + 14, p.x - 6)); l.line.setAttribute('y2', y + 12);
