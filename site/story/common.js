@@ -33,6 +33,7 @@ export function storyClock(track) {
   if (CAPTURE) window.__setS = (v) => { forced = v; };
   return {
     get s() { return s; },
+    get still() { return Math.abs(goal - s) < 2e-4 && Math.abs(vel) < 2e-3; }, // the film has come to rest
     tick(dt) {
       if (forced !== null) { s = forced; return s; }
       if (calm) { s = goal; return s; }

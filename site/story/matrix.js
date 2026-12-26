@@ -3,7 +3,7 @@
 // the scroll so each mission comes to the front in turn.
 import * as THREE from 'three';
 import { TASKS } from './tasks.js?v=b90dd40f';
-import { clamp, calm, CAPTURE } from './common.js?v=9b2a15b7';
+import { clamp, calm, CAPTURE } from './common.js?v=4d5513f4';
 
 const R = 7, SW = 4.2, SH = 2.625, STEP = 0.733;
 
