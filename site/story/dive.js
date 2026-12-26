@@ -2,7 +2,7 @@
 // around it, the curve of the horizon ahead; it drops through a deck of cloud; the ocean comes up with a road of
 // sunlight on it; it goes in.
 import * as THREE from 'three';
-import { clamp, seg, sstep, lerp, calm, glowTexture } from './common.js?v=a53535b6';
+import { clamp, seg, sstep, lerp, calm, glowTexture } from './common.js?v=9b2a15b7';
 
 const NOISE = `
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

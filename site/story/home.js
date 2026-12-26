@@ -10,14 +10,16 @@
 import * as THREE from 'three';
 import { buildAndroid } from './android.js?v=a5f46901';
 import { buildBrain } from './brain.js?v=fc5b1d32';
-import { buildSpace } from './space.js?v=3e475fe7';
-import { buildSea } from './sea.js?v=1410cde2';
-import { buildDive } from './dive.js?v=3205d63a';
-import { buildMind } from './mind.js?v=7f3ea897';
-import { buildVignettes } from './vignettes.js?v=6e223709';
-import { buildMatrix } from './matrix.js?v=c5bc101e';
-import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=82ecff45';
-import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=a53535b6';
+import { buildSpace } from './space.js?v=afa4096e';
+import { buildSea } from './sea.js?v=21b3b704';
+import { buildDive } from './dive.js?v=5c86f5b1';
+import { buildMind } from './mind.js?v=e3611ec8';
+import { buildVignettes } from './vignettes.js?v=57e21a4b';
+import { buildMatrix } from './matrix.js?v=ce072919';
+import { makeReady } from './ready.js?v=5f6f75ed';
+import { stepScroll } from './steps.js?v=87fc85e4';
+import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=96a1cace';
+import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=9b2a15b7';
 
 const root = document.documentElement;
 window.__story = true; root.classList.add('story-on');
@@ -28,13 +30,25 @@ const clock = storyClock(track);
 const windows = bindWindows(ui);
 const bar = stage.querySelector('.progress i');
 const veil = stage.querySelector('.veil');
-document.querySelectorAll('[data-to]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); clock.to(Number(a.dataset.to)); }));
+let walk = null;
+document.querySelectorAll('[data-to]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const p = Number(a.dataset.to); if (walk) walk.to(p, clock.to); else clock.to(p); }));
 if (calm) root.classList.add('calm');
 
 // The scroll positions where each part of the story starts and ends (0 = top of the story, 1 = its end)
 const o = (x) => x * (0.27 / 0.52);            // the opening scenes, in the proportions they were first timed at
 const MIND = [0.272, 0.445], MATRIX = [0.45, 0.648], FALL = [0.642, 0.676], AIR = [0.676, 0.752], SEA = 0.752;
 const MISSIONS = [0.52, 0.63];
+const LABELS = [0.098, 0.112, 0.126, 0.14];     // the four part labels, each with its own moment
+// Where the robot's part of the story rests: one scroll goes from one of these to the next, and plays one action.
+const STOPS = [
+  0,                            // the opening
+  0.0935,                       // the robot opens
+  0.11, 0.124, 0.138, 0.152,    // its labels, one at a time
+  0.252,                        // the hologram sinks in and the robot closes: expert reasoning
+  0.339,                        // imagine: three futures
+  0.3655, 0.3828, 0.3977,       // judge: the first fails, the second fails, the third holds
+  0.4275,                       // act
+];
 
 if (!webglOK()) {
   root.classList.add('no-gl');
@@ -49,6 +63,7 @@ if (!webglOK()) {
 } else start();
 
 function start() {
+  if (!CAPTURE) walk = stepScroll(track, STOPS);
   const canvas = stage.querySelector('canvas.gl');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
@@ -132,19 +147,34 @@ function start() {
     glow(0x06202e, 1, new THREE.SphereGeometry(200, 16, 12), [0, 0, 0]);
   });
   const seaFog = new THREE.FogExp2(0x02202e, 0.04);
+  scene.environment = envSpace; // the story opens in orbit
 
   // ---------- The matrix ----------
-  const vignettes = buildVignettes({ env: envSpace, envSea, renderer: hd.renderer });
-  // the indoor mission scenes take the light of a real machine shop once it has loaded; without it they keep their own.
-  // It is fetched only as the story nears the wall of screens, so the top of the page does not wait for it.
-  let realLight = null;
-  const wantLight = () => realLight || (realLight = loadEnv(hd.renderer, WORKSHOP).then((e) => { for (const vg of vignettes) if (vg.relight) vg.relight(e); }).catch(() => {}));
-  if (CAPTURE) wantLight(); else setTimeout(wantLight, 2600); // while the visitor is still reading the opening
-  const matrix = buildMatrix({ renderer: hd.renderer, vignettes, small });
-  orbit.add(matrix.group);
+  // The wall and its five live scenes are the heaviest part to build, and they come half way down. They are built a
+  // piece at a time once the opening is on the screen (or at once, if the visitor gets there first).
   const MC = new THREE.Vector3(0, 0.25, 0); // the centre of the wall
-  matrix.group.position.copy(MC);
-  const N = matrix.N;
+  const N = ui.querySelectorAll('.mission').length;
+  const REACH = 7; // how far away the wall stands
+  const pieces = buildVignettes({ env: envSpace, envSea, renderer: hd.renderer });
+  let vignettes = null, matrix = null;
+  function buildWall(all) {
+    while (!matrix) {
+      const p = pieces.next();
+      if (p.done) {
+        vignettes = p.value;
+        matrix = buildMatrix({ renderer: hd.renderer, vignettes, small });
+        matrix.group.position.copy(MC); orbit.add(matrix.group);
+        if (shopLight) relight();
+      }
+      if (!all) break;
+    }
+    return Boolean(matrix);
+  }
+  // the indoor mission scenes take the light of a real machine shop once it has loaded; without it they keep their own
+  let shopLight = null, asked = null;
+  const relight = () => { for (const vg of vignettes) if (vg.relight) vg.relight(shopLight); };
+  const wantLight = () => asked || (asked = loadEnv(hd.renderer, WORKSHOP).then((e) => { shopLight = e; if (matrix) relight(); }).catch(() => {}));
+  if (CAPTURE) { buildWall(true); wantLight(); }
 
   // ---------- Labels, chips and captions ----------
   const wires = stage.querySelector('.wires');
@@ -190,24 +220,30 @@ function start() {
   let veilCss = '';
   const rp = new THREE.Vector3(), dirE = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion(), eul = new THREE.Euler();
   const L = lerp, still = { x: 0, y: 0 };
-  // build the other worlds' shaders now, behind the opening scene, so crossing into them does not stutter
-  scene.environment = envSea; sea.group.visible = true; dive.group.visible = true; hd.renderer.compile(scene, camera); sea.group.visible = false; dive.group.visible = false; scene.environment = envSpace;
-  for (const vg of vignettes) hd.renderer.compileAsync?.(vg.scene, vg.camera);
   let mode = 'orbit', lastStep = -1, lastMission = -1, fov = 32;
+  const began = performance.now();
+  let shown = CAPTURE ? 0 : Infinity; // when the picture first came up: the opening plays from here
 
   loop((dt, now) => {
     const s = clock.tick(dt);
-    if (!realLight && s > MIND[0]) wantLight();
-    const t = now / 1000;
-    const sm = narrow();
-    pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
     windows(s);
     if (bar) bar.style.width = `${(s * 100).toFixed(2)}%`;
+    if (!matrix && s > MATRIX[0] - 0.02 && shown < now) buildWall(true);
+    pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
+    if (now < shown && shown !== Infinity) shown = now;
+    frame(s, dt, shown === Infinity ? 0 : now - shown);
+  });
+
+  // One moment of the story: everything placed for position s, "now" ms after the picture came up. An unseen frame
+  // only places the scene (it touches nothing in the page and shows nothing), so that it can be got ready early.
+  function frame(s, dt, now, unseen = false) {
+    const t = now / 1000;
+    const sm = narrow();
 
     // ---------- Story weights ----------
     const intro = calm ? 1 : eout(clamp(t / 2.6));
-    const kSplit = eio(seg(s, o(0.09), o(0.2))) * (1 - eio(seg(s, o(0.37), o(0.45))));
-    const kHolo = sstep(seg(s, o(0.13), o(0.2))) * (1 - sstep(seg(s, o(0.425), o(0.455))));
+    const kSplit = eio(seg(s, 0.044, 0.0905)) * (1 - eio(seg(s, o(0.37), o(0.45))));
+    const kHolo = sstep(seg(s, 0.062, 0.092)) * (1 - sstep(seg(s, o(0.425), o(0.455))));
     const kDrop = eio(seg(s, o(0.34), o(0.445)));
     const boot = sstep(seg(s, o(0.435), o(0.47)));
     const kBust = eio(seg(s, o(0.41), o(0.5)));
@@ -279,7 +315,7 @@ function start() {
       brain.group.scale.setScalar(L(0.82, 0.3, kDrop));
       brain.group.rotation.y = (calm ? 0.5 : t * 0.25) + s * 12;
       brain.update(t, kHolo, hd.dpr, L(1.35, 0.6, kDrop));
-      const ring = seg(s, o(0.44), o(0.5));
+      const ring = seg(s, o(0.44), 0.2515); // gone by the time the story rests there
       shock.visible = ring > 0 && ring < 1;
       shock.position.set(headW.x, headW.y - 0.38, headW.z); shock.rotation.x = Math.PI / 2;
       shock.scale.setScalar(0.2 + eout(ring) * 3.4);
@@ -288,10 +324,10 @@ function start() {
       // ---------- Imagine, judge, act ----------
       mind.update(t, mindK, mindOn);
       const step = mindOn < 0.05 ? 0 : mind.state.phase;
-      if (step !== lastStep) { lastStep = step; steps.forEach((el) => el.classList.toggle('is-on', Number(el.dataset.step) === step)); }
+      if (step !== lastStep && !unseen) { lastStep = step; steps.forEach((el) => el.classList.toggle('is-on', Number(el.dataset.step) === step)); }
 
       // ---------- The matrix ----------
-      matrix.update(t, dt / 1000, matOn, turn, focus, seg(s, MISSIONS[0] - 0.024, MISSIONS[0] - 0.002) * (1 - seg(s, MATRIX[1] - 0.02, MATRIX[1] - 0.006)));
+      if (matrix) matrix.update(t, dt / 1000, matOn, turn, focus, seg(s, MISSIONS[0] - 0.024, MISSIONS[0] - 0.002) * (1 - seg(s, MATRIX[1] - 0.02, MATRIX[1] - 0.006)));
       wallGlow.position.set(MC.x, MC.y, MC.z - 5.5); wallGlow.intensity = 16 * matOn * (0.85 + 0.15 * Math.sin(t * 3.1));
 
       // ---------- Light: the sun rises over the limb as the page opens ----------
@@ -318,7 +354,7 @@ function start() {
       cp.lerp(v.set(sm ? 0.62 : 0.2, sm ? 0.95 : 0.98, sm ? 15 : 6.7), kMind); ca.lerp(w.set(sm ? 0.62 : 0.3, sm ? 0.95 : 0.84, 0.3), kMind);
       // inside the wall: wide to take it in, then closer as each mission comes to the front
       const zWide = sm ? 6.4 : 6.2, zNear = sm ? 5.2 : 2.5;
-      cp.lerp(v.set(MC.x, MC.y, L(zWide, zNear, focus)), kMat); ca.lerp(w.set(MC.x, MC.y, -matrix.R), kMat);
+      cp.lerp(v.set(MC.x, MC.y, L(zWide, zNear, focus)), kMat); ca.lerp(w.set(MC.x, MC.y, -REACH), kMat);
       // the fall: behind and above the robot, looking down its line at the planet
       v.copy(rp).addScaledVector(dirE, -L(sm ? 16 : 9, sm ? 11 : 5.2, kFall)).addScaledVector(up, L(2.4, 1.7, kFall)).add(w.set(sm ? 0.3 : L(1.4, 0.7, kFall), 0, 1.2));
       if (!calm) { const sh = sstep(seg(kFall, 0.3, 1)) * 0.07; v.x += Math.sin(t * 43) * sh; v.y += Math.cos(t * 37) * sh; }
@@ -355,6 +391,7 @@ function start() {
       hd.finish.uniforms.uFade.value = 1;
     }
     if (Math.abs(fovGoal - fov) > 0.005) { fov = fovGoal; camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (unseen) return;
     if (veil) {
       veil.style.opacity = vo.toFixed(3); veil.style.visibility = vo < 0.004 ? 'hidden' : 'visible';
       if (vo >= 0.004) {
@@ -368,10 +405,10 @@ function start() {
     }
 
     // ---------- Part labels ----------
-    const show = sstep(seg(s, o(0.165), o(0.215))) * (1 - sstep(seg(s, o(0.3), o(0.34))));
+    const show = seg(s, 0.096, 0.097) * (1 - sstep(seg(s, 0.158, 0.177)));
     if (show > 0 && mode === 'orbit') placeLabs(sm);
     labs.forEach((l, i) => {
-      const op = show * sstep(seg(s, o(0.165 + i * 0.012), o(0.205 + i * 0.012)));
+      const op = show * sstep(seg(s, LABELS[i], LABELS[i] + 0.0095));
       if (op < 0.01 || mode !== 'orbit') { l.el.style.visibility = 'hidden'; l.line.style.opacity = 0; l.dot.style.opacity = 0; return; }
       anchorOf[l.a].getWorldPosition(v);
       const p = toScreen(v, camera, W, H);
@@ -402,17 +439,55 @@ function start() {
     // ---------- Mission captions ----------
     const capOn = mode === 'orbit' ? focus : 0;
     if (missions[0]) missions[0].parentNode.style.setProperty('--scrim', capOn.toFixed(3));
+    const weight = matrix ? matrix.state.weight : missions.map(() => 0), active = matrix ? matrix.state.active : 0;
     missions.forEach((el, i) => {
-      const op = capOn * sstep(clamp(matrix.state.weight[i] * 2.2 - 1.2));
+      const op = capOn * sstep(clamp(weight[i] * 2.2 - 1.2));
       el.style.opacity = op.toFixed(3); el.style.visibility = op < 0.01 ? 'hidden' : 'visible';
-      el.style.translate = `0 ${((1 - matrix.state.weight[i]) * 14).toFixed(1)}px`;
+      el.style.translate = `0 ${((1 - weight[i]) * 14).toFixed(1)}px`;
     });
-    if (count && matrix.state.active !== lastMission) { lastMission = matrix.state.active; count.textContent = `0${lastMission + 1} / 0${N}`; }
+    if (count && active !== lastMission) { lastMission = active; count.textContent = `0${lastMission + 1} / 0${N}`; }
     if (count) { count.style.opacity = capOn.toFixed(3); count.style.visibility = capOn < 0.01 ? 'hidden' : 'visible'; }
 
-    if (mode === 'orbit') matrix.render(t, dt / 1000);
+    if (shown === Infinity) return; // the first picture is still being built: the words are already there to read
+    if (mode === 'orbit' && matrix) matrix.render(t, dt / 1000);
     hd.render(dt, now);
-  });
-  // a recorder waits for the tile drawings before it takes its first frame
-  if (CAPTURE) { window.__ready = false; Promise.race([Promise.all([matrix.ready, wantLight()]), new Promise((r) => setTimeout(r, 6000))]).then(() => { window.__ready = true; }); }
+  }
+
+  // ---------- Getting ready ----------
+  if (CAPTURE) {
+    // a recorder waits for the tile drawings before it takes its first frame
+    window.__ready = false; Promise.race([Promise.all([matrix.ready, wantLight()]), new Promise((r) => setTimeout(r, 6000))]).then(() => { window.__ready = true; });
+    return;
+  }
+  // First what the visitor is looking at, then everything else, nearest first, a little at a time. Each entry in
+  // MOMENTS is a position where something comes into the picture that was not there before.
+  const ready = makeReady(hd.renderer);
+  const MOMENTS = [0, 0.06, 0.135, 0.236, 0.3, 0.36, 0.42, 0.47, 0.56, 0.662, 0.672, 0.685, 0.715, 0.745, 0.756, 0.8, 0.87, 0.97];
+  const LATER = 9000; // a time by which the opening has played out
+  const moment = (s) => ({ set: () => frame(s, 16, LATER, true), scene, camera, target: () => hd.target, draw: hd.drawUnseen });
+  const screen = (sc) => ({ set: () => sc.vg.update(0.6, 0.016), scene: sc.vg.scene, camera: sc.vg.camera, target: () => sc.rt, draw: () => matrix.warm(sc) });
+  (async () => {
+    try {
+      if (clock.s > MATRIX[0] - 0.02) buildWall(true);
+      await ready.prepare(moment(clock.s), true);
+    } catch (e) { console.warn(e); }
+    shown = performance.now() - began;
+    const left = MOMENTS.filter((s) => Math.abs(s - clock.s) > 0.001);
+    let light = false; const lit = wantLight().then(() => { light = true; });
+    let screens = null;
+    while (left.length || !screens || screens.length) {
+      await ready.breath();
+      // nearest first: the next thing ahead of the visitor, or else the closest one behind
+      const at = clock.s;
+      let i = left.findIndex((s) => s >= at - 0.03); if (i < 0) i = left.length - 1;
+      const next = left[i];
+      if (next === undefined || next > MATRIX[0]) {
+        if (!matrix) { buildWall(); continue; }
+        if (!screens) { screens = [...matrix.screens]; await Promise.race([Promise.all([matrix.ready, lit]), new Promise((r) => setTimeout(r, light ? 1500 : 4000))]); continue; }
+        if (screens.length && (next === undefined || at < MATRIX[1])) { await ready.prepare(screen(screens.shift())); continue; }
+      }
+      if (next !== undefined) { left.splice(i, 1); await ready.prepare(moment(next)); }
+    }
+    root.dataset.ready = 'all';
+  })().catch((e) => console.warn(e)); // whatever was not got ready is built when it is reached, as before
 }

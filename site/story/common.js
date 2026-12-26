@@ -91,16 +91,24 @@ export function noiseTexture(size = 512, octaves = 4, seed = 1) {
   const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
   const layers = [];
   for (let o = 0; o < octaves; o++) { const n = 8 << o, grid = new Float32Array(n * n); for (let i = 0; i < grid.length; i++) grid[i] = rnd(); layers.push({ n, grid }); }
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    let v = 0, amp = 0.5, tot = 0;
-    for (const { n, grid } of layers) {
-      const fx = (x / size) * n, fy = (y / size) * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
-      const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
-      const a = grid[(y0 % n) * n + (x0 % n)], b = grid[(y0 % n) * n + ((x0 + 1) % n)], c2 = grid[((y0 + 1) % n) * n + (x0 % n)], e = grid[((y0 + 1) % n) * n + ((x0 + 1) % n)];
-      v += amp * lerp(lerp(a, b, sx), lerp(c2, e, sx), sy); tot += amp; amp *= 0.5;
+  // the same sums for every row are done once, which makes this several times quicker and changes no pixel
+  for (const l of layers) {
+    l.x0 = new Uint16Array(size); l.x1 = new Uint16Array(size); l.sx = new Float64Array(size);
+    for (let x = 0; x < size; x++) { const fx = (x / size) * l.n, i = Math.floor(fx), t = fx - i; l.x0[x] = i % l.n; l.x1[x] = (i + 1) % l.n; l.sx[x] = t * t * (3 - 2 * t); }
+  }
+  const row = new Float64Array(size);
+  for (let y = 0; y < size; y++) {
+    let amp = 0.5, tot = 0; row.fill(0);
+    for (const { n, grid, x0, x1, sx } of layers) {
+      const fy = (y / size) * n, i = Math.floor(fy), t = fy - i, sy = t * t * (3 - 2 * t), r0 = (i % n) * n, r1 = ((i + 1) % n) * n;
+      for (let x = 0; x < size; x++) {
+        const a = grid[r0 + x0[x]], b = grid[r0 + x1[x]], c2 = grid[r1 + x0[x]], e = grid[r1 + x1[x]], k = sx[x];
+        const p = a + (b - a) * k, q = c2 + (e - c2) * k;
+        row[x] += amp * (p + (q - p) * sy);
+      }
+      tot += amp; amp *= 0.5;
     }
-    const k = (y * size + x) * 4, val = Math.round((v / tot) * 255);
-    d[k] = d[k + 1] = d[k + 2] = val; d[k + 3] = 255;
+    for (let x = 0; x < size; x++) { const k = (y * size + x) * 4; d[k] = d[k + 1] = d[k + 2] = Math.round((row[x] / tot) * 255); d[k + 3] = 255; }
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;

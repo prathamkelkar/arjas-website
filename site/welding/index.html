@@ -17,9 +17,25 @@
   <link rel="preload" href="../fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="../base.css?v=28631b34">
-  <link rel="stylesheet" href="../story/story.css?v=189e570e">
+  <link rel="stylesheet" href="../story/story.css?v=bf6008ec">
   <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
   <script type="importmap">{ "imports": { "three": "../vendor/three-0.187/three.module.min.js" } }</script>
+  <!-- every script the story needs, asked for at once instead of one after the other -->
+  <link rel="modulepreload" href="../story/weld.js?v=a926707d">
+  <link rel="modulepreload" href="../story/hd.js?v=96a1cace">
+  <link rel="modulepreload" href="../story/common.js?v=9b2a15b7">
+  <link rel="modulepreload" href="../vendor/three-0.187/three.module.min.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/three.core.min.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/loaders/HDRLoader.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/postprocessing/EffectComposer.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/postprocessing/Pass.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/postprocessing/ShaderPass.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/postprocessing/MaskPass.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/postprocessing/UnrealBloomPass.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/shaders/CopyShader.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/shaders/LuminosityHighPassShader.js">
+  <link rel="modulepreload" href="../vendor/three-0.187/jsm/environments/RoomEnvironment.js">
 </head>
 <body class="st weld">
   <a class="skip" href="#main">Skip to content</a>
@@ -147,6 +163,6 @@
   <script src="../analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="../top.js?v=fa4b632c" defer></script>
   <script src="../after.js?v=6dd3b876" defer></script>
-  <script type="module" src="../story/weld.js?v=413850b2" onerror="document.documentElement.classList.remove('story-on')"></script>
+  <script type="module" src="../story/weld.js?v=a926707d" onerror="document.documentElement.classList.remove('story-on')"></script>
 </body>
 </html>

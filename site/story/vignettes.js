@@ -8,9 +8,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { buildAndroid } from './android.js?v=a5f46901';
-import { makeSparks } from './hd.js?v=82ecff45';
-import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=e00986a4';
-import { calm, glowTexture, noiseTexture, clamp, seg, sstep, eio } from './common.js?v=a53535b6';
+import { makeSparks } from './hd.js?v=96a1cace';
+import { makeCaustics, addCaustics, makeWaterDome, makeShafts } from './water.js?v=134fbf7c';
+import { calm, glowTexture, noiseTexture, clamp, seg, sstep, eio } from './common.js?v=9b2a15b7';
 
 const HP = Math.PI / 2;
 const rbox = (w, h, d, r = 0.04) => new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
@@ -52,7 +52,8 @@ function particles(n, box, { streak = 0, speed = 9, color = [0.7, 0.8, 1.0], gai
 // [how strongly the scene reflects it, which way the room faces]
 const RELIGHT = { engine: [0.16, 4.7], weld: [0.14, 4.7] };
 
-export function buildVignettes({ env, envSea, renderer }) {
+// Built one scene at a time (each "yield" is a pause), so that the page can go on moving in between.
+export function* buildVignettes({ env, envSea, renderer }) {
   const grain = noiseTexture(256, 4, 9);
   const M = {
     white: new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14 }),
@@ -177,6 +178,7 @@ export function buildVignettes({ env, envSea, renderer }) {
     } });
   }
 
+  yield;
   // ---------- 2. Flight: a robot flying a helicopter above the cloud, in the last light ----------
   {
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050a1c); scene.environment = env; scene.environmentIntensity = 0.2;
@@ -325,6 +327,7 @@ export function buildVignettes({ env, envSea, renderer }) {
     } });
   }
 
+  yield;
   // ---------- 3. Heavy maintenance: a robot checking the fan of an airliner's engine, blade by blade ----------
   {
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070a); scene.fog = new THREE.FogExp2(0x05070a, 0.02); scene.environment = env; scene.environmentIntensity = 0.3;
@@ -413,6 +416,7 @@ export function buildVignettes({ env, envSea, renderer }) {
     } });
   }
 
+  yield;
   // ---------- 4. Welding: a robot arm laying a bead along a seam ----------
   {
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x060708); scene.fog = new THREE.FogExp2(0x060708, 0.03); scene.environment = env; scene.environmentIntensity = 0.3;
@@ -466,6 +470,7 @@ export function buildVignettes({ env, envSea, renderer }) {
     } });
   }
 
+  yield;
   // ---------- 5. Subsea repair: a robot welding a seam along the crown of a pipe on the seabed ----------
   {
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x052838); scene.fog = new THREE.FogExp2(0x052838, 0.042); scene.environment = envSea; scene.environmentIntensity = 0.7;

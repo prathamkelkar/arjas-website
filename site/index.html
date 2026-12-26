@@ -17,9 +17,36 @@
   <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css?v=3225ebdf">
   <link rel="stylesheet" href="base.css?v=28631b34">
-  <link rel="stylesheet" href="story/story.css?v=189e570e">
+  <link rel="stylesheet" href="story/story.css?v=bf6008ec">
   <script>document.documentElement.classList.add("story-on"); setTimeout(function () { if (!window.__story) document.documentElement.classList.remove("story-on"); }, 12000);</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three-0.187/three.module.min.js" } }</script>
+  <!-- every script the story needs, asked for at once instead of one after the other -->
+  <link rel="modulepreload" href="story/home.js?v=bbed2bbb">
+  <link rel="modulepreload" href="story/android.js?v=a5f46901">
+  <link rel="modulepreload" href="story/brain.js?v=fc5b1d32">
+  <link rel="modulepreload" href="story/space.js?v=afa4096e">
+  <link rel="modulepreload" href="story/sea.js?v=21b3b704">
+  <link rel="modulepreload" href="story/dive.js?v=5c86f5b1">
+  <link rel="modulepreload" href="story/mind.js?v=e3611ec8">
+  <link rel="modulepreload" href="story/vignettes.js?v=57e21a4b">
+  <link rel="modulepreload" href="story/matrix.js?v=ce072919">
+  <link rel="modulepreload" href="story/tasks.js?v=b90dd40f">
+  <link rel="modulepreload" href="story/water.js?v=134fbf7c">
+  <link rel="modulepreload" href="story/hd.js?v=96a1cace">
+  <link rel="modulepreload" href="story/ready.js?v=5f6f75ed">
+  <link rel="modulepreload" href="story/steps.js?v=87fc85e4">
+  <link rel="modulepreload" href="story/common.js?v=9b2a15b7">
+  <link rel="modulepreload" href="vendor/three-0.187/three.module.min.js">
+  <link rel="modulepreload" href="vendor/three-0.187/three.core.min.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/loaders/HDRLoader.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/postprocessing/EffectComposer.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/postprocessing/Pass.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/postprocessing/ShaderPass.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/postprocessing/MaskPass.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/postprocessing/UnrealBloomPass.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/shaders/CopyShader.js">
+  <link rel="modulepreload" href="vendor/three-0.187/jsm/shaders/LuminosityHighPassShader.js">
 </head>
 <body class="st">
   <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +55,7 @@
     <a class="nav__logo lockup" href="#top" aria-label="Arjas, back to top"><svg viewBox="0 0 4757 1221" aria-hidden="true" focusable="false"><use href="assets/logo-sprite.svg#lockup"></use></svg></a>
     <nav aria-label="Sections">
       <ul class="nav__links masthead__nav">
-        <li><a href="#vision" data-to="0.135">Vision</a></li>
+        <li><a href="#vision" data-to="0.0935">Vision</a></li>
         <li><a href="#models">Models</a></li>
         <li><a href="welding/">Robotic welding</a></li>
       </ul>
@@ -48,7 +75,7 @@
             <h1 class="big big--xl" tabindex="-1">An expert’s intelligence in every robot.</h1>
             <p class="sub">Building specialized datasets for VLMs, VLAs, WAMs and physical intelligence that teach them to judge, extracted from the best humans at the job.</p>
             <div class="acts">
-              <a class="btn btn--solid textlink" href="#vision" data-to="0.135">See the vision <i aria-hidden="true">↓</i></a>
+              <a class="btn btn--solid textlink" href="#vision" data-to="0.0935">See the vision <i aria-hidden="true">↓</i></a>
               <a class="btn" href="welding/">Robotic welding <i aria-hidden="true">→</i></a>
             </div>
           </div>
@@ -173,6 +200,6 @@
   <script src="analytics.js?v=57cc532b" data-posthog-key="__POSTHOG_KEY__" data-posthog-host="https://us.i.posthog.com" defer></script>
   <script src="top.js?v=fa4b632c" defer></script>
   <script src="after.js?v=6dd3b876" defer></script>
-  <script type="module" src="story/home.js?v=e64810ab" onerror="document.documentElement.classList.remove('story-on')"></script>
+  <script type="module" src="story/home.js?v=bbed2bbb" onerror="document.documentElement.classList.remove('story-on')"></script>
 </body>
 </html>

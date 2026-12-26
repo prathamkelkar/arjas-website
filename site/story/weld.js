@@ -9,8 +9,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three-0.187/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from '../vendor/three-0.187/jsm/environments/RoomEnvironment.js';
-import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=82ecff45';
-import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, loop, CAPTURE } from './common.js?v=a53535b6';
+import { makeHD, makeSparks, loadEnv, WORKSHOP } from './hd.js?v=96a1cace';
+import { clamp, seg, sstep, eio, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, glowTexture, loop, CAPTURE } from './common.js?v=9b2a15b7';
 
 const root = document.documentElement;
 window.__story = true; root.classList.add('story-on');

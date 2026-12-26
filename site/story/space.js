@@ -1,7 +1,7 @@
 // Orbit: a planet drawn entirely in the shader (oceans, continents, drifting cloud, city lights on the night side,
 // a thin blue atmosphere), a field of stars and the sun coming over the limb.
 import * as THREE from 'three';
-import { glowTexture } from './common.js?v=a53535b6';
+import { glowTexture } from './common.js?v=9b2a15b7';
 
 const NOISE = `
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
