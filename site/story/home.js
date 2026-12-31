@@ -17,7 +17,7 @@ import { buildMind } from './mind.js?v=ef634b14';
 import { buildVignettes } from './vignettes.js?v=f7d7d9dc';
 import { buildMatrix } from './matrix.js?v=8ef9762e';
 import { makeReady } from './ready.js?v=15470533';
-import { stepScroll } from './steps.js?v=8ee190dc';
+import { stepScroll } from './steps.js?v=6eb66c52';
 import { makeHD, bakeEnv, loadEnv, WORKSHOP } from './hd.js?v=1ed55cc3';
 import { clamp, seg, sstep, eio, eout, lerp, calm, narrow, webglOK, storyClock, bindWindows, toScreen, loop, glowTexture, CAPTURE } from './common.js?v=4d5513f4';
 
@@ -54,6 +54,8 @@ const STOPS = [
   0.5244, 0.5464, 0.5684, 0.5904, 0.6124, // its five scenes, one at a time
 ];
 // The robot opens briskly; every other action takes the time its distance asks for.
+// On the wall of skilled work the scenes sit close together, so there a push has to be deliberate.
+const FIRM = [STOPS[12], STOPS[STOPS.length - 1]];
 const PACE = (from, to) => (Math.min(from, to) < 0.01 && Math.max(from, to) < 0.1 ? 1150 : 0);
 
 if (!webglOK()) {
@@ -69,7 +71,7 @@ if (!webglOK()) {
 } else start();
 
 function start() {
-  if (!CAPTURE) walk = stepScroll(track, STOPS, PACE);
+  if (!CAPTURE) walk = stepScroll(track, STOPS, PACE, FIRM);
   const canvas = stage.querySelector('canvas.gl');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);

@@ -5,9 +5,15 @@ import { clamp, calm } from './common.js?v=4d5513f4';
 
 const QUIET = 140;      // ms without a wheel event: the next one is a new push
 const SWIPE = 28;       // px a finger travels before it counts as a swipe
+const ARM = 16;         // px a push travels before it counts, among the firm stops
+const NOTCH = 3;        // px of the smallest single click of a mouse wheel
+const LONG = 400;       // ms: after this long without a wheel event the next one is a new push whatever its size
+const SPAN = 80;         // ms of wheel events a push's strength is measured over
+const TAIL = 0.955;     // how much of a swipe a trackpad still sends one sixtieth of a second later
 
 // pace(from, to): how long one action takes, in ms, for the few that have their own time (0 or nothing: by its distance)
-export function stepScroll(track, stops, pace) {
+// firm: [from, to], the stretch of stops where a push has to be deliberate
+export function stepScroll(track, stops, pace, firm) {
   const LAST = stops[stops.length - 1], NEAR = 0.004;
   const span = () => Math.max(1, track.offsetHeight - innerHeight);
   const top = () => track.getBoundingClientRect().top + scrollY;
@@ -49,20 +55,55 @@ export function stepScroll(track, stops, pace) {
 
   // ---------- Wheel and trackpad ----------
   // A trackpad goes on sending events long after the fingers have left it. They belong to the push that caused them.
-  const push = { at: -1e9, dir: 0, size: 0, peak: 0, ours: false };
+  const push = { at: -1e9, dir: 0, size: 0, peak: 0, ours: false, t0: -1e9, sum: 0, n: 0, fired: false, low: 0, rise: 0 };
+  let notch = 0, blind = 0;
+  const recent = [];    // the last few wheel events: { t, px }
+  // Among the firm stops a push has to mean it: a touch that only grazes the trackpad plays nothing, and what a swipe
+  // goes on sending after the fingers have left it never counts as a second swipe.
+  const firmly = () => { if (!firm) return false; const p = move ? move.to : place(); return p > firm[0] - NEAR && p < firm[1] + NEAR; };
   addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const now = e.timeStamp, gap = now - push.at, dir = Math.sign(e.deltaY), strict = firmly();
+    if (!e.deltaY) { if (strict && gap < QUIET) push.at = now; return; }
     // (when a page is busy the browser adds waiting events together, so what counts is how fast the wheel turns, per
     // sixtieth of a second, by the browser's own time stamps)
-    const now = e.timeStamp, gap = now - push.at, dir = Math.sign(e.deltaY);
-    const size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1) * (gap > QUIET ? 1 : Math.min(1, 16.7 / Math.max(gap, 1)));
-    const fresh = gap > QUIET || dir !== push.dir || (size > push.size * 1.8 + 12 && size > push.peak * 0.5); // it grew again: a second push
-    const steady = !fresh && !move && size > push.peak * 0.75 && push.size > push.peak * 0.75;                          // still being pushed as hard as before
-    push.size = fresh ? size : push.size * 0.6 + size * 0.4;
-    push.peak = fresh ? size : Math.max(push.peak, size);
+    const px = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1);
+    const size = px * (gap > (strict ? LONG : QUIET) ? 1 : Math.min(1, 16.7 / Math.max(gap, 1)));
+    if (!strict) {
+      const fresh = gap > QUIET || dir !== push.dir || (size > push.size * 1.8 + 12 && size > push.peak * 0.5); // it grew again: a second push
+      const steady = !fresh && !move && size > push.peak * 0.75 && push.size > push.peak * 0.75;                          // still being pushed as hard as before
+      push.size = fresh ? size : push.size * 0.6 + size * 0.4;
+      push.peak = fresh ? size : Math.max(push.peak, size);
+      push.low = push.size; push.rise = 0;
+      push.at = now; push.dir = dir; lastInput = now; free = 0;
+      if (fresh) { push.t0 = now; push.sum = 0; push.n = 0; push.fired = true; clearTimeout(notch); }
+      if (fresh || (steady && push.ours)) push.ours = step(dir);
+      if ((push.ours || move) && e.cancelable) e.preventDefault();
+      return;
+    }
+    // How hard the push is right now: what the wheel sent over the last few frames, per sixtieth of a second. (Single
+    // events say little: a busy page gets them late and in bunches.) After a hole the measure needs a moment to fill.
+    const late = gap > 90 && gap <= LONG;
+    if (gap > LONG) recent.length = 0;
+    recent.push({ t: now, px }); while (recent[0].t < now - SPAN) recent.shift();
+    if (late) blind = now + SPAN;
+    const hard = recent.reduce((a, r) => a + r.px, 0) * 16.7 / SPAN, sure = now >= blind;
+    const left = push.size * Math.pow(TAIL, gap / 16.7);       // what the push before would still be sending by now
+    // a second swipe: the push had been dying away, and now it climbs again, three events running
+    push.rise = sure && push.low < push.peak * 0.8 && hard > push.low * 1.5 + 6 ? push.rise + 1 : 0;
+    const fresh = dir !== push.dir || gap > LONG || push.rise >= 3;
+    if (fresh) { recent.length = 0; recent.push({ t: now, px }); blind = 0; push.rise = 0; push.size = push.peak = push.low = px * 16.7 / SPAN; }
+    else if (!sure) push.size = left;
+    else { push.size = hard; if (hard >= push.peak) push.peak = push.low = hard; else push.low = Math.min(push.low, hard); }
     push.at = now; push.dir = dir; lastInput = now; free = 0;
-    if (fresh || (steady && push.ours)) push.ours = step(dir);
-    if ((push.ours || move) && e.cancelable) e.preventDefault();
+    if (fresh) {
+      push.t0 = now; push.sum = 0; push.n = 0; push.fired = false; push.ours = false;
+      // one click of a mouse wheel is a single event, and it means it
+      clearTimeout(notch); notch = setTimeout(() => { if (!push.fired && push.n === 1 && push.sum >= NOTCH) { push.fired = true; push.ours = step(push.dir); } }, 70);
+    }
+    push.sum += px; push.n += 1;
+    if (!push.fired && push.sum >= ARM) { push.fired = true; push.ours = step(dir); }
+    if ((push.ours || move || target(place(), dir) !== undefined) && e.cancelable) e.preventDefault();
   }, { passive: false });
 
   // ---------- Touch ----------
